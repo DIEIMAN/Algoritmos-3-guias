@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+
+\geometry{margin=2.5cm}
+
+\title{Técnicas de Diseño de Algoritmos}
+\author{Diego Aleman}
+\date{16/3/2026}
+
+\newtcolorbox{problema}{
+colback=gray!10,
+colframe=black,
+title=Problema
+}
+
+\newtcolorbox{solucion}{
+colback=blue!5,
+colframe=blue!50!black,
+title=Solución
+}
+
+\begin{document}
+
+\maketitle
+
+\section*{Práctica 0 – Repaso}
+
+\subsection*{Ejercicio 1 - Probar por inducción:}
+
+\begin{problema}
+
+
+\begin{enumerate}
+    \item 1 + 2 + . . . + n = n(n + 1)/2, ∀n ≥ 1
+    \item 1 + 3 + 5 + . . . + (2n + 1) = (n + 1)2, ∀n ≥ 0
+    \item 12 + 22 + . . . + n2 = n(n + 1)(2n + 1)/6, ∀n ≥ 1
+    \item −1 + 22 − 32 + . . . + (−1)nn2 = (−1)nn(n + 1)/2, ∀n ≥ 1
+    \item (1 + 2 + 3 + . . . + n)2 = 13 + 23 + . . . + n3, ∀n ≥ 1
+    \item 1 × 1! + 2 × 2! + . . . + n × n! = (n + 1)! − 1, ∀n ≥ 1
+\end{enumerate}
+begin{enumerate}
+    \item  quiero ver que $1 + 2 + . . . + n = n(n + 1)/2$ es verdadero para todo $n \geq 1$
+     \begin{itemize}
+        \item Base de inducción: $n = 1$
+             1(1+1)/2 = 1 -> verdadero , se cumple para $n = 1$
+        \item supongamos que se cumple la hipotesis de induccion, osea
+             $1 + 2 + . . . + k = k(k + 1)/2$ -> hipotesis de induccion
+        \item  vamos a demostrar que se cumple para $n = k + 1$
+             $1 + 2 + . . . + k +(k+1) = (k + 1)(k + 2)/2$
+        \item reemplazamos la hipotesis de induccion en la ecuacion
+              $1 + 2 + . . . + k +(k+1) = k(k + 1)/2 +(k+1)$ -> $1 + 2 + . . . + k +(k+1) = (k + 1)(k + 2)/2$
+        \item se cumple para $n = k + 1$
+             $1 + 2 + . . . + k +(k+1) = (k + 1)(k + 2)/2$
+        \item por lo tanto, se cumple para todo $n \geq 1$
+    \end{itemize}
+\end{enumerate}
+\end{problema}
+
+\begin{solucion}
+
+% escribir solución acá
+
+\end{solucion}
+
+\subsection*{Ejercicio 1.b}
+
+\begin{problema}
+
+% escribir solución acá
+
+\end{problema}
+
+\begin{solucion}
+
+% escribir solución
+
+\end{solucion}
+
+\end{document}
