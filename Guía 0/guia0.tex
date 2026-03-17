@@ -4,7 +4,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{geometry}
-\usepackage{tcolorbox}
+\usepackage[most]{tcolorbox}
 \usepackage{hyperref}
 
 \geometry{margin=2.5cm}
@@ -13,17 +13,21 @@
 \author{Diego Aleman}
 \date{16/3/2026}
 
+% Entornos de caja
 \newtcolorbox{problema}{
-colback=gray!10,
-colframe=black,
-title=Problema
+  colback=gray!10,
+  colframe=black,
+  title=Problema
 }
 
 \newtcolorbox{solucion}{
-colback=blue!5,
-colframe=blue!50!black,
-title=Solución
+  colback=blue!5,
+  colframe=blue!50!black,
+  title=Solución
 }
+
+% Teorema/proposición para poder referenciar
+\newtheorem*{prop}{Proposición}
 
 \begin{document}
 
@@ -31,173 +35,316 @@ title=Solución
 
 \section*{Práctica 0 – Repaso}
 
-\subsection*{Ejercicio 1 - Probar por inducción}
-
+\subsection*{Ejercicio 1 -- Probar por inducción}
 
 \begin{enumerate}
-    \item $1 + 2 + \dots + n = \frac{n(n + 1)}{2}, \quad \forall n \geq 1$
-    \item $1 + 3 + 5 + \dots + (2n + 1) = (n + 1)^2, \quad \forall n \geq 0$
-    \item $1^2 + 2^2 + \dots + n^2 = \frac{n(n + 1)(2n + 1)}{6}, \quad \forall n \geq 1$
-    \item $-1 + 2^2 - 3^2 + \dots + (-1)^n n^2 = (-1)^n \frac{n(n + 1)}{2}, \quad \forall n \geq 1$
-    \item $(1 + 2 + 3 + \dots + n)^2 = 1^3 + 2^3 + \dots + n^3, \quad \forall n \geq 1$
-    \item $1 \cdot 1! + 2 \cdot 2! + \dots + n \cdot n! = (n + 1)! - 1, \quad \forall n \geq 1$
+    \item $1 + 2 + \dots + n = \dfrac{n(n + 1)}{2}, \quad \forall\, n \geq 1$
+    \item $1 + 3 + 5 + \dots + (2n + 1) = (n + 1)^2, \quad \forall\, n \geq 0$
+    \item $1^2 + 2^2 + \dots + n^2 = \dfrac{n(n + 1)(2n + 1)}{6}, \quad \forall\, n \geq 1$
+    \item $-1^2 + 2^2 - 3^2 + \dots + (-1)^n n^2 = (-1)^n \dfrac{n(n + 1)}{2}, \quad \forall\, n \geq 1$
+    \item $(1 + 2 + \dots + n)^2 = 1^3 + 2^3 + \dots + n^3, \quad \forall\, n \geq 1$
+    \item $1 \cdot 1! + 2 \cdot 2! + \dots + n \cdot n! = (n + 1)! - 1, \quad \forall\, n \geq 1$
 \end{enumerate}
 
 
-\begin{proof}
-    \begin{itemize}
-    \item
-\textbf{Item (a)}
+% ── Item (a) ──────────────────────────────────────────────────────────────────
+\begin{proof}[Demostración del ítem (a)]
 
-Queremos ver que
-
+Queremos probar que
 \[
-1 + 2 + \dots + n = \frac{n(n+1)}{2}
+  1 + 2 + \dots + n = \frac{n(n+1)}{2}, \qquad \forall\, n \geq 1.
 \]
 
-es verdadero $\forall n \geq 1$.
-
-
-\item \textbf{Base de inducción:}
-
-Para $n = 1$
-
+\textbf{Base de inducción.}
+Para $n = 1$:
 \[
-\frac{1(1+1)}{2} = 1
+  \frac{1 \cdot 2}{2} = 1. \quad \checkmark
 \]
 
-Se cumple.
-
-\item \textbf{Hipótesis inductiva:}
-
-Supongamos que para algún $k \geq 1$ se cumple
-
-\[
-1 + 2 + \dots + k = \frac{k(k+1)}{2}
-\]
-
-\item \textbf{Paso inductivo:}
-
-Queremos probar que vale para $k+1$:
-
-\[
-1 + 2 + \dots + k + (k+1)
-\]
-
-Usando la hipótesis inductiva:
-
-\[
-1 + 2 + \dots + k + (k+1)
-=
-\frac{k(k+1)}{2} + (k+1)
-\]
-
-Factorizando:
-
-\[
-= (k+1)\left(\frac{k}{2}+1\right)
-\]
-
-\[
-= \frac{(k+1)(k+2)}{2}
-\]
-
-
-Se cumple para $k+1$, por lo tanto por inducción
-
-\[
-1 + 2 + \dots + n = \frac{n(n+1)}{2}
-\]
-
-para todo $n \geq 1$.
-
-\item
-\textbf{Item (b)}
-Queremos ver que 
-$1 + 3 + 5 + \dots + (2n + 1) = (n + 1)^2, \quad \forall n \geq 0$
-\item \textbf{Base de inducción:}
-
-Para $n = 1$
-$1+ (2 \cdot 1 + 1) = 1 + 3 = 4 = (1 + 1)^2$
-Se cumple.
-\item \textbf{Hipótesis inductiva:}
-
-Supongamos que para algún $k \geq 0$ se cumple
-\[
-1 + 3 + 5 + \dots + (2k + 1) = (k + 1)^2
-\]
-\item \textbf{Paso inductivo:}
-
-Queremos probar que vale para $k+1$:
-\[
-1 + 3 + 5 + \dots + (2k + 1) +(2(k + 1) + 1) = (k + 1)^2 + (2(k + 1) + 1)
-\]
-Usando la hipótesis inductiva: 
-\[
-1 + 3 + 5 + \dots + (2k + 1) +(2(k + 1) + 1) = (k + 1)^2 + (2(k + 1) + 1)
-\]
-Factorizando    
-\[
-(k + 1)^2 + (2(k + 1) + 1) =  k^2 + 2k +1 +2k + 2 + 1 =  k^2 + 4k +4 = (k + 2)^2
-\]
-
-Asi que podemos ver que, 
-$1 + 3 + 5 + \dots + (2k + 1) +(2(k + 1) + 1) = (k + 2)^2$
-
-Se cumple para $k+1$, por lo tanto por inducción
-\[
-1 + 3 + 5 + \dots + (2n + 1) = (n + 1)^2
-\]
-para $\forall n \geq 0$.
-
-\item 
-\textbf{Item (c)}
-
-Queremos ver que 
-$1^2 + 2^2 + \dots + n^2 = \frac{n(n + 1)(2n + 1)}{6}, \quad \forall n \geq 1$
-\textbf{Base de inducción:}
-para $n = 1$
-\[
- 1^2 = 1 = \frac{1(1 + 1)(2 \cdot 1 + 1)}{6} = \frac{(2)(3)}{6} = \frac{6}{6} = 1
-\]
-Se cumple.
-
-\item \textbf{Hipótesis inductiva:}
-
+\textbf{Hipótesis inductiva.}
 Supongamos que para algún $k \geq 1$ se cumple
 \[
-1^2 + 2^2 + \dots + k^2 = \frac{k(k + 1)(2k + 1)}{6}
+  1 + 2 + \dots + k = \frac{k(k+1)}{2}.
 \]
-\item \textbf{Paso inductivo:}
+
+\textbf{Paso inductivo.}
 Queremos probar que vale para $k+1$:
+\begin{align*}
+  1 + 2 + \dots + k + (k+1)
+    &= \frac{k(k+1)}{2} + (k+1) \\
+    &= (k+1)\!\left(\frac{k}{2} + 1\right) \\
+    &= \frac{(k+1)(k+2)}{2}.
+\end{align*}
 
-\begin{align}
-1^2 + 2^2 + \dots + k^2 + (k+1)^2
-&= \frac{k(k + 1)(2k + 1)}{6} + (k+1)^2 \\
+Que es exactamente $\dfrac{(k+1)\bigl((k+1)+1\bigr)}{2}$, como queríamos.
+\end{proof}
 
-&= (k+1)\left(\frac{k(2k+1)}{6} + (k+1)\right) \\
 
-&= (k+1)\left(\frac{2k^2 + k + 6k + 6}{6}\right) \\
+% ── Item (b) ──────────────────────────────────────────────────────────────────
+\begin{proof}[Demostración del ítem (b)]
 
-&= (k+1)\left(\frac{2k^2 + 7k + 6}{6}\right) \\
-
-&= \frac{(k+1)(k+2)(2k+3)}{6}
-\end{align}
-
-Que es exactamente
-
+Queremos probar que
 \[
-\frac{(k+1)((k+1)+1)(2(k+1)+1)}{6}
+  1 + 3 + 5 + \dots + (2n+1) = (n+1)^2, \qquad \forall\, n \geq 0.
 \]
-\item
-\textbf{Item (d)}
-\item 
-\textbf{Item (e)}
-\item 
-\textbf{Item (f)}
 
-\end{itemize}
+\textbf{Base de inducción.}
+Para $n = 0$: el único término es $2 \cdot 0 + 1 = 1$ y $(0+1)^2 = 1$. $\checkmark$
+
+\textbf{Hipótesis inductiva.}
+Supongamos que para algún $k \geq 0$:
+\[
+  1 + 3 + \dots + (2k+1) = (k+1)^2.
+\]
+
+\textbf{Paso inductivo.}
+\begin{align*}
+  1 + 3 + \dots + (2k+1) + \bigl(2(k+1)+1\bigr)
+    &= (k+1)^2 + (2k+3) \\
+    &= k^2 + 2k + 1 + 2k + 3 \\
+    &= k^2 + 4k + 4 \\
+    &= (k+2)^2.
+\end{align*}
+
+Que es $(\ (k+1)+1\ )^2$, como queríamos.
+\end{proof}
+
+
+% ── Item (c) ──────────────────────────────────────────────────────────────────
+\begin{proof}[Demostración del ítem (c)]
+
+Queremos probar que
+\[
+  1^2 + 2^2 + \dots + n^2 = \frac{n(n+1)(2n+1)}{6}, \qquad \forall\, n \geq 1.
+\]
+
+\textbf{Base de inducción.}
+Para $n = 1$:
+\[
+  \frac{1 \cdot 2 \cdot 3}{6} = 1 = 1^2. \quad \checkmark
+\]
+
+\textbf{Hipótesis inductiva.}
+Supongamos que para algún $k \geq 1$:
+\[
+  1^2 + 2^2 + \dots + k^2 = \frac{k(k+1)(2k+1)}{6}.
+\]
+
+\textbf{Paso inductivo.}
+\begin{align*}
+  1^2 + 2^2 + \dots + k^2 + (k+1)^2
+    &= \frac{k(k+1)(2k+1)}{6} + (k+1)^2 \\[4pt]
+    &= (k+1)\!\left(\frac{k(2k+1)}{6} + (k+1)\right) \\[4pt]
+    &= (k+1)\cdot\frac{k(2k+1) + 6(k+1)}{6} \\[4pt]
+    &= (k+1)\cdot\frac{2k^2 + 7k + 6}{6} \\[4pt]
+    &= \frac{(k+1)(k+2)(2k+3)}{6}.
+\end{align*}
+
+Que es exactamente $\dfrac{(k+1)\bigl((k+1)+1\bigr)\bigl(2(k+1)+1\bigr)}{6}$, como queríamos.
+\end{proof}
+
+
+\begin{proof}[Demostración del ítem (d)]
+    
+
+        Queremos probar que
+        \[
+        -1^2 + 2^2 - 3^2 + \dots + (-1)^n n^2 = (-1)^n \dfrac{n(n + 1)}{2}, \quad \forall\, n \geq 1 
+        \]
+        
+        \textbf{Base de inducción.}
+        Para $n = 1$:
+        \[
+        (-1)^1 1^2 =(-1) 1= -1 =(-1)^1 \dfrac{1(1 + 1)}{2} = (-1) \dfrac{2}{2} =(-1)(1)= -1 checkmark
+        \]
+        \textbf{Hipótesis inductiva.}
+        Supongamos que para algún $k \geq 1$:
+        \[
+            -1^2 + 2^2 - 3^2 + \dots + (-1)^k k^2 = (-1)^k \dfrac{k(k + 1)}{2}
+        \]
+        
+        \textbf{Paso inductivo.}
+        \begin{align*}
+            -1^2 + 2^2 - 3^2 + \dots + (-1)^k k^2 + (-1)^k+1 (k+1)^2
+            &= (-1)^k \dfrac{k(k+1)}{2} +(-1)^k+1 (k+1)^2 \\[4pt]
+            &= (-1)^k(k+1)((\dfrac{k}{2}) (-1) (k+1)) \\[4pt]
+            &= (-1)^k(k+1)((\dfrac{k}{2}) -(k+1))\\[4pt]
+            &= (-1)^k(k+1)(\dfrac{k - 2k -2}{2})  \\[4pt]
+            &= (-1)^k(k+1)(\dfrac{-k -2}{2}) \\[4pt]
+            &= (-1)^{k+1} (k+1)(\dfrac{(k + 2)}{2})\\[4pt]
+            & (-1)^{k+1} (\dfrac{(k + 1)(k + 2)}{2}).
+        \end{align*}
+ Que es exactamente  $(-1)^{k+1} (\dfrac{(k + 1)((k +1) +1)}{2})$ como queríamos.    
+        
+\end{proof}
+
+\begin{proof}[Demostración del ítem (e)]
+    Queremos probar que
+\[
+  (1 + 2 + \dots + n)^2 = 1^3 + 2^3 + \dots + n^3, \qquad \forall\, n \geq 1.
+\]
+
+Por el ítem (a) sabemos que $1 + 2 + \dots + n = \dfrac{n(n+1)}{2}$, por lo tanto
+la afirmación es equivalente a probar que
+\[
+  1^3 + 2^3 + \dots + n^3 = \frac{n^2(n+1)^2}{4}, \qquad \forall\, n \geq 1.
+\]
+
+\textbf{Base de inducción.}
+Para $n = 1$:
+\[
+  \frac{1^2 \cdot 2^2}{4} = \frac{4}{4} = 1 = 1^3. \quad \checkmark
+\]
+
+\textbf{Hipótesis inductiva.}
+Supongamos que para algún $k \geq 1$ se cumple
+\[
+  1^3 + 2^3 + \dots + k^3 = \frac{k^2(k+1)^2}{4}.
+\]
+
+\textbf{Paso inductivo.}
+Queremos probar que vale para $k+1$:
+\begin{align*}
+  1^3 + 2^3 + \dots + k^3 + (k+1)^3
+    &= \frac{k^2(k+1)^2}{4} + (k+1)^3 \\[6pt]
+    &= (k+1)^2 \left(\frac{k^2}{4} + (k+1)\right) \\[6pt]
+    &= (k+1)^2 \cdot \frac{k^2 + 4(k+1)}{4} \\[6pt]
+    &= (k+1)^2 \cdot \frac{k^2 + 4k + 4}{4} \\[6pt]
+    &= \frac{(k+1)^2(k+2)^2}{4}.
+\end{align*}
+
+Que es exactamente $\dfrac{(k+1)^2\bigl((k+1)+1\bigr)^2}{4}$, como queríamos.
 
 \end{proof}
+
+\begin{proof}[Demostración del ítem (f)]
+Queremos probar que 
+\[
+    1 \cdot 1! + 2 \cdot 2! + \dots + n \cdot n! = (n + 1)! - 1, \quad \forall\, n \geq 1
+\]
+\textbf{Base de inducción.}
+Para $n = 1$:
+\[
+  (1+1)! -1 = 2! -1 = 2-1 = 1  \quad \checkmark
+\]
+\textbf{Hipótesis inductiva.}
+Supongamos que para algún $k \geq 1$ se cumple
+\[
+    1 \cdot 1! + 2 \cdot 2! + \dots + k \cdot k! = (k + 1)! - 1
+\]
+\textbf{Paso inductivo.}
+Queremos probar que vale para $k+1$:
+\begin{align*}
+    1 \cdot 1! + 2 \cdot 2! + \dots + k \cdot k! + (k+1) \cdot (k+1)! 
+    &= (k + 1)! - 1 + (k+1) \cdot (k+1)! \\[6pt]
+    &= (k+1)!\bigl(1 + (k+1)\bigr) - 1 \\[6pt]
+    &= (k+1)!(k+2) - 1 \\[6pt]
+    &= (k+2)! - 1.
+\end{align*}
+
+Que es exactamente $((k+1)+1)! -1$, como queríamos.
+
+\end{proof}
+\subsection*{Ejercicio 2 -- Suma de potencias de 2}
+
+Encontrar una fórmula para la siguiente suma y demostrarla por inducción:
+\[
+    1 + 2 + 2^2 + 2^3 + \dots + 2^n
+\]
+
+Podemos ver que esta suma, escrita en notación de sumatoria, es
+\[
+    \sum_{i=0}^{n} 2^i
+\]
+Probando con algunos casos como estos
+    \[ 
+    n = 0,   1=1 
+    \]
+    \[   
+    n = 1,   1 + 2= 3 \\
+   \]
+   \[
+    n = 2,   1 + 2 + 4 =7 \\
+   \]
+   \[
+    n = 3,   1 + 2 + 4 + 8 = 15 
+   \]
+
+podemos llegar a la conjetura de que la expresion se asemeja a $2^{n+1} - 1$.
+
+\begin{proof}[demostración del problema 2]
+    Queremos probar que 
+    \[
+     1 + 2 + 2^2 + 2^3 + \dots + 2^n = 2^{n+1} - 1
+            \]
+
+    \textbf{Base de inducción.}
+    Para $n=0$, como ya vimos:
+
+    \[2^0 = 1 = 2^{0+1} - 1 = 2^1 -1 = 2 - 1 = 1\] \checkmark
+
+    \textbf{Hipótesis inductiva.}
+    Supongamos que para algún $k \geq 0$ se cumple
+    \[
+     1 + 2 + 2^2 + 2^3 + \dots + 2^k = 2^{k+1} - 1
+    \]
+
+    \textbf{Paso inductivo.}
+    Queremos probar que vale para $k+1$:
+\begin{align*}
+    1 + 2 + 2^2 + 2^3 + \dots + 2^k + 2^{k+1} 
+    &= 2^{k+1} - 1 + 2^k+1 \\[6pt]
+    &= 2^{k+1}(2) -1 \\[6pt]
+    &= 2^{k+2} -1. 
+\end{align*}
+
+Que es exactamente $2^{(k+1)+1} -1$, como queríamos.
+
+\end{proof}
+
+\subsection*{Ejercicio 3 La población de una colonia de hormigas se duplica todos los añnos. Si se establece una colonia
+inicial de 10 hormigas, ¿cuántas hormigas habrá después de n años?}
+
+Sea k la población inicial , si se duplica todos los años podriamos intuir que para la población de
+n años sería $k * 2^n$
+
+Ahora con el ejemplo del ejercicio con $k=10$ obtenemos que la población luego de n años será $10 * 2^n$
+que seria lo mismo  que $5 * 2^{n+1}$ para reducir la expresión
+
+\subsection*{Ejercicio 4 Probar por inducción que para n ≥ 5 se verifica que 2^n > n^2.}
+Bueno queremos probar que para $n ≥ 5 se verifica que 2^n > n^2$.
+
+\textbf{Base de inducción.}
+Veamos que pasa con $n=5$
+\[
+2^5= 32 y 5^2 =25
+\]
+Como $32>25$ Se cumple, asímismo, si probamos con $n=4$
+
+\[
+2^4 = 16 y 4^2 =16
+\]
+Por lo que con $n=4$ $2^n = n^2$
+\textbf{Hipótesis inductiva.}
+Supongamos que para algún $k \geq 5$ se cumple 
+\[
+2^k > k^2
+\]
+
+\textbf{Paso inductivo.}
+Queremos probar que vale para $k+1$:
+\begin{align*}
+    2^{k+1} =2 * 2^k
+    &> 2k^2 \\[6pt]
+    &\geq (k+1)^2 \\[6pt]
+    &= k^2 +2k +1 \\[6pt] 
+\end{align*}
+\[
+k^2 -2k-1 \geq > 0 para k \geq 3
+\]
+Por lo tanto siguiendo el camino de las desigualdades y contemplando que lo queremos probar
+para $k \geq 5$ vemos que $2^{n+1} > (n+1)^2 $ \forall n \geq 5 como queríamos. 
+
+\subsection*{Ejercicio 5 .}
 
 \end{document}

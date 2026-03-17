@@ -1,64 +1,131 @@
+% ══════════════════════════════════════════════════════════════════
+%  TEMPLATE – Técnicas de Diseño de Algoritmos
+%  Uso: copiá este archivo, renombralo (ej: practica_1.tex) y
+%       completá los campos marcados con TODO.
+% ══════════════════════════════════════════════════════════════════
+
 \documentclass[11pt]{article}
 
+% ── Idioma y encoding ────────────────────────────────────────────
 \usepackage[spanish]{babel}
 \usepackage[utf8]{inputenc}
-\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+
+% ── Matemática ───────────────────────────────────────────────────
+\usepackage{amsmath, amssymb, amsthm}
+
+% ── Layout ───────────────────────────────────────────────────────
 \usepackage{geometry}
-\usepackage{tcolorbox}
+\geometry{a4paper, margin=2.5cm}
+\usepackage{parskip}          % espaciado entre párrafos en vez de sangría
+\usepackage{microtype}        % mejor tipografía general
+
+% ── Cajas ────────────────────────────────────────────────────────
+\usepackage[most]{tcolorbox}
+
+% ── Links y PDF metadata ─────────────────────────────────────────
 \usepackage{hyperref}
+\hypersetup{
+    colorlinks = true,
+    linkcolor  = blue!60!black,
+    urlcolor   = blue!60!black,
+}
 
-\geometry{margin=2.5cm}
+% ══════════════════════════════════════════════════════════════════
+%  COMANDOS MATEMÁTICOS CUSTOM
+%  Agregá los que vayas necesitando acá arriba para tenerlos
+%  disponibles en todas las guías.
+% ══════════════════════════════════════════════════════════════════
 
-\title{Técnicas de Diseño de Algoritmos}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\BigO}[1]{\mathcal{O}\!\left(#1\right)}   % O(n log n)
+\newcommand{\floor}[1]{\left\lfloor #1 \right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil  #1 \right\rceil}
+
+% ══════════════════════════════════════════════════════════════════
+%  ENTORNOS
+% ══════════════════════════════════════════════════════════════════
+
+% Caja gris para el enunciado del problema
+\newtcolorbox{problema}[1][]{
+    colback  = gray!10,
+    colframe = black,
+    fonttitle = \bfseries,
+    title    = Problema,
+    #1
+}
+
+% Caja azul para la solución
+\newtcolorbox{solucion}[1][]{
+    colback  = blue!5,
+    colframe = blue!50!black,
+    fonttitle = \bfseries,
+    title    = Solución,
+    #1
+}
+
+% Caja verde para observaciones/notas
+\newtcolorbox{nota}[1][]{
+    colback  = green!5,
+    colframe = green!50!black,
+    fonttitle = \bfseries,
+    title    = Nota,
+    #1
+}
+
+% ══════════════════════════════════════════════════════════════════
+%  METADATOS  ← TODO: cambiá por cada guía
+% ══════════════════════════════════════════════════════════════════
+
+\title{%
+    \textbf{Técnicas de Diseño de Algoritmos}\\[4pt]
+    \large Práctica N – Tema          % TODO: número y tema
+}
 \author{Diego Aleman}
-\date{}
+\date{\today}                         % o poné la fecha a mano: 01/04/2026
 
-\newtcolorbox{problema}{
-colback=gray!10,
-colframe=black,
-title=Problema
-}
-
-\newtcolorbox{solucion}{
-colback=blue!5,
-colframe=blue!50!black,
-title=Solución
-}
-
+% ══════════════════════════════════════════════════════════════════
 \begin{document}
+% ══════════════════════════════════════════════════════════════════
 
 \maketitle
+\tableofcontents                      % borrá esta línea si no querés índice
+\newpage
 
-\section*{Práctica 0 – Repaso}
-
-\subsection*{Ejercicio 1.a}
+% ──────────────────────────────────────────────────────────────────
+\section*{Ejercicio 1}                % TODO: título del ejercicio
+% ──────────────────────────────────────────────────────────────────
 
 \begin{problema}
+    % TODO: enunciado
+\end{problema}
 
-Probar por inducción que
-% escribir solución acá
+\begin{proof}
+    % TODO: demostración
 
+    \textbf{Base de inducción.}
 
+    \textbf{Hipótesis inductiva.}
+
+    \textbf{Paso inductivo.}
+
+\end{proof}
+
+% ──────────────────────────────────────────────────────────────────
+\section*{Ejercicio 2}                % TODO
+% ──────────────────────────────────────────────────────────────────
+
+\begin{problema}
+    % TODO
 \end{problema}
 
 \begin{solucion}
-
-% escribir solución acá
-
+    % TODO: para ejercicios que no son demostración
 \end{solucion}
 
-\subsection*{Ejercicio 1.b}
-
-\begin{problema}
-
-% escribir solución acá
-
-\end{problema}
-
-\begin{solucion}
-
-% escribir solución
-
-\end{solucion}
-
+% ══════════════════════════════════════════════════════════════════
 \end{document}
+% ══════════════════════════════════════════════════════════════════
