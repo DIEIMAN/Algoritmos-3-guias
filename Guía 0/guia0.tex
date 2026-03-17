@@ -33,7 +33,6 @@ title=Solución
 
 \subsection*{Ejercicio 1 - Probar por inducción}
 
-\begin{problema}
 
 \begin{enumerate}
     \item $1 + 2 + \dots + n = \frac{n(n + 1)}{2}, \quad \forall n \geq 1$
@@ -44,10 +43,10 @@ title=Solución
     \item $1 \cdot 1! + 2 \cdot 2! + \dots + n \cdot n! = (n + 1)! - 1, \quad \forall n \geq 1$
 \end{enumerate}
 
-\end{problema}
 
-\begin{solucion}
-
+\begin{proof}
+    \begin{itemize}
+    \item
 \textbf{Item (a)}
 
 Queremos ver que
@@ -56,9 +55,8 @@ Queremos ver que
 1 + 2 + \dots + n = \frac{n(n+1)}{2}
 \]
 
-es verdadero para todo $n \geq 1$.
+es verdadero $\forall n \geq 1$.
 
-\begin{itemize}
 
 \item \textbf{Base de inducción:}
 
@@ -104,7 +102,6 @@ Factorizando:
 = \frac{(k+1)(k+2)}{2}
 \]
 
-\item \textbf{Conclusión}
 
 Se cumple para $k+1$, por lo tanto por inducción
 
@@ -114,8 +111,93 @@ Se cumple para $k+1$, por lo tanto por inducción
 
 para todo $n \geq 1$.
 
+\item
+\textbf{Item (b)}
+Queremos ver que 
+$1 + 3 + 5 + \dots + (2n + 1) = (n + 1)^2, \quad \forall n \geq 0$
+\item \textbf{Base de inducción:}
+
+Para $n = 1$
+$1+ (2 \cdot 1 + 1) = 1 + 3 = 4 = (1 + 1)^2$
+Se cumple.
+\item \textbf{Hipótesis inductiva:}
+
+Supongamos que para algún $k \geq 0$ se cumple
+\[
+1 + 3 + 5 + \dots + (2k + 1) = (k + 1)^2
+\]
+\item \textbf{Paso inductivo:}
+
+Queremos probar que vale para $k+1$:
+\[
+1 + 3 + 5 + \dots + (2k + 1) +(2(k + 1) + 1) = (k + 1)^2 + (2(k + 1) + 1)
+\]
+Usando la hipótesis inductiva: 
+\[
+1 + 3 + 5 + \dots + (2k + 1) +(2(k + 1) + 1) = (k + 1)^2 + (2(k + 1) + 1)
+\]
+Factorizando    
+\[
+(k + 1)^2 + (2(k + 1) + 1) =  k^2 + 2k +1 +2k + 2 + 1 =  k^2 + 4k +4 = (k + 2)^2
+\]
+
+Asi que podemos ver que, 
+$1 + 3 + 5 + \dots + (2k + 1) +(2(k + 1) + 1) = (k + 2)^2$
+
+Se cumple para $k+1$, por lo tanto por inducción
+\[
+1 + 3 + 5 + \dots + (2n + 1) = (n + 1)^2
+\]
+para $\forall n \geq 0$.
+
+\item 
+\textbf{Item (c)}
+
+Queremos ver que 
+$1^2 + 2^2 + \dots + n^2 = \frac{n(n + 1)(2n + 1)}{6}, \quad \forall n \geq 1$
+\textbf{Base de inducción:}
+para $n = 1$
+\[
+ 1^2 = 1 = \frac{1(1 + 1)(2 \cdot 1 + 1)}{6} = \frac{(2)(3)}{6} = \frac{6}{6} = 1
+\]
+Se cumple.
+
+\item \textbf{Hipótesis inductiva:}
+
+Supongamos que para algún $k \geq 1$ se cumple
+\[
+1^2 + 2^2 + \dots + k^2 = \frac{k(k + 1)(2k + 1)}{6}
+\]
+\item \textbf{Paso inductivo:}
+Queremos probar que vale para $k+1$:
+
+\begin{align}
+1^2 + 2^2 + \dots + k^2 + (k+1)^2
+&= \frac{k(k + 1)(2k + 1)}{6} + (k+1)^2 \\
+
+&= (k+1)\left(\frac{k(2k+1)}{6} + (k+1)\right) \\
+
+&= (k+1)\left(\frac{2k^2 + k + 6k + 6}{6}\right) \\
+
+&= (k+1)\left(\frac{2k^2 + 7k + 6}{6}\right) \\
+
+&= \frac{(k+1)(k+2)(2k+3)}{6}
+\end{align}
+
+Que es exactamente
+
+\[
+\frac{(k+1)((k+1)+1)(2(k+1)+1)}{6}
+\]
+\item
+\textbf{Item (d)}
+\item 
+\textbf{Item (e)}
+\item 
+\textbf{Item (f)}
+
 \end{itemize}
 
-\end{solucion}
+\end{proof}
 
 \end{document}
