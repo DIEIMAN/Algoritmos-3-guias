@@ -26,14 +26,13 @@
   title=Solución
 }
 
-% Teorema/proposición para poder referenciar
 \newtheorem*{prop}{Proposición}
 
 \begin{document}
 
 \maketitle
 
-\section*{Práctica 0 – Repaso}
+\section*{Práctica 0 -- Repaso}
 
 \subsection*{Ejercicio 1 -- Probar por inducción}
 
@@ -106,7 +105,7 @@ Supongamos que para algún $k \geq 0$:
     &= (k+2)^2.
 \end{align*}
 
-Que es $(\ (k+1)+1\ )^2$, como queríamos.
+Que es $\bigl((k+1)+1\bigr)^2$, como queríamos.
 \end{proof}
 
 
@@ -144,42 +143,45 @@ Que es exactamente $\dfrac{(k+1)\bigl((k+1)+1\bigr)\bigl(2(k+1)+1\bigr)}{6}$, co
 \end{proof}
 
 
+% ── Item (d) ──────────────────────────────────────────────────────────────────
 \begin{proof}[Demostración del ítem (d)]
-    
 
-        Queremos probar que
-        \[
-        -1^2 + 2^2 - 3^2 + \dots + (-1)^n n^2 = (-1)^n \dfrac{n(n + 1)}{2}, \quad \forall\, n \geq 1 
-        \]
-        
-        \textbf{Base de inducción.}
-        Para $n = 1$:
-        \[
-        (-1)^1 1^2 =(-1) 1= -1 =(-1)^1 \dfrac{1(1 + 1)}{2} = (-1) \dfrac{2}{2} =(-1)(1)= -1 checkmark
-        \]
-        \textbf{Hipótesis inductiva.}
-        Supongamos que para algún $k \geq 1$:
-        \[
-            -1^2 + 2^2 - 3^2 + \dots + (-1)^k k^2 = (-1)^k \dfrac{k(k + 1)}{2}
-        \]
-        
-        \textbf{Paso inductivo.}
-        \begin{align*}
-            -1^2 + 2^2 - 3^2 + \dots + (-1)^k k^2 + (-1)^k+1 (k+1)^2
-            &= (-1)^k \dfrac{k(k+1)}{2} +(-1)^k+1 (k+1)^2 \\[4pt]
-            &= (-1)^k(k+1)((\dfrac{k}{2}) (-1) (k+1)) \\[4pt]
-            &= (-1)^k(k+1)((\dfrac{k}{2}) -(k+1))\\[4pt]
-            &= (-1)^k(k+1)(\dfrac{k - 2k -2}{2})  \\[4pt]
-            &= (-1)^k(k+1)(\dfrac{-k -2}{2}) \\[4pt]
-            &= (-1)^{k+1} (k+1)(\dfrac{(k + 2)}{2})\\[4pt]
-            & (-1)^{k+1} (\dfrac{(k + 1)(k + 2)}{2}).
-        \end{align*}
- Que es exactamente  $(-1)^{k+1} (\dfrac{(k + 1)((k +1) +1)}{2})$ como queríamos.    
-        
+Queremos probar que
+\[
+  -1^2 + 2^2 - 3^2 + \dots + (-1)^n n^2 = (-1)^n \frac{n(n+1)}{2}, \qquad \forall\, n \geq 1.
+\]
+
+\textbf{Base de inducción.}
+Para $n = 1$:
+\[
+  (-1)^1 \cdot 1^2 = -1 = (-1)^1 \cdot \frac{1 \cdot 2}{2} = -1. \quad \checkmark
+\]
+
+\textbf{Hipótesis inductiva.}
+Supongamos que para algún $k \geq 1$:
+\[
+  (-1)^1 \cdot 1^2 + (-1)^2 \cdot 2^2 + \dots + (-1)^k \cdot k^2 = (-1)^k \frac{k(k+1)}{2}.
+\]
+
+\textbf{Paso inductivo.}
+\begin{align*}
+  (-1)^1 \cdot 1^2 + \dots + (-1)^k \cdot k^2 + (-1)^{k+1}(k+1)^2
+    &= (-1)^k \frac{k(k+1)}{2} + (-1)^{k+1}(k+1)^2 \\[6pt]
+    &= (-1)^k(k+1)\left(\frac{k}{2} - (k+1)\right) \\[6pt]
+    &= (-1)^k(k+1)\cdot\frac{k - 2(k+1)}{2} \\[6pt]
+    &= (-1)^k(k+1)\cdot\frac{-k - 2}{2} \\[6pt]
+    &= (-1)^{k+1}(k+1)\cdot\frac{k+2}{2} \\[6pt]
+    &= (-1)^{k+1}\frac{(k+1)(k+2)}{2}.
+\end{align*}
+
+Que es exactamente $(-1)^{k+1}\dfrac{(k+1)\bigl((k+1)+1\bigr)}{2}$, como queríamos.
 \end{proof}
 
+
+% ── Item (e) ──────────────────────────────────────────────────────────────────
 \begin{proof}[Demostración del ítem (e)]
-    Queremos probar que
+
+Queremos probar que
 \[
   (1 + 2 + \dots + n)^2 = 1^3 + 2^3 + \dots + n^3, \qquad \forall\, n \geq 1.
 \]
@@ -203,7 +205,6 @@ Supongamos que para algún $k \geq 1$ se cumple
 \]
 
 \textbf{Paso inductivo.}
-Queremos probar que vale para $k+1$:
 \begin{align*}
   1^3 + 2^3 + \dots + k^3 + (k+1)^3
     &= \frac{k^2(k+1)^2}{4} + (k+1)^3 \\[6pt]
@@ -214,137 +215,154 @@ Queremos probar que vale para $k+1$:
 \end{align*}
 
 Que es exactamente $\dfrac{(k+1)^2\bigl((k+1)+1\bigr)^2}{4}$, como queríamos.
-
 \end{proof}
 
+
+% ── Item (f) ──────────────────────────────────────────────────────────────────
 \begin{proof}[Demostración del ítem (f)]
-Queremos probar que 
+
+Queremos probar que
 \[
-    1 \cdot 1! + 2 \cdot 2! + \dots + n \cdot n! = (n + 1)! - 1, \quad \forall\, n \geq 1
+  1 \cdot 1! + 2 \cdot 2! + \dots + n \cdot n! = (n+1)! - 1, \qquad \forall\, n \geq 1.
 \]
+
 \textbf{Base de inducción.}
 Para $n = 1$:
 \[
-  (1+1)! -1 = 2! -1 = 2-1 = 1  \quad \checkmark
+  1 \cdot 1! = 1 = 2! - 1 = (1+1)! - 1. \quad \checkmark
 \]
+
 \textbf{Hipótesis inductiva.}
 Supongamos que para algún $k \geq 1$ se cumple
 \[
-    1 \cdot 1! + 2 \cdot 2! + \dots + k \cdot k! = (k + 1)! - 1
+  1 \cdot 1! + 2 \cdot 2! + \dots + k \cdot k! = (k+1)! - 1.
 \]
+
 \textbf{Paso inductivo.}
-Queremos probar que vale para $k+1$:
 \begin{align*}
-    1 \cdot 1! + 2 \cdot 2! + \dots + k \cdot k! + (k+1) \cdot (k+1)! 
-    &= (k + 1)! - 1 + (k+1) \cdot (k+1)! \\[6pt]
+  1 \cdot 1! + \dots + k \cdot k! + (k+1) \cdot (k+1)!
+    &= (k+1)! - 1 + (k+1) \cdot (k+1)! \\[6pt]
     &= (k+1)!\bigl(1 + (k+1)\bigr) - 1 \\[6pt]
     &= (k+1)!(k+2) - 1 \\[6pt]
     &= (k+2)! - 1.
 \end{align*}
 
-Que es exactamente $((k+1)+1)! -1$, como queríamos.
-
+Que es exactamente $\bigl((k+1)+1\bigr)! - 1$, como queríamos.
 \end{proof}
+
+
+% ══════════════════════════════════════════════════════════════════════════════
 \subsection*{Ejercicio 2 -- Suma de potencias de 2}
 
 Encontrar una fórmula para la siguiente suma y demostrarla por inducción:
 \[
-    1 + 2 + 2^2 + 2^3 + \dots + 2^n
+  1 + 2 + 2^2 + 2^3 + \dots + 2^n = \sum_{i=0}^{n} 2^i.
 \]
 
-Podemos ver que esta suma, escrita en notación de sumatoria, es
+Probando con algunos casos:
 \[
-    \sum_{i=0}^{n} 2^i
+  n = 0: \quad 1 = 1, \qquad
+  n = 1: \quad 1 + 2 = 3, \qquad
+  n = 2: \quad 1 + 2 + 4 = 7, \qquad
+  n = 3: \quad 1 + 2 + 4 + 8 = 15.
 \]
-Probando con algunos casos como estos
-    \[ 
-    n = 0,   1=1 
-    \]
-    \[   
-    n = 1,   1 + 2= 3 \\
-   \]
-   \[
-    n = 2,   1 + 2 + 4 =7 \\
-   \]
-   \[
-    n = 3,   1 + 2 + 4 + 8 = 15 
-   \]
 
-podemos llegar a la conjetura de que la expresion se asemeja a $2^{n+1} - 1$.
+Los resultados $1, 3, 7, 15$ sugieren la conjetura $\displaystyle\sum_{i=0}^{n} 2^i = 2^{n+1} - 1$.
 
-\begin{proof}[demostración del problema 2]
-    Queremos probar que 
-    \[
-     1 + 2 + 2^2 + 2^3 + \dots + 2^n = 2^{n+1} - 1
-            \]
+\begin{proof}[Demostración del Ejercicio 2]
 
-    \textbf{Base de inducción.}
-    Para $n=0$, como ya vimos:
-
-    \[2^0 = 1 = 2^{0+1} - 1 = 2^1 -1 = 2 - 1 = 1\] \checkmark
-
-    \textbf{Hipótesis inductiva.}
-    Supongamos que para algún $k \geq 0$ se cumple
-    \[
-     1 + 2 + 2^2 + 2^3 + \dots + 2^k = 2^{k+1} - 1
-    \]
-
-    \textbf{Paso inductivo.}
-    Queremos probar que vale para $k+1$:
-\begin{align*}
-    1 + 2 + 2^2 + 2^3 + \dots + 2^k + 2^{k+1} 
-    &= 2^{k+1} - 1 + 2^k+1 \\[6pt]
-    &= 2^{k+1}(2) -1 \\[6pt]
-    &= 2^{k+2} -1. 
-\end{align*}
-
-Que es exactamente $2^{(k+1)+1} -1$, como queríamos.
-
-\end{proof}
-
-\subsection*{Ejercicio 3 La población de una colonia de hormigas se duplica todos los añnos. Si se establece una colonia
-inicial de 10 hormigas, ¿cuántas hormigas habrá después de n años?}
-
-Sea k la población inicial , si se duplica todos los años podriamos intuir que para la población de
-n años sería $k * 2^n$
-
-Ahora con el ejemplo del ejercicio con $k=10$ obtenemos que la población luego de n años será $10 * 2^n$
-que seria lo mismo  que $5 * 2^{n+1}$ para reducir la expresión
-
-\subsection*{Ejercicio 4 Probar por inducción que para n ≥ 5 se verifica que 2^n > n^2.}
-Bueno queremos probar que para $n ≥ 5 se verifica que 2^n > n^2$.
+Queremos probar que
+\[
+  1 + 2 + 2^2 + \dots + 2^n = 2^{n+1} - 1, \qquad \forall\, n \geq 0.
+\]
 
 \textbf{Base de inducción.}
-Veamos que pasa con $n=5$
+Para $n = 0$:
 \[
-2^5= 32 y 5^2 =25
+  2^0 = 1 = 2^1 - 1. \quad \checkmark
 \]
-Como $32>25$ Se cumple, asímismo, si probamos con $n=4$
 
-\[
-2^4 = 16 y 4^2 =16
-\]
-Por lo que con $n=4$ $2^n = n^2$
 \textbf{Hipótesis inductiva.}
-Supongamos que para algún $k \geq 5$ se cumple 
+Supongamos que para algún $k \geq 0$ se cumple
 \[
-2^k > k^2
+  1 + 2 + 2^2 + \dots + 2^k = 2^{k+1} - 1.
 \]
 
 \textbf{Paso inductivo.}
-Queremos probar que vale para $k+1$:
 \begin{align*}
-    2^{k+1} =2 * 2^k
-    &> 2k^2 \\[6pt]
-    &\geq (k+1)^2 \\[6pt]
-    &= k^2 +2k +1 \\[6pt] 
+  1 + 2 + \dots + 2^k + 2^{k+1}
+    &= 2^{k+1} - 1 + 2^{k+1} \\[6pt]
+    &= 2 \cdot 2^{k+1} - 1 \\[6pt]
+    &= 2^{k+2} - 1.
 \end{align*}
-\[
-k^2 -2k-1 \geq > 0 para k \geq 3
-\]
-Por lo tanto siguiendo el camino de las desigualdades y contemplando que lo queremos probar
-para $k \geq 5$ vemos que $2^{n+1} > (n+1)^2 $ \forall n \geq 5 como queríamos. 
 
-\subsection*{Ejercicio 5 .}
+Que es exactamente $2^{(k+1)+1} - 1$, como queríamos.
+\end{proof}
+
+
+% ══════════════════════════════════════════════════════════════════════════════
+\subsection*{Ejercicio 3 -- Población de hormigas}
+
+La población de una colonia de hormigas se duplica todos los años.
+Si se establece una colonia inicial de 10 hormigas, ¿cuántas hormigas habrá
+después de $n$ años?
+
+Sea $k$ la población inicial. Si se duplica todos los años, la población luego
+de $n$ años es $k \cdot 2^n$. Con $k = 10$ obtenemos que la población luego de
+$n$ años será
+\[
+  10 \cdot 2^n = 5 \cdot 2^{n+1}.
+\]
+
+
+% ══════════════════════════════════════════════════════════════════════════════
+\subsection*{Ejercicio 4 -- Probar por inducción que $2^n > n^2$ para $n \geq 5$}
+
+Queremos probar que $2^n > n^2$ para todo $n \geq 5$.
+
+\textbf{Base de inducción.}
+Para $n = 5$:
+\[
+  2^5 = 32 > 25 = 5^2. \quad \checkmark
+\]
+Notemos que para $n = 4$ se tiene $2^4 = 16 = 4^2$, por eso la desigualdad
+estricta solo vale a partir de $n = 5$.
+
+\textbf{Hipótesis inductiva.}
+Supongamos que para algún $k \geq 5$ se cumple
+\[
+  2^k > k^2.
+\]
+
+\textbf{Paso inductivo.}
+Queremos probar que $2^{k+1} > (k+1)^2$:
+\begin{align*}
+  2^{k+1} = 2 \cdot 2^k &> 2k^2 \geq (k+1)^2,
+\end{align*}
+donde el primer `$>$' usa la hipótesis inductiva y el `$\geq$' vale cuando
+\[
+  2k^2 \geq k^2 + 2k + 1 \iff k^2 - 2k - 1 \geq 0,
+\]
+lo cual se cumple para $k \geq 3$ y en particular para $k \geq 5$.
+
+Como tenemos $2^{k+1} > 2k^2 \geq (k+1)^2$, concluimos $2^{k+1} > (k+1)^2$,
+como queríamos.
+
+
+% ══════════════════════════════════════════════════════════════════════════════
+\subsection*{Ejercicio 5 -- Población de gatos (Fibonacci)}
+
+La población de gatos en un depósito tiene la propiedad de que el número de
+gatos en un año es igual a la suma del número de gatos de los dos años
+anteriores. Si en el primer año (empezando a contar desde 1) había un solo
+gato, y en el segundo dos (suponiendo ello posible!), probar que el número
+de gatos en el año $n$ es:
+\[
+  \sqrt{\frac{1}{5}} \times \left(
+    \left(\frac{1+\sqrt{5}}{2}\right)^{n+1}
+    -
+    \left(\frac{1-\sqrt{5}}{2}\right)^{n+1}
+  \right).
+\]
 
 \end{document}
