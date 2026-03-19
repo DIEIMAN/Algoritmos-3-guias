@@ -1,0 +1,2 @@
+##Ejercicio 6 -- Programar de manera recursiva (en su lenguaje favorito) la función del punto anterior. Escribir
+# ##casos de test para la función, utilizando la foórmula cerrada demostrada en el punto anterior.##

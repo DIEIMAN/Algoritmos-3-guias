@@ -365,4 +365,79 @@ de gatos en el año $n$ es:
   \right).
 \]
 
+\begin{proof}[Demostración del Ejercicio 5]
+
+  Queremos probar que la sucesión definida por $f(1) = 1$, $f(2) = 2$ y
+  $f(n) = f(n-1) + f(n-2)$ para $n \geq 3$ satisface
+  \[
+    f(n) = \frac{1}{\sqrt{5}}\left(\varphi^{n+1} - \psi^{n+1}\right), \qquad \forall\, n \geq 1,
+  \]
+  donde $\varphi = \dfrac{1+\sqrt{5}}{2}$ y $\psi = \dfrac{1-\sqrt{5}}{2}$.
+  
+  Notemos primero que tanto $\varphi$ como $\psi$ son raíces de $x^2 = x + 1$,
+  por lo que satisfacen
+  \[
+    \varphi + 1 = \varphi^2, \qquad \psi + 1 = \psi^2.
+  \]
+  
+  \textbf{Base de inducción.}
+  Para $n = 1$:
+  \[
+    \frac{1}{\sqrt{5}}\left(\varphi^{2} - \psi^{2}\right)
+    = \frac{1}{\sqrt{5}}(\varphi + \psi)(\varphi - \psi)
+    = \frac{1}{\sqrt{5}} \cdot 1 \cdot \sqrt{5} = 1 = f(1). \quad \checkmark
+  \]
+  Para $n = 2$:
+  \[
+    \frac{1}{\sqrt{5}}\left(\varphi^{3} - \psi^{3}\right)
+    = \frac{1}{\sqrt{5}}(\varphi - \psi)(\varphi^2 + \varphi\psi + \psi^2)
+    = \frac{1}{\sqrt{5}} \cdot \sqrt{5} \cdot 2 = 2 = f(2). \quad \checkmark
+  \]
+  
+  \textbf{Hipótesis inductiva (inducción fuerte).}
+  Supongamos que para algún $k \geq 2$ la fórmula vale para todo $n \leq k$,
+  en particular:
+  \[
+    f(k) = \frac{1}{\sqrt{5}}\left(\varphi^{k+1} - \psi^{k+1}\right), \qquad
+    f(k-1) = \frac{1}{\sqrt{5}}\left(\varphi^{k} - \psi^{k}\right).
+  \]
+  
+  \textbf{Paso inductivo.}
+  Por la recurrencia, $f(k+1) = f(k) + f(k-1)$. Usando la hipótesis inductiva:
+  \begin{align*}
+    f(k+1)
+      &= \frac{1}{\sqrt{5}}\left(\varphi^{k+1} - \psi^{k+1}\right)
+       + \frac{1}{\sqrt{5}}\left(\varphi^{k} - \psi^{k}\right) \\[6pt]
+      &= \frac{1}{\sqrt{5}}\left(\varphi^{k}(\varphi + 1) - \psi^{k}(\psi + 1)\right) \\[6pt]
+      &= \frac{1}{\sqrt{5}}\left(\varphi^{k} \cdot \varphi^2 - \psi^{k} \cdot \psi^2\right) \\[6pt]
+      &= \frac{1}{\sqrt{5}}\left(\varphi^{k+2} - \psi^{k+2}\right),
+  \end{align*}
+  donde en el tercer paso usamos que $\varphi + 1 = \varphi^2$ y $\psi + 1 = \psi^2$.
+  
+  Que es exactamente la fórmula para $f(k+1)$, como queríamos.
+  \end{proof}
+
+  \subsection*{Ejercicio 6 -- Programar de manera recursiva (en su lenguaje favorito) la función del punto anterior. Escribir
+  casos de test para la función, utilizando la foórmula cerrada demostrada en el punto anterior.}
+Ver en el archivo .py
+
+\subsection*{Ejercicio 7 -- Cuál es el error en la siguiente demostración?
+Se quiere probar que los elementos x1, x2, x3, \cdots , xn, de un conjunto son iguales entre sí.}
+
+\begin{enumerate}
+  \item Paso inicial ($n = 1$): El conjunto tiene un sólo elemento x1 que es igual a si mismo.
+  \item Paso inductivo: Supongamos que x1 = x2 = x3 = \cdots = xn−1. Como también vale la
+  hipótesis inductiva para un conjunto de dos elementos, tenemos que xn−1 = xn y por tanto
+  resulta que x1 = x2 = x3 = \cdots = xn−1 = xn.
+\end{enumerate}
+
+\subsection*{Ejercicio 8 -- Cuál es el error en la siguiente demostración?
+Se quiere probar que ∀a̸ = 0 vale que an = 1.}
+\begin{enumerate}
+  \item Paso inicial ($n = 0$): an = 1 \forall a.
+  \item Paso inductivo: Supongamos que a^{n−}1 = 1. Entonces an = (a^{n−1}×a^{n−1})/a^{n−2} = (1×1)/1 =
+  1.
+\end{enumerate}
+
+
 \end{document}
