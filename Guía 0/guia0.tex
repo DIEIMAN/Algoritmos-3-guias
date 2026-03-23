@@ -339,7 +339,7 @@ Queremos probar que $2^{k+1} > (k+1)^2$:
 \begin{align*}
   2^{k+1} = 2 \cdot 2^k &> 2k^2 \geq (k+1)^2,
 \end{align*}
-donde el primer `$>$' usa la hipótesis inductiva y el `$\geq$' vale cuando
+donde el primer $>$ usa la hipótesis inductiva y el $\geq$ vale cuando
 \[
   2k^2 \geq k^2 + 2k + 1 \iff k^2 - 2k - 1 \geq 0,
 \]
@@ -367,77 +367,115 @@ de gatos en el año $n$ es:
 
 \begin{proof}[Demostración del Ejercicio 5]
 
-  Queremos probar que la sucesión definida por $f(1) = 1$, $f(2) = 2$ y
-  $f(n) = f(n-1) + f(n-2)$ para $n \geq 3$ satisface
-  \[
-    f(n) = \frac{1}{\sqrt{5}}\left(\varphi^{n+1} - \psi^{n+1}\right), \qquad \forall\, n \geq 1,
-  \]
-  donde $\varphi = \dfrac{1+\sqrt{5}}{2}$ y $\psi = \dfrac{1-\sqrt{5}}{2}$.
-  
-  Notemos primero que tanto $\varphi$ como $\psi$ son raíces de $x^2 = x + 1$,
-  por lo que satisfacen
-  \[
-    \varphi + 1 = \varphi^2, \qquad \psi + 1 = \psi^2.
-  \]
-  
-  \textbf{Base de inducción.}
-  Para $n = 1$:
-  \[
-    \frac{1}{\sqrt{5}}\left(\varphi^{2} - \psi^{2}\right)
-    = \frac{1}{\sqrt{5}}(\varphi + \psi)(\varphi - \psi)
-    = \frac{1}{\sqrt{5}} \cdot 1 \cdot \sqrt{5} = 1 = f(1). \quad \checkmark
-  \]
-  Para $n = 2$:
-  \[
-    \frac{1}{\sqrt{5}}\left(\varphi^{3} - \psi^{3}\right)
-    = \frac{1}{\sqrt{5}}(\varphi - \psi)(\varphi^2 + \varphi\psi + \psi^2)
-    = \frac{1}{\sqrt{5}} \cdot \sqrt{5} \cdot 2 = 2 = f(2). \quad \checkmark
-  \]
-  
-  \textbf{Hipótesis inductiva (inducción fuerte).}
-  Supongamos que para algún $k \geq 2$ la fórmula vale para todo $n \leq k$,
-  en particular:
-  \[
-    f(k) = \frac{1}{\sqrt{5}}\left(\varphi^{k+1} - \psi^{k+1}\right), \qquad
-    f(k-1) = \frac{1}{\sqrt{5}}\left(\varphi^{k} - \psi^{k}\right).
-  \]
-  
-  \textbf{Paso inductivo.}
-  Por la recurrencia, $f(k+1) = f(k) + f(k-1)$. Usando la hipótesis inductiva:
-  \begin{align*}
-    f(k+1)
-      &= \frac{1}{\sqrt{5}}\left(\varphi^{k+1} - \psi^{k+1}\right)
-       + \frac{1}{\sqrt{5}}\left(\varphi^{k} - \psi^{k}\right) \\[6pt]
-      &= \frac{1}{\sqrt{5}}\left(\varphi^{k}(\varphi + 1) - \psi^{k}(\psi + 1)\right) \\[6pt]
-      &= \frac{1}{\sqrt{5}}\left(\varphi^{k} \cdot \varphi^2 - \psi^{k} \cdot \psi^2\right) \\[6pt]
-      &= \frac{1}{\sqrt{5}}\left(\varphi^{k+2} - \psi^{k+2}\right),
-  \end{align*}
-  donde en el tercer paso usamos que $\varphi + 1 = \varphi^2$ y $\psi + 1 = \psi^2$.
-  
-  Que es exactamente la fórmula para $f(k+1)$, como queríamos.
-  \end{proof}
+Queremos probar que la sucesión definida por $f(1) = 1$, $f(2) = 2$ y
+$f(n) = f(n-1) + f(n-2)$ para $n \geq 3$ satisface
+\[
+  f(n) = \frac{1}{\sqrt{5}}\left(\varphi^{n+1} - \psi^{n+1}\right), \qquad \forall\, n \geq 1,
+\]
+donde $\varphi = \dfrac{1+\sqrt{5}}{2}$ y $\psi = \dfrac{1-\sqrt{5}}{2}$.
 
-  \subsection*{Ejercicio 6 -- Programar de manera recursiva (en su lenguaje favorito) la función del punto anterior. Escribir
-  casos de test para la función, utilizando la foórmula cerrada demostrada en el punto anterior.}
-Ver en el archivo .py
+Notemos primero que tanto $\varphi$ como $\psi$ son raíces de $x^2 = x + 1$,
+por lo que satisfacen
+\[
+  \varphi + 1 = \varphi^2, \qquad \psi + 1 = \psi^2.
+\]
 
-\subsection*{Ejercicio 7 -- Cuál es el error en la siguiente demostración?
-Se quiere probar que los elementos x1, x2, x3, \cdots , xn, de un conjunto son iguales entre sí.}
+\textbf{Base de inducción.}
+Para $n = 1$:
+\[
+  \frac{1}{\sqrt{5}}\left(\varphi^{2} - \psi^{2}\right)
+  = \frac{1}{\sqrt{5}}(\varphi + \psi)(\varphi - \psi)
+  = \frac{1}{\sqrt{5}} \cdot 1 \cdot \sqrt{5} = 1 = f(1). \quad \checkmark
+\]
+Para $n = 2$:
+\[
+  \frac{1}{\sqrt{5}}\left(\varphi^{3} - \psi^{3}\right)
+  = \frac{1}{\sqrt{5}}(\varphi - \psi)(\varphi^2 + \varphi\psi + \psi^2)
+  = \frac{1}{\sqrt{5}} \cdot \sqrt{5} \cdot 2 = 2 = f(2). \quad \checkmark
+\]
+
+\textbf{Hipótesis inductiva (inducción fuerte).}
+Supongamos que para algún $k \geq 2$ la fórmula vale para todo $n \leq k$,
+en particular:
+\[
+  f(k) = \frac{1}{\sqrt{5}}\left(\varphi^{k+1} - \psi^{k+1}\right), \qquad
+  f(k-1) = \frac{1}{\sqrt{5}}\left(\varphi^{k} - \psi^{k}\right).
+\]
+
+\textbf{Paso inductivo.}
+Por la recurrencia, $f(k+1) = f(k) + f(k-1)$. Usando la hipótesis inductiva:
+\begin{align*}
+  f(k+1)
+    &= \frac{1}{\sqrt{5}}\left(\varphi^{k+1} - \psi^{k+1}\right)
+     + \frac{1}{\sqrt{5}}\left(\varphi^{k} - \psi^{k}\right) \\[6pt]
+    &= \frac{1}{\sqrt{5}}\left(\varphi^{k}(\varphi + 1) - \psi^{k}(\psi + 1)\right) \\[6pt]
+    &= \frac{1}{\sqrt{5}}\left(\varphi^{k} \cdot \varphi^2 - \psi^{k} \cdot \psi^2\right) \\[6pt]
+    &= \frac{1}{\sqrt{5}}\left(\varphi^{k+2} - \psi^{k+2}\right),
+\end{align*}
+donde en el tercer paso usamos que $\varphi + 1 = \varphi^2$ y $\psi + 1 = \psi^2$.
+
+Que es exactamente la fórmula para $f(k+1)$, como queríamos.
+\end{proof}
+
+
+% ══════════════════════════════════════════════════════════════════════════════
+\subsection*{Ejercicio 6 -- Implementación recursiva}
+
+Ver en el archivo \texttt{fibonacci.py} adjunto en el repositorio.
+
+
+% ══════════════════════════════════════════════════════════════════════════════
+\subsection*{Ejercicio 7 -- ¿Cuál es el error en la siguiente demostración?}
+
+Se quiere probar que los elementos $x_1, x_2, x_3, \dots, x_n$ de un conjunto
+son iguales entre sí.
 
 \begin{enumerate}
-  \item Paso inicial ($n = 1$): El conjunto tiene un sólo elemento x1 que es igual a si mismo.
-  \item Paso inductivo: Supongamos que x1 = x2 = x3 = \cdots = xn−1. Como también vale la
-  hipótesis inductiva para un conjunto de dos elementos, tenemos que xn−1 = xn y por tanto
-  resulta que x1 = x2 = x3 = \cdots = xn−1 = xn.
+  \item \textbf{Paso inicial} ($n = 1$): El conjunto tiene un solo elemento $x_1$,
+  que es igual a sí mismo. Esto es verdadero.
+
+  \item \textbf{Paso inductivo:} Supongamos que $x_1 = x_2 = x_3 = \dots = x_{n-1}$.
+  Como también vale la hipótesis inductiva para un conjunto de dos elementos,
+  tenemos que $x_{n-1} = x_n$ y por tanto resulta que
+  $x_1 = x_2 = x_3 = \dots = x_{n-1} = x_n$.
 \end{enumerate}
 
-\subsection*{Ejercicio 8 -- Cuál es el error en la siguiente demostración?
-Se quiere probar que ∀a̸ = 0 vale que an = 1.}
+\textbf{El error} está en el paso inductivo, que falla para $n = 2$.
+En ese caso la hipótesis inductiva afirma que los primeros $n - 1 = 1$ elementos
+son iguales entre sí, es decir, que $x_1 = x_1$, lo cual es trivialmente
+verdadero pero no dice nada sobre $x_2$.
+
+Para poder concluir $x_{n-1} = x_n$ se necesita que ambos pertenezcan a un
+subconjunto donde ya se sabe que todos los elementos son iguales, lo cual
+requiere superposición entre $\{x_1, \dots, x_{n-1}\}$ y $\{x_2, \dots, x_n\}$.
+Dicha superposición existe para $n \geq 3$, pero para $n = 2$ los dos
+subconjuntos son $\{x_1\}$ y $\{x_2\}$, que no comparten ningún elemento.
+Por lo tanto no hay forma de conectar $x_1$ con $x_2$, y la cadena de
+igualdades no puede establecerse.
+
+
+% ══════════════════════════════════════════════════════════════════════════════
+\subsection*{Ejercicio 8 -- ¿Cuál es el error en la siguiente demostración?}
+
+Se quiere probar que $\forall\, a \neq 0$ vale que $a^n = 1$.
+
 \begin{enumerate}
-  \item Paso inicial ($n = 0$): an = 1 \forall a.
-  \item Paso inductivo: Supongamos que a^{n−}1 = 1. Entonces an = (a^{n−1}×a^{n−1})/a^{n−2} = (1×1)/1 =
-  1.
+  \item \textbf{Paso inicial} ($n = 0$): $a^0 = 1$, $\forall\, a \neq 0$.
+
+  \item \textbf{Paso inductivo:} Supongamos que $a^{n-1} = 1$. Entonces
+  \[
+    a^n = \frac{a^{n-1} \times a^{n-1}}{a^{n-2}} = \frac{1 \times 1}{1} = 1.
+  \]
 \end{enumerate}
 
+\textbf{El error} está en que el paso inductivo requiere dividir por $a^{n-2}$,
+pero para $n = 1$ esto es $a^{-1}$, que no es una potencia entera no negativa.
+La demostración asume implícitamente que $a^{n-2}$ está bien definido en los
+naturales, pero el primer caso donde se aplica el paso inductivo lo viola.
+
+En otras palabras, la base cubre $n = 0$ pero el paso inductivo solo es válido
+para $n \geq 2$, dejando $n = 1$ sin cubrir. La cadena de inducción tiene un
+agujero en el primer eslabón, por lo que la conclusión $a^n = 1$ no queda
+demostrada.
 
 \end{document}
