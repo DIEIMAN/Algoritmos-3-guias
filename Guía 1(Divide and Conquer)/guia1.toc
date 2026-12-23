@@ -1,0 +1,16 @@
+\contentsline {section}{\numberline {1}MergeSort}{2}{section.1}%
+\contentsline {section}{\numberline {2}Búsqueda Binaria}{3}{section.2}%
+\contentsline {section}{\numberline {3}Izquierda Dominante}{4}{section.3}%
+\contentsline {section}{\numberline {4}Índice Espejo}{4}{section.4}%
+\contentsline {section}{\numberline {5}Potencia Logarítmica}{5}{section.5}%
+\contentsline {section}{\numberline {6}Máximo Montaña}{5}{section.6}%
+\contentsline {section}{\numberline {7}Complexity Quest}{6}{section.7}%
+\contentsline {section}{\numberline {8}Máxima Subsecuencia}{7}{section.8}%
+\contentsline {section}{\numberline {9}Potencia Sum}{7}{section.9}%
+\contentsline {section}{\numberline {10}Distancia Máxima}{8}{section.10}%
+\contentsline {section}{\numberline {11}Desorden Sort}{8}{section.11}%
+\contentsline {section}{\numberline {12}Cazador de Falsos}{9}{section.12}%
+\contentsline {section}{\numberline {13}Merge Selectivo}{9}{section.13}%
+\contentsline {section}{\numberline {14}Diferencia Mínima}{10}{section.14}%
+\contentsline {section}{\numberline {15}Sub-Búsqueda}{11}{section.15}%
+\contentsline {section}{\numberline {16}L-Tetris}{11}{section.16}%

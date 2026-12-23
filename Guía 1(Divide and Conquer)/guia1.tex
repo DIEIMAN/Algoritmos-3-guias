@@ -1,0 +1,402 @@
+\documentclass[12pt, a4paper]{article}
+
+% ─── Paquetes ───────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm, top=3cm, bottom=3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{minted}
+
+% ─── Configuración de colores ────────────────────────────────────────────────
+\definecolor{darkblue}{RGB}{0, 51, 102}
+\definecolor{lightgray}{RGB}{240, 240, 240}
+
+% ─── Encabezado y pie ─────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textbf{Técnicas de Diseño de Algoritmos}}
+\fancyhead[R]{\textbf{Práctica 1 -- Dividir y Conquistar}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{1pt}
+
+% ─── Configuración de títulos ────────────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\section}
+  {\Large\bfseries\color{darkblue}}{Ejercicio \thesection.}{0.5em}{}
+  [\vspace{2pt}\color{darkblue}\rule{\linewidth}{1pt}]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{darkblue}}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5em}{0.8em}
+\titlespacing{\subsection}{0pt}{1em}{0.5em}
+
+% ─── Configuración de minted para código ─────────────────────────────────────
+\usemintedstyle{friendly}
+\setminted{
+  breaklines=true,
+  fontsize=\small,
+  bgcolor=lightgray,
+  linenos=true
+}
+
+% ─── Documento ────────────────────────────────────────────────────────────────
+
+\begin{document}
+
+\title{\textbf{Práctica 1: Dividir y Conquistar} \\ \large Técnicas de Diseño de Algoritmos}
+\author{Soluciones}
+\date{2026}
+\maketitle
+
+\tableofcontents
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{MergeSort}
+
+\subsection*{Enunciado}
+
+Dado el algoritmo de mergesort:
+
+\begin{minted}{python}
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    
+    medio = len(arr) // 2
+    mitad_izq = merge_sort(arr[:medio])
+    mitad_der = merge_sort(arr[medio:])
+    
+    return merge(mitad_izq, mitad_der)
+
+def merge(izq, der):
+    mergeados = []
+    i = j = 0
+    
+    while i < len(izq) and j < len(der):
+        if izq[i] < der[j]:
+            mergeados.append(izq[i])
+            i += 1
+        else:
+            mergeados.append(der[j])
+            j += 1
+    
+    mergeados.extend(izq[i:])
+    mergeados.extend(der[j:])
+    return mergeados
+\end{minted}
+
+\begin{enumerate}
+  \item Identificar qué líneas son el divide, cuáles son el conquer y cuáles el combine.
+  \item ¿En cuántos subproblemas se divide?
+  \item ¿De qué tamaño son estos subproblemas?
+  \item ¿Cuál es el costo de combinar los resultados de los subproblemas?
+  \item Escribir la función $T(n)$ de manera recursiva.
+  \item Determinar la complejidad del algoritmo utilizando el Teorema Maestro.
+\end{enumerate}
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Búsqueda Binaria}
+
+\subsection*{Enunciado}
+
+Dado el algoritmo de búsqueda binaria:
+
+\begin{minted}{python}
+def busqueda_binaria(arr, objetivo, izq=0, der=len(arr)-1):
+    if izq > der:
+        return False  # Elemento no encontrado
+    
+    medio = (izq + der) // 2
+    if arr[medio] == objetivo:
+        return medio
+    elif arr[medio] > objetivo:
+        return busqueda_binaria(arr, objetivo, izq, medio - 1)
+    else:
+        return busqueda_binaria(arr, objetivo, medio + 1, der)
+\end{minted}
+
+\begin{enumerate}
+  \item Identificar qué líneas son el divide, cuáles son el conquer y cuáles el combine.
+  \item ¿En cuántos subproblemas se divide?
+  \item ¿De qué tamaño son estos subproblemas?
+  \item ¿Cuál es el costo de combinar los resultados de los subproblemas?
+  \item Escribir la función $T(n)$ de manera recursiva.
+  \item Determinar la complejidad del algoritmo utilizando el Teorema Maestro.
+\end{enumerate}
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Izquierda Dominante}
+
+\subsection*{Enunciado}
+
+Escriba un algoritmo con dividir y conquistar que determine si un arreglo de tamaño potencia de 2 es más a la izquierda, donde ``más a la izquierda'' significa que:
+
+\begin{enumerate}
+  \item La suma de los elementos de la mitad izquierda superan los de la mitad derecha.
+  \item Cada una de las mitades es a su vez ``más a la izquierda''.
+\end{enumerate}
+
+Por ejemplo, el arreglo $[8, 6, 7, 4, 5, 1, 3, 2]$ es ``más a la izquierda'', pero $[8, 4, 7, 6, 5, 1, 3, 2]$ no lo es.
+
+Intente que su solución aproveche la técnica de modo que la complejidad del algoritmo sea estrictamente menor a $O(n^2)$.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Índice Espejo}
+
+\subsection*{Enunciado}
+
+Tenemos un arreglo $a = [a_1, a_2, \ldots, a_n]$ de $n$ enteros distintos (positivos y negativos) en orden estrictamente creciente. Queremos determinar si existe una posición $i$ tal que $a_i = i$. Por ejemplo, dado el arreglo $a = [-4, -1, 2, 4, 7]$, $i = 4$ es esa posición.
+
+Diseñar un algoritmo dividir y conquistar eficiente (cuya complejidad sea de un orden estrictamente menor que lineal) que resuelva el problema. Calcule y justifique la complejidad del algoritmo dado.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Potencia Logarítmica}
+
+\subsection*{Enunciado}
+
+Encuentre un algoritmo para calcular $a^b$ en tiempo logarítmico en $b$. Piense cómo reutilizar los resultados ya calculados. Justifique la complejidad del algoritmo dado.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Máximo Montaña}
+
+\subsection*{Enunciado}
+
+Un arreglo de enteros se denomina montaña si está compuesto por una secuencia estrictamente creciente seguida de una estrictamente decreciente. Dado un arreglo montaña de longitud $n$, dar un algoritmo que encuentre el máximo del arreglo en complejidad $O(\log n)$.
+
+Por ejemplo, para un arreglo $[-1, 3, 8, 22, 30, 22, 8, 4, 2, 1]$, el máximo está en la posición 4 y vale 30.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Complexity Quest}
+
+\subsection*{Enunciado}
+
+Calcule la complejidad de un algoritmo que utiliza $T(n)$ pasos para una entrada de tamaño $n$:
+
+\begin{enumerate}
+  \item $T(n) = T(n - 2) + 5$
+  \item $T(n) = T(n - 1) + n$
+  \item $T(n) = T(n - 1) + \sqrt{n}$
+  \item $T(n) = T(n - 1) + n^2$
+  \item $T(n) = 2T(n - 1)$
+  \item $T(n) = T(n/2) + n$
+  \item $T(n) = T(n/2) + \sqrt{n}$
+  \item $T(n) = T(n/2) + n^2$
+  \item $T(n) = 2T(n - 4)$
+  \item $T(n) = 2T(n/2) + \log n$
+  \item $T(n) = 3T(n/4)$
+  \item $T(n) = 3T(n/4) + n$
+\end{enumerate}
+
+Intentar estimar la complejidad para cada ítem directamente y luego calcularla utilizando el teorema maestro de ser posible.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Máxima Subsecuencia}
+
+\subsection*{Enunciado}
+
+Dada una secuencia de $n$ enteros, se desea encontrar el máximo valor que se puede obtener sumando elementos contiguos. Diseñar un algoritmo basado en la técnica de dividir y conquistar que resuelva el problema en $O(n \log n)$.
+
+Por ejemplo, para la secuencia $[3, -1, 4, 8, -2, 2, -7, 5]$, este valor es 14, que se obtiene de la subsecuencia $[3, -1, 4, 8]$.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Potencia Sum}
+
+\subsection*{Enunciado}
+
+Suponga que se tiene un método potencia que, dada una matriz cuadrada $A$ de orden $4 \times 4$ y un número $n$, computa la matriz $A^n$. Dada una matriz cuadrada $A$ de orden $4 \times 4$ y un número natural $n$ que es potencia de 2 (i.e., $n = 2^k$ para algún $k \geq 1$), desarrollar, utilizando la técnica de dividir y conquistar y el método potencia, un algoritmo que permita calcular
+
+$$A^1 + A^2 + A^3 + \ldots + A^n$$
+
+Procure que el algoritmo propuesto aplique el método potencia, sume y haga productos de matrices una cantidad estrictamente menor que $O(n)$ veces.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Distancia Máxima}
+
+\subsection*{Enunciado}
+
+Dado un árbol binario cualquiera, diseñar un algoritmo de dividir y conquistar que devuelva la máxima distancia entre dos nodos (es decir, máxima cantidad de ejes a atravesar). El algoritmo no debe hacer recorridos innecesarios sobre el árbol.
+
+\textit{Hint:} para saber el camino más largo de un árbol, posiblemente necesite conocer más que sólo los caminos más largos de sus sub-árboles.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Desorden Sort}
+
+\subsection*{Enunciado}
+
+La cantidad de parejas en desorden de un arreglo $A[1 \ldots n]$ es la cantidad de parejas de posiciones $1 \leq i < j \leq n$ tales que $A[i] > A[j]$. Dar un algoritmo que calcule la cantidad de parejas en desorden de un arreglo y cuya complejidad temporal sea estrictamente mejor que $O(n^2)$ en el peor caso.
+
+\textit{Hint:} Considerar hacer una modificación de un algoritmo de sorting.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Cazador de Falsos}
+
+\subsection*{Enunciado}
+
+Se tiene una matriz booleana $A$ de $n \times n$ y una operación \texttt{conjunciónSubmatriz} que toma $O(1)$ tiempo y que dados 4 enteros $i_0, i_1, j_0, j_1$ devuelve la conjunción de todos los elementos en la submatriz.
+
+\begin{enumerate}
+  \item Dar un algoritmo de complejidad temporal estrictamente menor que $O(n^2)$ que calcule la posición de algún false, asumiendo que hay al menos uno. Calcular y justificar la complejidad del algoritmo.
+  \item Modificar el algoritmo anterior para que cuente cuántos false hay en la matriz. Asumiendo que hay a lo sumo 5 elementos false en toda la matriz, calcular y justificar la complejidad del algoritmo.
+\end{enumerate}
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Merge Selectivo}
+
+\subsection*{Enunciado}
+
+Dados dos arreglos de naturales, ambos ordenados de manera creciente, se desea buscar, dada una posición $i$, el $i$-ésimo elemento de la unión de ambos. Notar que no es necesario hacer el merge completo. Se puede asumir que cada natural aparece a lo sumo en uno de los arreglos, y a lo sumo una vez.
+
+\begin{enumerate}
+  \item Implementar la función \texttt{i\_esimoMerge} que dados los arreglos $A$ y $B$, y un valor $i$ natural, resuelva el problema planteado.
+  \item Calcular y justificar la complejidad del algoritmo propuesto. La complejidad temporal debe ser $O(\log^2 n)$, donde $n = \text{tam}(A) = \text{tam}(B)$.
+  \item Desafío adicional: Intente resolver el mismo problema en tiempo $O(\log n)$.
+\end{enumerate}
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Diferencia Mínima}
+
+\subsection*{Enunciado}
+
+Se tienen dos arreglos de $n$ naturales $A$ y $B$. $A$ está ordenado de manera creciente y $B$ está ordenado de manera decreciente. Ningún valor aparece más de una vez en el mismo arreglo. Para cada posición $i$ consideramos la diferencia absoluta entre los valores de ambos arreglos $|A[i] - B[i]|$. Se desea buscar el mínimo valor posible de dicha cuenta.
+
+Por ejemplo, si los arreglos son $A = [1, 2, 3, 4]$ y $B = [6, 4, 2, 1]$ los valores de las diferencias son $5, 2, 1, 3$ y el resultado es 1.
+
+\begin{enumerate}
+  \item Implementar la función \texttt{minDif}, que tome a $A$ y $B$ y resuelva el problema planteado.
+  \item Calcular y justificar la complejidad del algoritmo propuesto. La solución debe ser de tiempo $O(\log n)$, donde $n = \text{tam}(A) = \text{tam}(B)$.
+\end{enumerate}
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Sub-Búsqueda}
+
+\subsection*{Enunciado}
+
+Se tiene un arreglo $A$ de $n$ números naturales. Además se cuenta con estructuras adicionales sobre el arreglo que proveen la función \texttt{aparece?} que dado $A$, dos índices $i, j$ y un valor natural $e$, devuelve true si y solo si $e = A[k]$ para algún $k$ tal que $i \leq k \leq j$. Además se sabe que \texttt{aparece?} toma tiempo $O(\sqrt{j - i + 1})$.
+
+Se desea encontrar un algoritmo sublineal que encuentra el índice de un elemento $e$ en el arreglo $A$, asumiendo que tal elemento existe en el arreglo.
+
+\begin{enumerate}
+  \item Implementar la función \texttt{ubicar?} que tome un arreglo de naturales $A$ de tamaño $n$ y un valor natural $e$, resuelva el problema planteado.
+  \item Calcular y justificar la complejidad del algoritmo propuesto. La solución debe ser de tiempo estrictamente menor a $O(n)$.
+\end{enumerate}
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{L-Tetris}
+
+\subsection*{Enunciado}
+
+Se tiene un tablero rectangular de $n \times n$ posiciones, con $n$ potencia de 2, donde una de las posiciones se encuentra inicialmente ocupada. Diseñar un algoritmo con la técnica de dividir y conquistar para rellenar todas las posiciones del tablero con figuras que ocupan 3 posiciones y tienen forma de L.
+
+Formalmente, podemos definir el problema de la siguiente forma: dado un valor $n$ y un par de valores $i_0, j_0$ (1 ≤ i_0, j_0 ≤ n), se quiere encontrar una matriz $B$ de tamaño $n \times n$ tal que:
+\begin{enumerate}
+  \item $B[i_0, j_0] = 0$,
+  \item Todos los valores entre 1 y $(n^2 - 1)/3$ aparecen exactamente tres veces en $B$, y
+  \item Para todo $1 \leq i, j \leq n$ tal que $(i, j) \neq (i_0, j_0)$, ocurre que el conjunto de los 8 vecinos contiene exactamente tres elementos con el valor $B[i, j]$.
+  \item Ningún entero aparece más de dos veces en la misma fila o columna.
+\end{enumerate}
+
+\textit{Hint:} Para poder particionar el tablero y obtener instancias más pequeñas del problema, considere posicionar alguna figura de manera estratégica.
+
+\subsection*{Solución}
+
+% Aquí van tus respuestas
+
+\vspace{5cm}
+
+\end{document}
