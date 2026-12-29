@@ -1,0 +1,669 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 8 - Camino mínimo}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 8}
+\fancyhead[R]{\small\sffamily Camino mínimo \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Camino mínimo\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 8}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 11/11/2026.
+Escribimos $n=|V|$, $m=|E|$ y $+\infty$ para distancias inalcanzables. Usamos costo constante para operaciones aritméticas y acceso por índice.
+\tikzset{p/.style={circle,fill=azul,inner sep=2.4pt},q/.style={p,fill=verde},
+ redgrafo/.style={draw=azul!80,line width=.8pt},every picture/.style={redgrafo,font=\small}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\estrella}[2]{\ej[$\star$]{#1}{#2}}
+\newcommand{\coste}{\par\textbf{Complejidad.} }
+\newcommand{\correcto}{\par\textbf{Correctitud.} }
+\newcommand{\alg}{\par\textbf{Algoritmo.} }
+\newcommand{\sol}{\mathrm{Sols}}
+
+\newcommand{\costodijkstra}{\Ogr((n+m)\log(n+1))}
+\newcommand{\modelo}{\tema{Modelo y algoritmo}}
+\newcommand{\prueba}{\tema{Demostración de correctitud}}
+\newcommand{\costo}{\tema{Complejidad}}
+\newcommand{\doble}{\par Calculamos $a(x)=d(s,x)$ con Dijkstra desde $s$ y $b(x)=d(x,t)$ con Dijkstra desde $t$ en el digrafo transpuesto. Invertir las aristas preserva el peso de cada recorrido al recorrerlo al revés.\par}
+\estrella{1}{Fantasmagórico}
+\modelo
+Queremos un par $(a,b)\in A\times B$ que minimice la cantidad de aristas entre sus extremos. Hacer un BFS por cada $a$ repite trabajo. En cambio, agregamos un vértice nuevo $f$ y una arista de $f$ a cada elemento de $A$. Todas las aristas tienen longitud uno.
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle,draw=azul,minimum size=8mm}]
+\node[fill=verde!15] (f) at (0,0) {$f$};
+\node (a) at (2,1) {$a_1$}; \node (b) at (2,-1) {$a_2$};
+\node (x) at (4,1) {$x$}; \node (y) at (6,1) {$b_1$};
+\node (z) at (4,-1) {$b_2$};
+\draw[dashed] (a)--(f)--(b);
+\draw (a)--(x)--(y) (b)--(z);
+\end{tikzpicture}
+\end{center}
+Ejecutamos BFS desde $f$ guardando distancias y padres. Elegimos $b\in B$ de menor distancia finita y retrocedemos por los padres hasta llegar al hijo de $f$ en ese camino. Ese hijo es el $a$ buscado. Si algún conjunto está vacío o ningún vértice de $B$ es alcanzable, informamos que no existe un par conectado.
+
+\prueba
+Para todo $b\in B$ se cumple
+\[
+ d_{G'}(f,b)=1+\min_{a\in A}d_G(a,b).
+\]
+En efecto, anteponer la arista $fa$ a un camino mínimo de $a$ a $b$ da la cota superior. Para la otra desigualdad, un camino mínimo desde $f$ empieza por algún $a\in A$ y no vuelve a pasar por $f$, pues quitar la vuelta lo acortaría. El sufijo es entonces un camino en $G$ de longitud al menos $d_G(a,b)$. Si no existe tal camino, ambos lados son infinitos.
+
+Minimizar sobre $B$ suma la misma unidad a todas las distancias originales. El árbol de BFS da un camino que alcanza esa cota y su primera arista identifica un origen óptimo. En la figura se elige $(a_2,b_2)$, a distancia uno en $G$.\fin
+
+\costo
+El grafo aumentado tiene $n+1$ vértices y $m+|A|$ aristas. Copiarlo, recorrerlo y reconstruir la respuesta toma $\Ogr(n+m)$ tiempo y espacio. En \texttt{01-fantasmagorico.py} usamos un objeto nuevo como fantasma para evitar colisiones con etiquetas válidas.
+
+También podemos encolar todos los vértices de $A$ con distancia cero al inicio. Es el mismo BFS después de procesar la primera capa, restando uno a las distancias. Así usamos $\Ogr(n)$ espacio adicional sin copiar el grafo.
+
+\newpage
+\estrella{2}{Grilla modular}
+\modelo
+La posición sola no determina cómo continúa el recorrido. Si volvemos a una casilla con otro residuo, la misma secuencia de movimientos puede llevarnos a un resultado distinto. Por eso un estado es una terna
+\[
+ (i,j,r),\qquad 1\le i\le m,\quad 1\le j\le n,\quad 0\le r<k,
+\]
+donde $r$ es el valor acumulado al estar en $(i,j)$. Sea $A$ la grilla. Por cada vecina horizontal o vertical $(x,y)$ dentro de los límites agregamos la transición de costo uno
+\[
+ (i,j,r)\longrightarrow (x,y,(r+A_{xy})\bmod k).
+\]
+Partimos de $(x_1,y_1,v_1)$ porque la primera casilla ya aporta su valor. Ejecutamos BFS y devolvemos la distancia del primer estado extraído cuyo residuo sea $w$. Si $w\ge k$ o se agota la cola sin alcanzarlo, no hay solución. Si $v_1=w$ hacen falta cero movimientos.
+
+\tema{Ejemplo de la guía}
+\[
+ A=\begin{pmatrix}1&3&6\\6&7&4\\4&9&3\end{pmatrix},\qquad k=10,\quad w=0.
+\]
+Desde la esquina superior izquierda, los dos movimientos hacia la derecha producen
+\[
+ (1,1,1)\longrightarrow(1,2,4)\longrightarrow(1,3,0).
+\]
+El último residuo es $(4+6)\bmod 10=0$. No podemos mejorar esta solución, ya que el valor inicial es uno y los únicos residuos a distancia uno son cuatro y siete.
+
+\prueba
+Por inducción en la cantidad de movimientos, cualquier recorrido permitido genera un recorrido de igual longitud en el grafo de estados. La base es el estado inicial. En el paso, la nueva posición es vecina y la transición aplica exactamente la operación modular del enunciado.
+
+Recíprocamente, proyectando cada terna sobre sus primeras dos coordenadas obtenemos movimientos válidos en la grilla. La tercera coordenada queda determinada por la inicial y las transiciones. Por eso llegar a algún estado con residuo $w$ equivale a resolver el problema. BFS examina distancias no decrecientes y el primer éxito es óptimo.\fin
+
+\costo
+Hay $kmn$ vértices y a lo sumo $4kmn$ aristas dirigidas. En \texttt{grilla} generamos vecinos al sacar un estado de la cola. El tiempo y el espacio son $\Ogr(kmn)$. Marcamos la terna completa al encolarla. Por ejemplo, en una fila $(1,1)$ módulo cuatro, para obtener cero desde la primera posición necesitamos tres movimientos y volver a visitar casillas.
+
+\newpage
+\estrella{3}{Camino mínimo y máximo en DAGs}
+\tema{a) Relajar en orden topológico}
+Sea $s$ el origen. Calculamos un orden topológico $v_1,\ldots,v_n$ del digrafo. Inicializamos $d[s]=0$, los demás valores en $+\infty$ y los padres en $\bot$.
+\begin{verbatim}
+para u en orden topológico:
+    si d[u] es finita:
+        para cada arco (u,v) de peso c:
+            si d[u] + c < d[v]:
+                d[v] = d[u] + c
+                padre[v] = u
+\end{verbatim}
+Los pesos pueden ser negativos. La aciclicidad garantiza que todas las dependencias de un vértice se procesan antes de consultarlo.
+
+\prueba
+Probamos por inducción en la posición topológica que al procesar $v_i$ su distancia ya es definitiva. La primera posición no tiene predecesores, de modo que sólo es alcanzable si es el origen. Para el paso inductivo, cualquier camino no vacío hasta $v_i$ termina en algún arco $u\to v_i$ con $u$ anterior. Por HI al procesar $u$ se usó su valor óptimo. Luego, justo antes de procesar $v_i$,
+\[
+ d[v_i]=\min\left(\{d_0[v_i]\}\cup
+ \{d_G(s,u)+c(u,v_i):u\to v_i\}\right),
+\]
+donde $d_0$ es la inicialización. Cada alternativa finita es realizable concatenando el arco final y el prefijo óptimo. Toda llegada está representada por alguna alternativa o por el camino vacío. Esto prueba la igualdad con la distancia buscada.\fin
+
+\tema{b) Camino máximo}
+Podemos usar $-\infty$ para inalcanzables y cambiar el mínimo por máximo. La prueba se mantiene porque la descomposición por última arista es la misma. Otra opción, usada en \texttt{dag}, es negar los pesos, minimizar y negar el resultado. Para todo camino $P$ vale $c'(P)=-c(P)$ y negar los pesos no crea ciclos en un DAG.
+
+\tema{c) Reconstrucción}
+Si $w$ es alcanzable, seguimos padres desde $w$ hasta $s$ e invertimos la lista. Cada padre tiene índice topológico menor y satisface $d[u]+c(u,v)=d[v]$. Al sumar estas igualdades el peso obtenido es $d[w]$. Para $w=s$ devolvemos sólo $s$.
+
+Si únicamente recibimos distancias y el grafo, construimos las listas de entrada y en cada paso elegimos cualquier predecesor finito que satisfaga la igualdad. Funciona también para máximos. Con arcos paralelos podemos guardar la identidad del arco en lugar del vértice.
+
+\costo
+Ordenar topológicamente y relajar lleva $\Ogr(n+m)$ tiempo y $\Ogr(n)$ espacio auxiliar con listas de salida. Reconstruir con padres cuesta tiempo proporcional al camino. Sin padres, construir y recorrer las listas inversas cuesta $\Ogr(n+m)$ tiempo y espacio.
+
+\newpage
+\estrella{4}{Peaje}
+\tema{a--b) Cabinas regulares e inversas}
+Medimos costo para quien conduce. Un cobro es positivo y un pago a su favor es negativo. Creamos un vértice por cabina y, para cada viaje directo permitido, un arco
+\[
+ i\longrightarrow j\quad\text{de peso }c_{ij}+c_j.
+\]
+El peaje se registra al entrar. En una vuelta completa se contabiliza cada paso por una cabina exactamente una vez. El primer peaje del viaje es un costo inicial fijo que no afecta la rentabilidad de repetir una vuelta.
+
+\textbf{Equivalencia.} Si hay un ciclo de costo $-h<0$, repetirlo $r$ veces disminuye el costo en $rh$. Recíprocamente, si no hay ciclos negativos, de cualquier recorrido podemos quitar los tramos cerrados sin aumentar su costo. Queda un camino simple y hay una cantidad finita de ellos. Sus costos tienen una cota inferior, por lo que no puede obtenerse ganancia arbitraria.\fin
+
+Para detectar ciclos en cualquier componente agregamos un origen con arcos de costo cero a todas las cabinas. Equivalentemente, inicializamos todas las distancias en cero. Ejecutamos Bellman--Ford. Una mejora después de las $n-1$ pasadas ordinarias certifica un ciclo negativo alcanzable.
+
+Por ejemplo, con $c_A=-5$, $c_B=1$, $c_{AB}=2$ y $c_{BA}=1$, la vuelta cuesta $(2+1)+(1-5)=-1$. Cada repetición gana una unidad.
+
+\tema{Variante con cabinas mixtas}
+La próxima tarifa depende de lo que ocurrió en la cabina anterior. El estado $(i,b)$ indica que ya pasamos por $i$ y que la cabina cobró ($b=1$) o pagó ($b=0$). Para entrar en $j$ calculamos la tarifa $p$ y el nuevo bit $b'$ según
+\[
+\begin{array}{l|r|c}
+\text{Tipo de }j & p & b'\\\hline
+\text{regular}&c_j&1\\
+\text{inversa}&c_j&0\\
+\text{mixta con }b=1&-c_j&0\\
+\text{mixta con }b=0&c_j&1
+\end{array}
+\]
+Agregamos $(i,b)\to(j,b')$ de peso $c_{ij}+p$. Desde un origen nuevo permitimos iniciar en cualquier $j$ usando la fila correspondiente a $b=1$ y pagando sólo $p$. Así la primera mixta paga a quien conduce.
+
+Por inducción en los pasos, el bit registra la última operación y la suma de los pesos reproduce el costo real. Volver al mismo estado permite repetir la secuencia con las mismas tarifas. Por el argumento anterior basta detectar un ciclo negativo alcanzable desde ese origen. Exigir el mismo bit evita suponer que toda vuelta física se puede repetir al mismo precio.
+
+\costo
+Hay a lo sumo $2n+1$ estados y $2m+n$ arcos. Bellman--Ford toma $\Ogr(n(m+n))$ tiempo y $\Ogr(n+m)$ espacio. Con viajes entre todos los pares, el tiempo es $\Ogr(n^3)$. En \texttt{peaje} inicializamos directamente los estados de primera visita.
+
+\newpage
+\estrella{5}{st-eficiencia}
+\tema{a) Forzar el uso de una arista}
+Sea $e=(v,w)$ de peso $c(e)$. Para cualquier recorrido de $s$ a $t$ que la use, fijemos una aparición y cortemos allí. El prefijo pesa al menos $d(s,v)$ y el sufijo al menos $d(w,t)$. El peso total es entonces al menos
+\[
+ L_e=d(s,v)+c(e)+d(w,t).
+\]
+Si ambas distancias son finitas, concatenar un camino mínimo de $s$ a $v$, la arista $e$ y un camino mínimo de $w$ a $t$ da un recorrido de peso $L_e$. Aunque los dos caminos compartan vértices, la concatenación es un recorrido válido. Si falta alguno de los tramos no existe un recorrido que use $e$.\fin
+
+\tema{b) ¿Cuándo se obtiene un camino mínimo?}
+Supongamos $d(s,t)<+\infty$. Si algún camino mínimo contiene $e$, el inciso anterior da $L_e\le d(s,t)$. A su vez, quitar ciclos de un recorrido de peso $L_e$ no aumenta su peso, así que $d(s,t)\le L_e$. Se obtiene igualdad.
+
+Para la vuelta, si $L_e=d(s,t)$, la concatenación del inciso a) es un recorrido mínimo. Con pesos estrictamente positivos, repetir un vértice produciría un tramo cerrado de peso positivo. Quitarlo daría un recorrido más barato, una contradicción. Por lo tanto la concatenación ya es un camino simple y contiene $e$.\fin
+
+\textbf{Si se admite el cero en $\mathbb N$.} La vuelta para caminos simples requiere una salvedad. Consideremos únicamente los arcos
+\[
+ s\xrightarrow{0}u,\quad u\xrightarrow{0}v,\quad
+ v\xrightarrow{0}u,\quad u\xrightarrow{1}t.
+\]
+Para $e=u\to v$ se cumple $L_e=1=d(s,t)$, pero para salir de $v$ hay que volver a $u$. Ningún camino simple de $s$ a $t$ la usa. La igualdad caracteriza recorridos mínimos en general y caminos mínimos si no hay ciclos de peso cero.
+
+\tema{c) Eliminar todas las aristas eficientes}
+\doble
+Si $a(t)=+\infty$ devolvemos $\bot$. En otro caso descartamos simultáneamente todos los arcos $(v,w)$ con $a(v)+c(v,w)+b(w)=a(t)$. Corremos Dijkstra desde $s$ en el grafo restante. Si $t$ es inalcanzable devolvemos $\bot$ y, si no, reconstruimos el camino con padres.
+
+Por b), bajo pesos positivos quedan exactamente las aristas permitidas. Los caminos del grafo filtrado son precisamente los candidatos y Dijkstra elige el de menor peso. Borrar sólo un camino mínimo podría dejar aristas de otros óptimos empatados.
+
+\coste En \texttt{sin\_eficientes} las tres corridas con heap binario cuestan $\costodijkstra$ en grafos simples. Construir el transpuesto y filtrar cuesta $\Ogr(n+m)$ tiempo y espacio. Si se exigen caminos simples con ciclos de costo cero, se puede identificar las aristas por enumeración como en el ejercicio 9, perdiendo esta cota.
+
+
+\newpage
+\estrella{6}{Recorridos acotados}
+\modelo
+Llamemos $C$ al presupuesto y $p(e)$ al peso de una arista. Queremos maximizar el peso de una sola arista, sujeto a que exista un recorrido completo de $s$ a $t$ que la contenga y pese a lo sumo $C$.
+\doble
+Ambas ejecuciones son válidas porque todos los pesos son no negativos. Recorremos las aristas una vez. Para cada $e=(u,v)$ con ambos tramos alcanzables verificamos
+\[
+ a(u)+p(e)+b(v)\le C.
+\]
+Entre las que cumplen elegimos la de mayor $p(e)$. Si ninguna pasa el filtro, informamos que no existe una arista admisible.
+
+\prueba
+Sea $F$ el conjunto de aristas aceptadas por el filtro y $R$ el conjunto de las que pertenecen a algún recorrido permitido. Vamos a probar $F=R$.
+
+\textbf{Inclusión $R\subseteq F$.} Si $e\in R$, existe un recorrido $P$ de peso a lo sumo $C$ que podemos escribir como $P_1,e,P_2$. Por minimalidad de las distancias,
+\[
+ a(u)+p(e)+b(v)\le p(P_1)+p(e)+p(P_2)=p(P)\le C.
+\]
+Luego $e$ pasa el filtro.
+
+\textbf{Inclusión $F\subseteq R$.} Si $e\in F$, concatenamos un camino que realice $a(u)$, la arista $e$ y un camino que realice $b(v)$. Su peso es exactamente el lado izquierdo de la desigualdad. El enunciado permite repetir vértices, así que la concatenación es válida incluso si los dos tramos se cruzan.
+
+Ambas inclusiones prueban que maximizar el peso individual sobre $F$ devuelve una solución óptima.\fin
+
+\tema{Ejemplo con una vuelta necesaria}
+Supongamos que los únicos arcos son
+\[
+ s\xrightarrow{1}u,\quad u\xrightarrow{7}s,\quad s\xrightarrow{2}t.
+\]
+Para $C=10$ el arco más pesado admisible es $u\to s$, ya que $1+7+2=10$. El recorrido testigo es $s,u,s,t$. Si $C=9$, ese arco deja de ser admisible y la respuesta pasa a ser $s\to t$.
+
+\costo
+Construir las listas inversas y revisar todas las aristas cuesta $\Ogr(n+m)$. Con heap binario el tiempo total es $\costodijkstra$ y el espacio $\Ogr(n+m)$. En \texttt{acotado} devolvemos el índice de la arista para distinguir ocurrencias. Si además queremos el recorrido testigo, basta guardar los padres de las dos corridas e invertir el tramo obtenido en el transpuesto.
+
+\newpage
+\estrella{7}{Recorrido cuasi positivo}
+\modelo
+Sea $G^+$ el digrafo obtenido conservando sólo las aristas de peso mayor o igual a cero. En $G^+$ calculamos
+\[
+ a(x)=d_{G^+}(s,x),\qquad b(x)=d_{G^+}(x,t)
+\]
+con Dijkstra desde $s$ y desde $t$ en el transpuesto, respectivamente. Guardamos los padres de ambas corridas.
+
+El recorrido puede no usar aristas negativas o tener una única aparición de una arista negativa. Por eso calculamos
+\[
+ L=\min\left(\{a(t)\}\cup
+ \{a(u)+c(u,v)+b(v):(u,v)\in E,\ c(u,v)<0\}\right).
+\]
+Si $L$ es infinito, no existe recorrido permitido. Guardamos qué alternativa obtuvo el mínimo para reconstruir la respuesta.
+
+\prueba
+Tomemos cualquier recorrido admisible $P$. Si no usa pesos negativos, está contenido en $G^+$ y pesa al menos $a(t)$. Si contiene una arista negativa $u\to v$, todos los demás pasos son no negativos. El prefijo hasta $u$ y el sufijo desde $v$ pertenecen a $G^+$, luego
+\[
+ c(P)\ge a(u)+c(u,v)+b(v)\ge L.
+\]
+En ambos casos $L$ es una cota inferior para el óptimo.
+
+Veamos que cada alternativa finita es realizable. La primera corresponde a un camino en $G^+$. Para cualquier otra, concatenamos un camino mínimo de $s$ a $u$ en $G^+$, el arco negativo y un camino mínimo de $v$ a $t$ en $G^+$. Usamos exactamente una arista negativa y obtenemos el peso indicado. Esto prueba que, si $L$ es finito, es el óptimo.\fin
+
+\tema{Reconstrucción}
+Si ganó la primera alternativa, seguimos padres desde $t$ hasta $s$ e invertimos. Si ganó $u\to v$, recuperamos el primer tramo hasta $u$ del mismo modo. Desde $v$, los padres de la búsqueda iniciada en $t$ sobre el transpuesto ya indican cómo avanzar hacia $t$ en el grafo original.
+
+Por ejemplo, con $s\to u$ de peso uno, $u\to s$ de peso $-4$ y $s\to t$ de peso dos, el recorrido $s,u,s,t$ pesa $-1$. El ciclo negativo del grafo original no implica una respuesta de $-\infty$, pues repetirlo exigiría otra aparición negativa.
+
+\costo
+En \texttt{cuasi} separar aristas y armar listas cuesta $\Ogr(n+m)$. Las dos corridas y el barrido final llevan $\costodijkstra$ tiempo y $\Ogr(n+m)$ espacio. Los tramos reconstruidos tienen a lo sumo $n-1$ aristas cada uno.
+
+\newpage
+\estrella{8}{Aristas críticas}
+\tema{Caracterización}
+Si no hay camino de $s$ a $t$, quitar aristas no puede aumentar la distancia infinita y devolvemos el conjunto vacío. En otro caso una arista es crítica si y sólo si pertenece a \emph{todos} los caminos mínimos. En efecto, un óptimo que la evite sigue disponible tras borrarla. Si todos la usan, al eliminarla desaparecen todas las soluciones del peso original.
+
+\tema{El grafo de caminos mínimos}
+\doble
+Conservamos en $P$ exactamente los arcos $(u,v)$ tales que
+\[
+ a(u)+c(u,v)+b(v)=a(t).
+\]
+Por el ejercicio 5, son los arcos de algún camino mínimo. Para cada uno vale $a(v)=a(u)+c(u,v)$, pues un prefijo mejor hasta $v$ permitiría mejorar el camino completo. Como los pesos son positivos, $a(v)>a(u)$. Así $P$ es un DAG y ordenar por distancia creciente da un orden topológico. Además, sumando las igualdades a lo largo de cualquier camino de $s$ a $t$ en $P$ obtenemos peso $a(t)$. No aparecen caminos subóptimos al combinar aristas de distintos óptimos.
+
+\tema{Contar cuántos óptimos pasan por cada arco}
+En orden topológico calculamos $F(v)$, cantidad de caminos de $s$ a $v$ en $P$. En orden inverso calculamos $H(v)$, cantidad de caminos de $v$ a $t$. Las bases son $F(s)=H(t)=1$ y para los demás vértices de cada cálculo usamos
+\[
+ F(v)=\sum_{u\to v\in P}F(u),\qquad
+ H(v)=\sum_{v\to w\in P}H(w).
+\]
+La primera suma clasifica por última arista y la segunda por primera arista. En ambos casos las clases son disjuntas y las dependencias ya fueron procesadas.
+
+Para $e=(u,v)\in P$, concatenar un prefijo hasta $u$, $e$ y un sufijo desde $v$ define una biyección entre pares de tramos y caminos que usan $e$. No pueden compartir vértices porque $P$ es acíclico. Hay entonces $F(u)H(v)$ caminos óptimos que pasan por $e$. Devolvemos exactamente aquellos con
+\[
+ \boxed{F(u)H(v)=F(t)}.
+\]
+Por la caracterización inicial éstos y sólo éstos son críticos.\fin
+
+\tema{Ejemplo y costo}
+Si dos ramas óptimas se juntan en $x$ y ambas terminan por $x\to t$, cada rama aporta un camino pero $x\to t$ aporta dos. Sólo el arco común es crítico si las ramas son disjuntas hasta $x$.
+
+En \texttt{criticas} ordenamos los arcos por distancia de su origen. El tiempo es $\costodijkstra$ en grafos simples y el espacio $\Ogr(n+m)$ bajo costo aritmético unitario. Los conteos pueden ser exponenciales. Usamos enteros exactos, pues comparar residuos podría dar falsos positivos.
+
+\newpage
+\estrella{9}{Máximamente st-eficiente}
+\tema{Qué mide la igualdad de distancias}
+La teórica de camino mínimo distingue recorridos mínimos de caminos simples mínimos cuando se admiten ciclos de peso cero. Primero resolvemos la versión de recorridos de la clase y después analizamos la definición literal del ejercicio 5.
+
+\modelo
+Calculamos $D$ con Floyd--Warshall. Inicializamos la diagonal en cero, los arcos con su menor peso directo y los demás pares en infinito. Para cada vértice intermedio $k$ actualizamos
+\[
+ D[i,j]\gets\min\{D[i,j],D[i,k]+D[k,j]\}.
+\]
+Después de la etapa $k$ se admiten los primeros $k$ vértices como internos. Un camino óptimo o bien evita $k$ o bien se parte en dos tramos que usan sólo los intermedios anteriores. Como no hay ciclos negativos, existe un óptimo simple para cada par alcanzable.
+
+Para cada arco $e=(u,v)$ calculamos
+\[
+ N(e)=\sum_{\substack{s,t\in V\\D[s,t]<+\infty}}
+ [D[s,u]+c(e)+D[v,t]=D[s,t]].
+\]
+Devolvemos un arco de contador máximo, o $\bot$ si no hay arcos. Cada par ordenado aporta a lo sumo una unidad a cada contador, aun si existen muchos óptimos.
+
+\prueba
+Si un recorrido mínimo usa $e$, sus tramos antes y después de la aparición elegida son mínimos, pues reemplazar un tramo por uno de menor peso mejoraría el total. Recíprocamente, la igualdad da un recorrido mínimo concatenando los dos tramos óptimos y $e$. Luego $N(e)$ cuenta exactamente los pares buscados para recorridos. Si todo ciclo pesa estrictamente más que cero, ese recorrido también es simple.\fin
+
+\coste Floyd--Warshall toma $\Ogr(n^3)$ tiempo. Revisar todos los pares por arista cuesta $\Ogr(mn^2)$. Usamos $\Ogr(n^2+m)$ espacio.
+
+\tema{Salvedad para caminos simples}
+Sin ciclos negativos todavía puede haber ciclos de peso cero. En el ejemplo del ejercicio 5, la igualdad acepta $u\to v$ para $(s,t)$ aunque ningún camino simple de $s$ a $t$ la usa. Por eso la ayuda del enunciado no alcanza para justificar el algoritmo anterior con la definición literal.
+
+Para esa variante, desde cada $s$ hacemos backtracking siguiendo sólo arcos con $D[s,u]+c(u,v)=D[s,v]$ y sin repetir vértices. Al llegar a $t$, marcamos el par $(s,t)$ en un conjunto por cada arco de la rama. Todo camino generado es mínimo por suma telescópica y todo camino simple mínimo aparece porque cada prefijo es mínimo. Los conjuntos evitan contar dos veces un par. Elegimos el de mayor tamaño.
+
+En \texttt{eficiencia} devolvemos los contadores. La opción \texttt{simples=True} aplica esta última versión exacta, que puede explorar factorialmente muchos caminos en un digrafo completo de peso cero. La cota polinomial anterior corresponde a la interpretación de la teórica.
+
+\newpage
+\estrella{10}{Puntajes}
+\tema{a) Se pueden repetir aristas}
+Cambiamos el peso de cada arco a $c(e)=-p(e)$. Maximizar el puntaje equivale a minimizar el costo. Con una búsqueda desde $1$ y otra desde $n$ en el transpuesto obtenemos los niveles alcanzables desde el inicio y los que permiten llegar al final. Si $n$ no es alcanzable, no hay ruta.
+
+Conservamos la intersección $R$ de los dos conjuntos y sus arcos internos. Toda ruta válida está contenida en $R$. Ejecutamos Bellman--Ford desde $1$ en este subgrafo.
+
+\textbf{Si hay un ciclo negativo}, podemos llegar a él, dar tantas vueltas como queramos y continuar hasta $n$. Cada vuelta aporta puntaje positivo y el máximo es $+\infty$.
+
+\textbf{Si no lo hay}, cualquier vuelta en una ruta tiene puntaje no positivo. Podemos eliminarla sin perder puntos hasta obtener un camino simple. Hay finitos caminos simples y Bellman--Ford calcula el menor costo. Devolvemos $-d[n]$.\fin
+
+En \texttt{puntajes} usamos una variante equivalente. Desde los vértices que mejoran en la pasada $n$ propagamos alcanzabilidad y declaramos infinito sólo si la propagación llega al destino. Una vuelta rentable sin salida hacia $n$ no sirve.
+
+\tema{b) Testigo de puntaje arbitrariamente grande}
+Sea $r=|R|$. Una manera de recuperar el ciclo es guardar las decisiones de Bellman--Ford por cantidad de aristas. Sea $D_i(v)$ el menor costo de llegar a $v$ con a lo sumo $i$ arcos. Inicializamos $D_0(1)=0$ y el resto en infinito. En cada fila guardamos qué alternativa ganó en
+\[
+ D_i(v)=\min\left(\{D_{i-1}(v)\}\cup
+ \{D_{i-1}(u)+c(u,v):u\to v\}\right).
+\]
+Si $D_r(x)<D_{r-1}(x)$, el recorrido reconstruido usa exactamente $r$ arcos y repite algún vértice. Entre dos apariciones consecutivas de la primera repetición hay un ciclo. Su costo es negativo, pues en otro caso quitarlo daría un testigo de a lo sumo $r-1$ arcos con costo no mayor.
+
+Con búsquedas recuperamos un acceso al ciclo y una salida a $n$. Si juntos aportan $B$ puntos y cada vuelta aporta $h>0$, para alcanzar $K$ puntos bastan $\max(0,\lceil(K-B)/h\rceil)$ vueltas. El tiempo es $\Ogr(n(n+m))$ y la tabla de testigos ocupa $\Ogr(n^2)$, además del grafo.
+
+\tema{c) Cada arista se usa a lo sumo una vez}
+Hay que recordar los arcos usados. Backtracking puede probar cada arco libre, marcarlo, continuar y desmarcar al volver. Registramos cada llegada a $n$. La profundidad es a lo sumo $m$ y hay $\Ogr(m!)$ prefijos posibles para $m\ge1$.
+
+El problema es NP-difícil. Reducimos camino hamiltoniano dirigido con extremos fijados. Dividimos cada vértice en entrada y salida unidas por un arco de puntaje uno. Cada arco original va de una salida a una entrada con puntaje cero. Desde la entrada inicial hasta la salida final, visitar un vértice obliga a gastar su arco interno. Alcanzar $n$ puntos sin repetir arcos equivale a visitar todos los vértices una vez. La versión de decisión está en NP porque basta verificar una ruta de hasta $m$ arcos. No se conoce una solución polinomial general.
+
+
+\newpage
+\estrella{11}{Depósitos}
+\tema{a) Distancia al depósito más cercano}
+Sea $\delta(x)=\min_{d\in D}d_G(d,x)$. Agregamos un origen ficticio con arcos salientes de peso cero a todos los depósitos. Cada camino desde ese origen elige primero un depósito y luego recorre el grafo original. Recíprocamente, todo camino desde un depósito puede extenderse con ese primer arco sin alterar el peso. Así la nueva distancia a $x$ es exactamente $\delta(x)$.
+
+En la práctica inicializamos todos los depósitos con cero y los demás vértices con infinito. Ejecutamos Dijkstra seleccionando el mínimo pendiente por recorrido lineal. Los pesos son no negativos y el costo es $\Ogr(n^2+m)=\Ogr(n^2)$ en grafos simples.
+
+\tema{b) Aristas inútiles}
+Para una arista no dirigida $\{u,v\}$ de peso $p$ con extremos alcanzables, afirmamos que es útil si y sólo si
+\[
+ |\delta(u)-\delta(v)|=p.
+\]
+Si se usa en sentido $u\to v$ en un camino óptimo desde los depósitos, los prefijos hasta ambos extremos deben ser óptimos desde el conjunto $D$. En caso contrario podríamos empezar en otro depósito y mejorar el camino. Así $\delta(v)=\delta(u)+p$. El sentido opuesto da la otra igualdad.
+
+Recíprocamente, si $\delta(v)=\delta(u)+p$, extendemos un camino óptimo hasta $u$ por la arista. Alcanzamos $v$ con costo óptimo y, por positividad, no repetimos vértices. El otro sentido es simétrico. Descartamos como inútiles las que no cumplen la igualdad y las de componentes sin depósito. La revisión agrega $\Ogr(m)$ tiempo.\fin
+
+\tema{c) Agregar una arista de costo $q$}
+Calculamos $L[x,y]=d_G(x,y)$ con Floyd--Warshall. Enumeramos cada par distinto $a,b\notin D$ donde sea legal agregar una arista nueva. Para cada $x\notin D$ calculamos
+\[
+ \delta_{ab}(x)=\min\{\delta(x),\ \delta(a)+q+L[b,x],\
+                                \delta(b)+q+L[a,x]\}.
+\]
+Un camino mínimo en el grafo ampliado no puede usar dos veces la arista nueva porque todos los pesos son positivos. Si no la usa, su costo está acotado inferiormente por el primer término. Si la usa, según su orientación queda acotado por el segundo o el tercero. Cada alternativa finita se realiza como recorrido concatenando tramos óptimos. Esto da la igualdad.
+
+Elegimos el par que minimiza $M(a,b)=\max_{x\notin D}\delta_{ab}(x)$. La mejora es $\max_{x\notin D}\delta(x)-M(a,b)$ para el par elegido si ambos valores son finitos. Si se pasa de infinito a finito se gana cobertura y si ambos son infinitos sigue habiendo vértices sin cubrir. Si no hay par legal lo informamos.
+
+\coste En \texttt{depositos} evaluamos $\Ogr(n^2)$ pares en $\Ogr(n)$ tiempo cada uno. Incluyendo Floyd--Warshall el tiempo es $\Ogr(n^3)$ y el espacio $\Ogr(n^2)$.
+
+\newpage
+\estrella{12}{Comidas}
+\tema{Estado de Luna}
+Sea $U=\{1,\ldots,k\}$ el conjunto de tipos y $C_p$ el conjunto vendido en $p$, con $C_1=\varnothing$. Comprar todo al pasar es seguro porque no cuesta tiempo, no tiene límite de capacidad y tener un tipo adicional nunca impide continuar.
+
+Un vértice del nuevo grafo es $(p,S)$, donde $p$ indica el puesto actual y $S\subseteq U$ los tipos ya comprados. El origen es $(1,\varnothing)$ y la meta $(n,U)$. Por cada camino bidireccional entre $p$ y $q$ de tiempo $s$ y cada conjunto $S$ agregamos
+\[
+ (p,S)\xrightarrow{s}(q,S\cup C_q),\qquad
+ (q,S)\xrightarrow{s}(p,S\cup C_p).
+\]
+El grafo de estados es dirigido. Al volver al puesto anterior conservamos lo comprado. Ejecutamos Dijkstra porque los tiempos son no negativos. Podemos detenernos cuando se extrae definitivamente $(n,U)$. Si no es alcanzable, Luna no puede cumplir el objetivo.
+
+\prueba
+\textbf{Del recorrido real al grafo.} Sea $p_0=1,p_1,\ldots,p_r=n$ una ruta válida. Definimos $S_i=\bigcup_{j=0}^i C_{p_j}$. Por construcción existe la transición de $(p_i,S_i)$ a $(p_{i+1},S_{i+1})$ con el mismo tiempo que el movimiento real. Como la ruta cubre todos los tipos, termina en $(n,U)$. Por lo tanto la distancia del modelo no supera el óptimo real.
+
+\textbf{Del grafo al recorrido real.} Proyectamos un camino de estados sobre los puestos. Cada transición representa un camino disponible y conserva su duración. Por inducción en los pasos, el conjunto registrado coincide con los tipos acumulados, pues inicialmente es vacío y cada movimiento agrega lo vendido al llegar. Terminar en $(n,U)$ garantiza que la proyección es válida. El óptimo real no supera la distancia del modelo. Ambas desigualdades prueban la igualdad.\fin
+
+\tema{Por qué se puede volver a un puesto}
+Si los únicos caminos son $1$ a $2$ de un segundo y $1$ a $3$ de dos segundos, con $C_2=\{a\}$ y $C_3=\{b\}$, la ruta necesaria es
+\[
+ (1,\varnothing)\to(2,\{a\})\to(1,\{a\})\to(3,\{a,b\}).
+\]
+Tarda cuatro segundos. Marcar sólo el puesto como visitado impediría volver a $1$ con la compra hecha.
+
+\costo
+Hay $N=n2^k$ estados y hasta $M=2m2^k$ arcos. Representamos conjuntos con máscaras y usamos OR para unirlos, suponiendo que caben en una palabra. Preparar máscaras cuesta $\Ogr(n+\sum_p |C_p|)$. Dijkstra con heap binario indexado tarda $\Ogr((N+M)\log(N+1))$. En \texttt{comidas} generamos las transiciones a demanda y usamos un heap con entradas repetidas, que puede ocupar $\Ogr(N+M)$ espacio. En un grafo simple $\log(M+2)=\Ogr(\log(N+1))$.
+
+\newpage
+\ej{13}{Camino mixto}
+\tema{Separar las dos partes}
+Todo recorrido permanece en una parte o pasa una única vez de $A$ a $B$, porque no existen aristas de regreso. Así podemos fijar los costos de llegada a $A$ antes de resolver $B$. Inicializamos $d[s]=0$, el resto en infinito y los padres en $\bot$.
+
+\textbf{1. Parte acíclica.} Si $s\in V_A$, relajamos $E_A$ en orden topológico como en el ejercicio 3. Si $s\in V_B$, todos los vértices de $A$ son inalcanzables. Si $t\in V_A$ ya podemos responder.
+
+\textbf{2. Transiciones.} Para cada $u\to v$ de $E_{AB}$ actualizamos $d[v]$ y su padre si $d[u]+w(u,v)<d[v]$. Al terminar, para $v\in V_B$ la etiqueta inicial es
+\[
+ d_0(v)=\min\big(\{0:v=s\}\cup
+ \{d_A(s,u)+w(u,v):u\to v\in E_{AB}\}\big),
+\]
+con mínimo vacío igual a infinito y $d_A(s,u)=+\infty$ si $s\notin V_A$.
+
+\textbf{3. Parte peligrosa.} Ejecutamos Bellman--Ford sólo con $E_B$ y esas etiquetas iniciales. Después de $|V_B|-1$ pasadas detectamos los destinos de arcos que todavía permiten mejorar desde una etiqueta finita. Desde ellos hacemos una búsqueda por $E_B$.
+
+\tema{Cómo interpretar el resultado}
+Si la búsqueda llega a $t$, informamos que no existe mínimo porque el costo no está acotado inferiormente. Si $d[t]=+\infty$, no existe recorrido. En el resto de los casos devolvemos $d[t]$ y reconstruimos el camino siguiendo padres desde $t$ hasta $s$.
+
+\prueba
+La primera etapa es correcta porque ningún camino hasta $A$ puede haber pasado por $B$. La segunda considera todas las formas de entrar por primera vez en $B$, incluida la posibilidad de empezar allí. Reemplazar el prefijo por el más barato con el mismo punto de entrada nunca empeora el total.
+
+La tercera equivale a agregar una fuente ficticia con un arco de costo $d_0(v)$ a cada entrada finita y relajar esos arcos una vez antes de empezar. Todo sufijo posterior usa sólo $E_B$. Por Bellman--Ford, los vértices afectados por un ciclo negativo alcanzable son exactamente los que pueden alcanzarse desde las mejoras de la pasada adicional. Sólo éstos carecen de mínimo finito entre los alcanzables.\fin
+
+\costo
+El costo es $\Ogr(|V_A|+|E_A|+|V_B||E_B|+|E|)$ y el espacio $\Ogr(|V|+|E|)$. Para respetar la cota incluso si $E_B$ es vacío y hay muchos aislados, en \texttt{mixto} sólo representamos en $B$ los extremos de aristas y $s,t$ mediante diccionarios. Si $E_B$ es vacío omitimos Bellman--Ford. El tiempo de los diccionarios se considera esperado.
+
+\newpage
+\ej{14}{Conjuntos geodésicos}
+\tema{Caracterización del intervalo}
+Sea $L$ la matriz de distancias de un grafo conexo sin ciclos negativos. Para cualesquiera $v,w,x$ afirmamos que
+\[
+ \boxed{x\in I(v,w)\quad\Longleftrightarrow\quad
+ L[v,x]+L[x,w]=L[v,w].}
+\]
+
+\textbf{Necesidad.} Si $x$ aparece en un recorrido mínimo de $v$ a $w$, cortamos en esa aparición. Los dos tramos deben ser mínimos entre sus extremos. Si alguno admitiera una mejora, reemplazarlo y conservar el otro tramo produciría un recorrido más barato de $v$ a $w$. Por lo tanto sus pesos suman $L[v,w]$.
+
+\textbf{Suficiencia.} Si se cumple la igualdad, tomamos un recorrido mínimo de $v$ a $x$ y otro de $x$ a $w$. Concatenarlos da un recorrido que pasa por $x$ y cuyo costo es $L[v,w]$. Se admite repetir vértices porque la definición de intervalo habla de recorridos. En particular, los ciclos de costo cero no invalidan esta implicación.\fin
+
+\tema{Algoritmo}
+Primero calculamos $L$ con Floyd--Warshall, admitiendo los vértices intermedios de a uno como en el ejercicio 9. Luego buscamos para cada $x$ un par de extremos en $D$ que atestigüe su pertenencia a la unión.
+\begin{verbatim}
+L = FloydWarshall(G)
+para x en V:
+    cubierto = falso
+    para v en D:
+        para w en D:
+            si L[v,x] + L[x,w] = L[v,w]:
+                cubierto = verdadero
+    si no cubierto: devolver falso
+devolver verdadero
+\end{verbatim}
+Incluimos $v=w$ tal como indica la unión sobre todos los pares. Por el lema, para cada $x$ la variable queda verdadera exactamente cuando existe un intervalo con extremos en $D$ que contiene a $x$. El algoritmo acepta si y sólo si todos los vértices están cubiertos.
+
+\tema{Ejemplo}
+En un triángulo con $c(a,b)=c(b,c)=1$ y $c(a,c)=2$, el camino directo y el que pasa por $b$ son óptimos entre $a$ y $c$. Así $D=\{a,c\}$ es geodésico. Guardar un solo camino mínimo por par podría perder a $b$ si el desempate eligiera el arco directo. En cambio, la igualdad $1+1=2$ detecta que $b$ está en el intervalo.
+
+\costo
+Inicializar la matriz toma $\Ogr(n^2+m)$ y Floyd--Warshall $\Ogr(n^3)$. La verificación hace a lo sumo $n|D|^2\le n^3$ comparaciones. El tiempo total es $\Ogr(n^3)$ y el espacio auxiliar $\Ogr(n^2)$. En \texttt{geodesico} usamos cuantificadores \texttt{all} y \texttt{any} para cortar apenas conocemos cada respuesta.
+
+\newpage
+\ej{15}{Gestión de proyectos}
+\modelo
+Construimos un DAG con una arista $u\to v$ si $u$ es requisito directo de $v$. El orden de los índices ya es topológico. Las duraciones están en los vértices. Como no se imponen restricciones de recursos, las etapas independientes pueden ejecutarse en paralelo.
+
+Sea $A(v)$ el instante más temprano en que puede empezar $v$ y $B(v)$ la mayor duración de una cadena posterior a $v$, sin incluirla. Calculamos
+\[
+ \begin{aligned}
+ A(v_1)&=0,& A(v)&=\max_{u\to v}\{A(u)+t_u\},\\
+ B(v_n)&=0,& B(v)&=\max_{v\to w}\{t_w+B(w)\}.
+ \end{aligned}
+\]
+La primera fila se evalúa de izquierda a derecha en el orden topológico y la segunda en orden inverso. El tiempo mínimo de finalización es $T=A(v_n)$, porque $t_n=0$. Devolvemos las etapas que cumplen
+\[
+ A(v)+t_v+B(v)=T.
+\]
+
+\prueba
+Por inducción en el orden topológico, $A(v)$ es la duración máxima de una cadena desde el inicio hasta justo antes de $v$. Debemos esperar a todos los requisitos, y una vez que termina el último ya podemos iniciar $v$. Análogamente, por inducción inversa, $B(v)$ es la duración máxima que queda después de terminar $v$.
+
+La mayor duración de una cadena completa que pasa por $v$ es $L_v=A(v)+t_v+B(v)$. Los tramos que alcanzan ambos máximos se pueden concatenar porque las etapas anteriores y posteriores tienen índices estrictamente menores y mayores que el de $v$, respectivamente.
+
+Si $L_v=T$, cualquier atraso $\varepsilon>0$ en $v$ obliga a que esa cadena termine como mínimo en $T+\varepsilon$. Por lo tanto la etapa es crítica.
+
+Si $L_v<T$, elegimos $0<\varepsilon<T-L_v$. Las cadenas que pasan por $v$ siguen durando menos que $T$ y las demás no cambian. Hay un atraso que no modifica el final del proyecto, de modo que $v$ no es crítica.\fin
+
+\tema{Holgura y empates}
+El margen disponible es $T-L_v$. Si dos ramas paralelas de duración cuatro preceden al final, ambas son críticas. Al retrasar cualquiera se retrasa el proyecto. Si una rama dura tres y la otra cuatro, la primera tiene una unidad de holgura. Por eso reconstruir una única cadena máxima puede omitir etapas críticas.
+
+\costo
+En \texttt{proyecto} basta la lista de requisitos de cada etapa. Para la segunda pasada, al visitar $v$ propagamos $t_v+B(v)$ hacia cada requisito. Cada arista se examina dos veces y cada vértice una cantidad constante de veces. Tiempo $\Theta(n+\sum_v|N(v)|)$ y espacio auxiliar $\Ogr(n)$.
+
+
+\newpage
+\ej{16}{Recorridos de longitud par}
+\tema{a) Dos copias por vértice}
+Creamos $H$ con estados $(v,0),(v,1)$. Por cada arco $v\to w$ de $G$ agregamos $(v,0)\to(w,1)$ y $(v,1)\to(w,0)$. Para cualquier secuencia $v_1,\ldots,v_k$ se cumple
+\[
+ v_i\to v_{i+1}\in E(G)\iff
+ (v_i,i\bmod 2)\to(v_{i+1},(i+1)\bmod 2)\in E(H).
+\]
+Aplicando la equivalencia a cada par consecutivo obtenemos las dos direcciones del inciso. La numeración de la guía empieza en uno. Si empezamos en la capa cero, después de $j$ aristas estamos en la capa $j\bmod 2$. En ambos casos la longitud es par exactamente cuando la capa final coincide con la inicial.
+
+\tema{b) Agrupar movimientos de a dos}
+Construimos $G^{=2}$ agregando $u\to w$ si existe algún $z$ con $u\to z\to w$. Guardamos un testigo $z$ por arco. Dado un recorrido $v_0,\ldots,v_{2k}$ en $G$, conservar sólo los índices pares produce $k$ arcos en $G^{=2}$. Recíprocamente, intercalar el testigo de cada arco de un recorrido de longitud $k$ produce uno de longitud $2k$ en $G$, con los mismos extremos.\fin
+
+Para que la afirmación valga para toda longitud, interpretamos los dos pasos como recorrido y admitimos lazos en $G^{=2}$ cuando $u=w$. Si se exige camino simple de dos aristas, el digrafo $u\rightleftarrows z$ admite una vuelta de longitud dos pero no ese lazo. Para minimizar longitud par, esas vueltas de dos pasos pueden quitarse sin cambiar la paridad.
+
+\tema{c) Dos algoritmos}
+\textbf{Capas.} Corremos BFS desde $(s,0)$ hasta $(t,0)$ y proyectamos los padres sobre los vértices originales. Por a) los candidatos tienen la misma longitud en ambos grafos.
+
+\textbf{Pares de pasos.} Corremos BFS desde $s$ hasta $t$ en $G^{=2}$ y expandimos cada arco con su testigo. Por b) el mínimo original es el doble de la distancia encontrada. En ambos modelos se devuelve $\bot$ si la meta es inalcanzable. Para $s=t$ sirve el recorrido vacío.
+
+\tema{d) Comparación}
+$H$ tiene $2n$ estados y $2m$ arcos. En \texttt{par} generamos los vecinos al vuelo en $\Ogr(n+m)$ tiempo y $\Ogr(n)$ espacio auxiliar.
+
+Para el segundo modelo enumeramos las combinaciones de entrada y salida en cada $z$. Con una matriz de testigos el tiempo es $\Ogr(n^2+\sum_z d^-(z)d^+(z))$, hasta $\Ogr(n^3)$ en grafos simples, y el espacio $\Ogr(n^2)$. Las capas evitan construir y expandir arcos. Para longitud impar basta cambiar la meta a $(t,1)$. Con pares habría que considerar además un último arco hacia $t$.
+
+\newpage
+\ej{17}{Aristas superadoras}
+\tema{Evaluar una propuesta sin modificar el grafo}
+Sea $F$ el conjunto de candidatas. Cada una se evalúa agregándola por separado al digrafo original. Si combináramos varias, podríamos aceptar una mejora que depende de dos propuestas a la vez.
+\doble
+Para una candidata $e=(u,v)$ de peso $q>0$, la nueva distancia es
+\[
+ d_{G+e}(s,t)=\min\{a(t),a(u)+q+b(v)\}.
+\]
+Por lo tanto devolvemos exactamente los índices de las candidatas que verifican
+\[
+ \boxed{a(u)+q+b(v)<a(t)}.
+\]
+Si un extremo requerido es inalcanzable, la segunda alternativa vale infinito. Si $a(t)=+\infty$, cualquier candidata que produzca una ruta finita mejora la distancia.
+
+\prueba
+\textbf{Cota superior.} Todo camino original sigue disponible al agregar $e$. Además, si existen los dos tramos, podemos concatenar un camino mínimo desde $s$ hasta $u$, el arco nuevo y un camino mínimo desde $v$ hasta $t$. El resultado podría repetir vértices, pero quitar ciclos no aumenta el costo porque los pesos son positivos. La nueva distancia no supera el menor de los dos valores.
+
+\textbf{Cota inferior.} Si $t$ es alcanzable en $G+e$, tomemos un camino mínimo. Si evita la arista nueva, su peso es al menos $a(t)$. Si la usa, lo hace exactamente una vez por simplicidad. El prefijo y el sufijo pertenecen al grafo original, así que sus pesos son al menos $a(u)$ y $b(v)$. En ese caso pesa como mínimo $a(u)+q+b(v)$. Si $t$ sigue siendo inalcanzable, ambas alternativas son infinitas.
+
+Las cotas coinciden. La desigualdad estricta distingue una mejora de un nuevo camino que sólo empata el óptimo anterior.\fin
+
+\tema{Ejemplo}
+Tenemos $s\to x$ de peso dos, $x\to t$ de peso dos y $s\to y$ de peso uno. Entonces $a(t)=4$. Para las propuestas
+\[
+\begin{array}{c|c|c|c}
+ e&q&a(u)+q+b(v)&\text{¿Mejora?}\\\hline
+ s\to t&4&0+4+0=4&\text{no}\\
+ y\to t&2&1+2+0=3&\text{sí}
+\end{array}
+\]
+sólo la segunda se incorpora a la respuesta.
+
+\costo
+En \texttt{superadoras} invertir el grafo toma $\Ogr(n+m)$ y las dos corridas con heap binario toman $\costodijkstra$. Luego cada consulta cuesta tiempo constante. El tiempo total es $\Ogr((n+m)\log(n+1)+|F|)$ y el espacio auxiliar $\Ogr(n+m)$ además de la salida.
+
+\newpage
+\ej{18}{Peso multiplicativo mínimo}
+\modelo
+Sea $P$ un camino de $s$ a $t$. Queremos minimizar el producto $C(P)=\prod_{e\in P}c(e)$, donde el enunciado supone $c(e)>1$. Conservamos los mismos vértices, aristas y orientaciones y cambiamos el peso de cada arco por
+\[
+ w(e)=\log c(e).
+\]
+Como $c(e)>1$, todos los nuevos pesos son positivos. Ejecutamos Dijkstra desde $s$ con los pesos $w$, guardando padres. Si $t$ es alcanzable, devolvemos el camino reconstruido y, si interesa el producto, multiplicamos sus pesos originales. Si $s=t$, el camino vacío pesa uno por producto vacío.
+
+\prueba
+Por la propiedad del logaritmo de un producto, para todo camino $P$ se cumple
+\[
+ w(P)=\sum_{e\in P}\log c(e)=\log\left(\prod_{e\in P} c(e)\right)=\log C(P).
+\]
+El logaritmo es estrictamente creciente sobre los positivos. Para cualesquiera dos caminos $P,Q$ de los mismos extremos,
+\[
+ C(P)\le C(Q)\iff \log C(P)\le\log C(Q)\iff w(P)\le w(Q).
+\]
+La transformación preserva el orden y los empates. Sea $P^*$ el resultado de Dijkstra. Si hubiera un camino $Q$ de producto estrictamente menor, también tendría menor peso aditivo, contradiciendo la optimalidad de $P^*$. Además no cambia la alcanzabilidad porque sólo se modificaron los pesos.\fin
+
+\tema{Ejemplo}
+Supongamos que hay un arco directo de costo siete y una ruta alternativa con factores dos y tres. Los pesos transformados permiten comparar
+\[
+ \log 2+\log 3=\log 6<\log 7.
+\]
+Elegimos la ruta de dos arcos. Sumar directamente los pesos originales resolvería otro problema. Por ejemplo, entre un arco de peso ocho y dos de peso tres, las sumas favorecen $3+3=6$, pero el producto $3\cdot3=9$ es peor que ocho.
+
+\tema{Alcance de la transformación}
+El ejemplo de probabilidades requiere revisar el signo. Para maximizar un producto de probabilidades $0<p\le1$ conviene minimizar $-\log p$, que es no negativo. Para minimizarlo usando $\log p$ aparecerían pesos negativos y ya no se justificaría Dijkstra. La hipótesis formal $c>1$ evita esa dificultad.
+
+\costo
+Transformamos los $m$ pesos en $\Ogr(m)$ tiempo suponiendo logaritmos de costo constante. Con listas y heap binario usamos $\costodijkstra$ tiempo y $\Ogr(n+m)$ espacio. La demostración usa aritmética exacta. En \texttt{multiplicativo} los logaritmos se evalúan en punto flotante, por lo que productos extremadamente próximos pueden sufrir errores de redondeo.
+
+\newpage
+\ej{19}{Múltiplo especial}
+\tema{Qué información conservar de un prefijo decimal}
+Si el prefijo representa el entero $x$ y agregamos la cifra $b$, obtenemos $10x+b$. Para conocer la divisibilidad futura alcanza con guardar el resto $r=x\bmod d$. También guardamos la suma acumulada $a$ de sus dígitos.
+
+Usamos estados $(r,a)$ con $0\le r<d$ y $0\le a\le s$. El origen $(0,0)$ representa el prefijo vacío y la meta es $(0,s)$. Por cada dígito $b\in\{0,\ldots,9\}$ con $a+b\le s$ agregamos un arco de longitud uno etiquetado con $b$,
+\[
+ (r,a)\xrightarrow{b}((10r+b)\bmod d,\ a+b).
+\]
+Prohibimos el cero inicial. Como $s>0$, toda representación canónica de una solución comienza con una cifra positiva. No descartamos los ceros posteriores, incluso si ya alcanzamos la suma objetivo.
+
+\tema{BFS con desempate}
+Exploramos con una cola FIFO. Al sacar un estado probamos las cifras de menor a mayor y al descubrir un estado nuevo guardamos su padre y la cifra usada. Al llegar a la meta retrocedemos hasta el origen e invertimos las cifras. Si se agota la cola sin alcanzarla, no existe solución.
+
+\prueba
+Por inducción en el largo del prefijo, las dos coordenadas representan su resto y su suma. La base corresponde al prefijo vacío y el paso usa la identidad $(10x+b)\bmod d=(10r+b)\bmod d$. Como la suma no decrece, ningún prefijo de una solución se descarta por superar $s$. Por lo tanto los recorridos hasta la meta representan exactamente números válidos.
+
+Entre números positivos sin ceros iniciales, el menor tiene menos cifras o, en caso de empate, es el menor lexicográfico. BFS minimiza la cantidad de arcos, que coincide con la cantidad de cifras.
+
+Para desempatar, por inducción en el nivel, los prefijos de igual longitud se procesan en orden lexicográfico. Los hijos de un mismo prefijo se generan en orden de cifra y todos los hijos de un prefijo anterior preceden a los del siguiente. Omitir estados repetidos conserva ese orden. Además, dos prefijos que llegan al mismo estado admiten exactamente los mismos sufijos. El primero descubierto es más corto o lexicográficamente menor a igual longitud, de modo que descartar los posteriores nunca pierde una respuesta mejor.\fin
+
+\tema{Ejemplos y costo}
+Para $d=4,s=1$ las únicas posibilidades empiezan con uno y siguen con ceros. Los restos de $1,10,100$ son $1,2,0$, por lo que devolvemos $100$. Para $d=3,s=1$ no hay solución porque todo múltiplo de tres tiene suma de cifras divisible por tres.
+
+Hay $d(s+1)$ estados y a lo sumo diez transiciones por estado. El tiempo y el espacio son $\Ogr(ds)$, incluida la reconstrucción porque la cadena de padres no repite estados. En \texttt{multiplo} devolvemos una cadena decimal para no hacer operaciones con enteros de longitud creciente.
+
+\newpage
+\ej{20}{Problema del vuelto}
+\modelo
+Suponemos valores enteros positivos $w_1,\ldots,w_k$ y un vuelto entero $v\ge0$. Un vértice $x\in\{0,\ldots,v\}$ representa la cantidad que ya entregamos. Por cada denominación $w_i$ que no haga superar el objetivo, agregamos
+\[
+ x\xrightarrow{\ 1\ }x+w_i \qquad\text{si }x+w_i\le v.
+\]
+La longitud de cada arco es uno porque queremos minimizar la cantidad de monedas. La denominación determina cuánto avanzamos. Como hay disponibilidad ilimitada, desde cada monto se vuelven a ofrecer todas las denominaciones que entran.
+
+Ejecutamos BFS desde cero y devolvemos la distancia a $v$. Si no se descubre $v$, el vuelto es imposible. Si $v=0$, el camino vacío entrega cero monedas.
+
+\prueba
+Dada una forma de pagar con $r$ monedas de valores $b_1,\ldots,b_r$, las sumas parciales
+\[
+ 0,\ b_1,\ b_1+b_2,\ \ldots,\ \sum_{j=1}^{r}b_j=v
+\]
+forman un camino de $r$ aristas porque ninguna supera el total y cada incremento es una denominación válida. Recíprocamente, para cualquier camino $0=x_0,\ldots,x_r=v$, los incrementos $x_j-x_{j-1}$ son valores disponibles y su suma telescópica es $v$. Por lo tanto existe un pago con $r$ monedas si y sólo si hay un camino de longitud $r$. BFS encuentra la mínima longitud.\fin
+
+\tema{Ejemplo y reconstrucción}
+Con denominaciones $1,5,12$ y objetivo $15$, el camino
+\[
+ 0\xrightarrow{+5}5\xrightarrow{+5}10\xrightarrow{+5}15
+\]
+usa tres monedas. No hay moneda de quince ni dos que sumen quince. Elegir primero doce obligaría a agregar tres monedas de uno y terminar con cuatro. En \texttt{vuelto} guardamos padres y devolvemos las diferencias de montos consecutivos del camino reconstruido.
+
+\tema{Relación con programación dinámica}
+Como los valores son positivos, cada arco aumenta el monto. El grafo es un DAG cuyo orden topológico natural es $0,1,\ldots,v$. Clasificando los caminos según la última moneda obtenemos
+\[
+ F(0)=0,\qquad F(x)=1+\min_{i:\,w_i\le x}F(x-w_i)\quad(x>0),
+\]
+con mínimo vacío igual a infinito. Evaluar esta recurrencia en orden creciente calcula las mismas distancias que BFS. La programación dinámica procesa por monto y BFS por cantidad de monedas.
+
+\costo
+Hay $v+1$ vértices y a lo sumo $vk$ aristas. Generar vecinos al vuelo da $\Ogr(vk)$ tiempo para $v,k>0$ y $\Ogr(v+1)$ espacio auxiliar. La misma cota se obtiene con la tabla de programación dinámica. El tiempo es seudopolinomial porque depende del valor de $v$.
+\end{document}

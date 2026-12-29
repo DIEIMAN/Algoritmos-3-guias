@@ -4,6 +4,20 @@
 
 Detallá vértices, aristas, pesos y origen. Verificá las precondiciones del algoritmo y explicá cómo recuperar la respuesta. Incluí el costo de construir el grafo y traducir el resultado.
 
+## Resoluciones
+
+[PDF de los 20 ejercicios](soluciones.pdf) · [Fuente LaTeX](soluciones.tex) · [Fantasmagórico](01-fantasmagorico.py) · [Código de apoyo para los ejercicios 2 a 20](caminos.py) · [Pruebas](pruebas.py)
+
+Cada ejercicio ocupa la página de su número. En los ejercicios 5 y 9 se distingue entre caminos simples y recorridos mínimos cuando hay ciclos de peso cero. En el 9, `eficiencia` devuelve los conteos por arista y admite `simples=True` para la versión por enumeración.
+
+Para correr las pruebas y recompilar el PDF con marcadores, ejecutá desde esta carpeta
+
+```sh
+python pruebas.py
+pdflatex soluciones.tex
+pdflatex soluciones.tex
+```
+
 ## Material de clase
 
 - [luna y mao mao](../../clases/08-camino-minimo/luna-y-mao-mao.pdf)
@@ -13,7 +27,7 @@ Detallá vértices, aristas, pesos y origen. Verificá las precondiciones del al
 
 ## Ejercicios
 
-La estrella identifica el mínimo sugerido en el enunciado. [Código de apoyo para el ejercicio 1](01-fantasmagorico.py) · Falta la demostración en LaTeX.
+La estrella identifica el mínimo sugerido en el enunciado.
 
 | Nº | Ejercicio | Mínimo |
 |---:|---|:---:|

@@ -1,7 +1,10 @@
 from collections import deque
 
 def fantasmagorico(G, A, B):
-    fantasma = -1
+    fantasma = object()
+    A, B = set(A), set(B)
+    if not A or not B:
+        return None
 
     # Copiamos el grafo
     G = {v: [vecino for vecino in vecinos] for v, vecinos in G.items()}
