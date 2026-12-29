@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 7 - Algoritmos golosos}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 7}
+\fancyhead[R]{\small\sffamily Algoritmos golosos \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Algoritmos golosos\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 7}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 13/10/2026.
+Las ocurrencias repetidas se distinguen por posición. Usamos costo constante para operaciones aritméticas y acceso por índice.
+\tikzset{p/.style={circle,fill=azul,inner sep=2.4pt},q/.style={p,fill=verde},
+ redgrafo/.style={draw=azul!80,line width=.8pt},every picture/.style={redgrafo,font=\small}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\estrella}[2]{\ej[$\star$]{#1}{#2}}
+\newcommand{\coste}{\par\textbf{Complejidad.} }
+\newcommand{\correcto}{\par\textbf{Correctitud.} }
+\newcommand{\alg}{\par\textbf{Algoritmo.} }
+\newcommand{\sol}{\mathrm{Sols}}
+
+\estrella{1}{Caramelos}
+\tema{a--b) ¿Qué calcula el backtracking?}
+Sea $w(S)$ la suma de sabores de las ocurrencias elegidas. Para cualquier parcial $S$, afirmamos que la función recursiva $B(S)$ devuelve
+\[
+ V(S)=\max\{w(T):S\subseteq T\subseteq C,\ |T|=k\}.
+\]
+Inducimos en $j=k-|S|$. Si $j=0$, sólo sirve $T=S$ y la función devuelve $w(S)$. Si $j>0$, todo $T$ válido contiene algún $x\in T\setminus S$. A la inversa, toda extensión válida de $S\cup\{x\}$ extiende a $S$. Por HI,
+\[
+ B(S)=\max_{x\in C\setminus S} B(S\cup\{x\})
+ \HI\max_{x\in C\setminus S} V(S\cup\{x\})=V(S).
+\]
+Una solución puede aparecer en varias ramas, pero repetir valores no cambia el máximo. Para $S=\varnothing$ obtenemos lo pedido.
+
+En profundidad $i$ hay $P_i=n!/(n-i)!$ llamadas. Manteniendo los libres en un arreglo, podemos elegir y deshacer por intercambio en tiempo constante. Sumar en cada hoja cuesta $\Theta(k)$, luego el tiempo es $\Theta(\sum_{i=0}^k P_i+kP_k)=\Theta((k+1)P_k)$, aparte de inicializar el arreglo. Con suma acumulada baja a $\Theta(P_k)$ porque $P_{k-r}\le P_k/r!$. Usamos $\Ogr(n)$ espacio incluyendo la pila.
+
+\tema{c--d) La elección de Andrea}
+En cada paso Andrea toma un máximo libre $x$. Por eso la función golosa sigue sólo la rama $S\cup\{x\}$. Para $C=\{1,2,3\}$ y $k=2$, a la izquierda está el árbol completo y a la derecha el subárbol recorrido por Andrea. Las hojas muestran el orden de elección y la suma.
+\begin{center}
+\begin{tikzpicture}[every node/.style={fill=white,inner sep=2pt}]
+\node (r) at (0,0) {$\varnothing$};
+\foreach \x/\i/\a/\b/\s/\t in {-3/1/2/3/3/4,0/2/1/3/3/5,3/3/1/2/4/5}{
+\node (u) at (\x,-.8) {$\i$};
+\node (v) at (\x-.75,-1.7) {$(\i,\a){:}\s$};
+\node (w) at (\x+.75,-1.7) {$(\i,\b){:}\t$};
+\draw (r)--(u)--(v) (u)--(w);}
+\draw[verde,thick] (6,0) node {$\varnothing$} -- (6,-.8) node {$3$} -- (6,-1.7) node {$(3,2){:}5$};
+\end{tikzpicture}
+\end{center}
+\tema{e) Por qué basta esa rama}
+Inducimos nuevamente en $j$. Para $j=0$ ambas funciones devuelven $w(S)$. Si $j>0$, tomemos una extensión óptima $T$. Si $x\notin T$, cambiamos cualquier $y\in T\setminus S$ por $x$. Conservamos $S$ y el tamaño, y la suma cambia en $c_x-c_y\ge0$. Así hay un óptimo que incluye a $x$. Por HI la rama elegida devuelve $V(S\cup\{x\})=V(S)$. En particular, Andrea alcanza $B(\varnothing)$.\fin
+
+\tema{f--i) Tres implementaciones en \texttt{caramelos}}
+Devolvemos suma e índices. Buscar el máximo libre $k$ veces cuesta $\Ogr(nk)$ para $k>0$. Ordenar por sabor decreciente y tomar los primeros $k$ cuesta $\Ogr(n\log n)$. Ambas usan $\Ogr(n)$ espacio. Con un heap mínimo de tamaño $k$, reemplazamos la raíz sólo si llega algo mejor. Así conservamos los $k$ mayores de cada prefijo tras el inicial. Tiempo $\Ogr(n\log(k+1))$ y espacio $\Ogr(k)$ para $k>0$. Si $k=0$ devolvemos $(0,\varnothing)$ directamente.
+
+\newpage
+\estrella{2}{Ruta eficiente}
+\tema{a) Elección golosa}
+Si $M>0$, la carga en el kilómetro cero es obligatoria porque el tanque empieza vacío. La contamos como una parada. Siempre conviene llenar el tanque, ya que cargar más en la misma estación no aumenta la cantidad de paradas. Si el destino está al alcance, terminamos. En otro caso cargamos en la estación más lejana alcanzable que permita avanzar.
+
+\begin{center}
+\begin{tikzpicture}
+\draw[thick] (0,0)--(12,0);
+\foreach \x in {0,2,5,6,9,12}{\node[p] at (\x,0) {};\node[below] at (\x,-.12) {$\x$};}
+\foreach \a/\b in {0/5,5/9,9/12}{\draw[verde,thick,->] (\a,.12) to[bend left=23] (\b,.12);}
+\end{tikzpicture}
+\end{center}
+Con $C=5$ y $M=12$ cargamos en $0,5,9$. El destino se alcanza con la última carga. Si sólo se cuentan las paradas intermedias, son dos.
+
+\tema{Intercambio en la primera diferencia}
+Sea $G$ la secuencia golosa y $S$ una solución factible, ambas sin paradas repetidas y con $M$ agregado al final como destino. Si difieren, sea $i$ el primer índice distinto y $p$ el último punto común anterior. Si desde $p$ se llega a $M$, podemos borrar todas las paradas restantes de $S$. En otro caso, por la elección golosa,
+\[
+ p<s_i<g_i\le p+C.
+\]
+Podría ocurrir que $G$ haya avanzado más allá de varias paradas de $S$. Sea $s_j$ el primer punto de $S$ estrictamente posterior a $g_i$. Existe porque $M>g_i$. Reemplazamos el tramo $s_i,\ldots,s_{j-1}$ por la única parada $g_i$.
+
+El salto desde $p$ es posible por construcción. El salto siguiente también, pues
+\[
+ s_j-g_i\le s_j-s_{j-1}\le C.
+\]
+El resto del viaje queda intacto. Sustituimos al menos una parada por una, luego el número de cargas no aumenta y el prefijo común crece. Repitiendo, transformamos cualquier solución factible en $G$ sin empeorarla. Si en algún paso no se puede avanzar ni llegar, ninguna solución con ese prefijo existe. Por los intercambios previos tampoco podía existir una solución inicial.\fin
+
+\tema{b) Un solo recorrido}
+\begin{verbatim}
+si M = 0: devolver (0, [])
+p = 0, i = 1, paradas = [0]
+mientras p + C < M:
+    mientras i < n y x[i+1] <= p + C: i = i + 1
+    si x[i] = p: devolver imposible
+    p = x[i]
+    agregar p a paradas
+devolver (longitud(paradas), paradas)
+\end{verbatim}
+En \texttt{ruta} el índice nunca retrocede. Cada estación se visita a lo sumo una vez y cada iteración exterior avanza o termina. Tiempo $\Ogr(n)$ y espacio auxiliar $\Ogr(1)$ además de la lista de salida. Comparar kilómetros evita cargar dos veces en estaciones coincidentes.
+
+\newpage
+\estrella{3}{Suma subconjuntos}
+\tema{Dos maneras de fallar}
+En cada paso Gervasio toma el mayor elemento disponible que no supera lo que falta. Incluso con enteros positivos y distintos, esta regla puede perder la factibilidad o la optimalidad.
+
+\textbf{Caso 1. Hay solución, pero la estrategia no la encuentra.}
+Tomemos $S=\{3,4,5\}$ y $t=7$. Primero elige $5$. Le faltan $2$ y ambos elementos restantes lo superan. El algoritmo informa que no hay solución. Sin embargo, $3+4=7$.
+
+\textbf{Caso 2. Llega al objetivo con demasiados elementos.}
+Tomemos $S=\{1,2,4,6,7\}$ y $t=10$. El recorrido es
+\[
+\begin{array}{c|c|c}
+\text{Faltante antes de elegir}&\text{Elegido}&\text{Nuevo faltante}\\\hline
+10&7&3\\
+3&2&1\\
+1&1&0
+\end{array}
+\]
+La salida $\{7,2,1\}$ suma $10$ con tres elementos. En cambio, $\{6,4\}$ también suma $10$ y tiene dos. Como $10\notin S$ y la suma vacía es cero, ninguna solución puede tener menos de dos. Luego el óptimo es exactamente dos.\fin
+
+\tema{¿Por qué deja de servir el intercambio de Caramelos?}
+En el ejercicio 1, reemplazar un elemento por otro de mayor valor preservaba la cantidad elegida y mejoraba o mantenía la suma. Acá la suma es una restricción de igualdad. Si reemplazamos el $6$ de la solución óptima por $7$, la suma pasa a $11$. Si reemplazamos el $4$, pasa a $13$. Ninguno de los intercambios conserva la factibilidad.
+
+De hecho, una solución de dos elementos que incluya $7$ necesitaría un $3$, que no está disponible. La primera decisión ya excluye a todos los óptimos.
+
+\tema{Conexión con programación dinámica}
+Para los positivos de estos ejemplos podemos adaptar Suma Subconjuntos de la práctica 6. Sea $F(i,r)$ la menor cantidad de elementos del prefijo de longitud $i$ que suman $r$, con infinito para un faltante imposible. Tenemos $F(0,0)=0$, $F(0,r)=+\infty$ para $r>0$ y
+\[
+ F(i,r)=\min\{F(i-1,r),1+F(i-1,r-s_i)\},
+\]
+tomando los residuos negativos como imposibles. Toda selección usa la última posición o la omite. Conservar ambas opciones permite obtener $F(n,t)$ en $\Ogr(n(t+1))$ tiempo. Si se admiten negativos, descartar residuos negativos deja de ser válido.
+
+La función \texttt{subconjunto\_goloso} reproduce deliberadamente la regla de Gervasio para positivos. Las pruebas verifican los dos fallos.
+
+\newpage
+\estrella{4}{Vertex cover}
+\tema{a) Un contraejemplo sin empates en la primera elección}
+Construimos un árbol con centro $v$, tres vecinos $a,b,c$ y una hoja privada para cada vecino. En verde se muestra un cubrimiento mínimo.
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle,draw=azul,minimum size=8mm}]
+\node (v) at (0,0) {$v$};
+\foreach \x/\i in {-3/a,0/b,3/c}{
+\node[fill=verde!15,draw=verde] (m) at (\x,-1.4) {$\i$};
+\node (h) at (\x,-2.8) {$\i'$};
+\draw (v)--(m)--(h);}
+\end{tikzpicture}
+\end{center}
+El grado de $v$ es tres, los grados de $a,b,c$ son dos y las hojas tienen grado uno. La primera elección de la estrategia está forzada. Al sacar $v$ quedan exactamente las aristas
+\[
+ aa',\quad bb',\quad cc'.
+\]
+Como son disjuntas, cada nueva elección cubre una sola arista. El algoritmo termina con $1+3=4$ vértices, cualquiera sea el desempate.
+
+\textbf{Cota inferior.} Esas tres aristas disjuntas ya estaban en el árbol original. Todo cubrimiento tiene que incluir al menos un extremo de cada una y esos extremos son distintos. Por lo tanto cualquier solución tiene tamaño al menos tres.
+
+\textbf{Cota superior.} El conjunto $\{a,b,c\}$ cubre tanto las tres aristas de las hojas como las tres incidentes a $v$. Así el óptimo es tres, estrictamente menor que cuatro.\fin
+
+\tema{b) Implementación y ejecución}
+En \texttt{cubrimiento} mantenemos el conjunto de vértices vivos. En cada iteración contamos para cada vértice vivo cuántos vecinos siguen vivos. Elegimos el de grado actual máximo, desempatando por menor índice. Si el máximo es cero, ya no quedan aristas.
+
+Numerando $(v,a,b,c,a',b',c')$ con $0,\ldots,6$ obtenemos
+\[
+\begin{array}{c|c|c}
+\text{Elegido}&\text{Grado al elegir}&\text{Aristas restantes}\\\hline
+0&3&3\\1&1&2\\2&1&1\\3&1&0
+\end{array}
+\]
+La salida es un cubrimiento porque cada arista que desaparece tiene un extremo elegido. Esa propiedad garantiza factibilidad, pero el ejemplo muestra que no alcanza para garantizar tamaño mínimo.
+
+\coste Recalcular grados con listas de adyacencia cuesta $\Ogr(n+m)$ por ronda y hay a lo sumo $n$ eliminaciones. Usamos $\Ogr(n(n+m))$ tiempo y $\Ogr(n)$ espacio auxiliar. En \texttt{pruebas.py} también enumeramos subconjuntos para verificar el óptimo del árbol.
+
+
+\newpage
+\estrella{5}{Deadlines}
+\tema{a) Atender primero los vencimientos más próximos}
+Ordenamos los índices por deadline no decreciente, desempatando por índice. Mantenemos una lista $G$ de tareas aceptadas. Si ya aceptamos $r$ tareas, la próxima terminaría en $r+1$. Aceptamos la tarea $i$ si y sólo si $r+1\le d_i$.
+
+\begin{verbatim}
+G = []
+para i en indices ordenados por deadline:
+    si longitud(G) + 1 <= d[i]:
+        agregar i al final de G
+devolver G
+\end{verbatim}
+En el ejemplo $D=(2,1,3,2)$ obtenemos
+\[
+\begin{array}{c|c|c|l}
+\text{Tarea}&d_i&\text{Fin si se acepta}&\text{Decisión}\\\hline
+t_2&1&1&\text{aceptar}\\
+t_1&2&2&\text{aceptar}\\
+t_4&2&3&\text{descartar}\\
+t_3&3&3&\text{aceptar}
+\end{array}
+\]
+Descartar una tarea no consume tiempo. El plan $(t_2,t_1,t_3)$ completa tres tareas a tiempo.
+
+\tema{b) Optimalidad por inducción en el prefijo procesado}
+Podemos considerar planes sin huecos que sólo ejecutan tareas exitosas. Borrar las tareas tardías y adelantar las restantes nunca retrasa una finalización.
+
+\textbf{Invariante.} Tras considerar los primeros $i$ índices ordenados, $G$ es un plan factible de cardinalidad máxima entre las tareas de ese prefijo.
+
+\base Con cero tareas el plan vacío es óptimo.
+\hi Antes de considerar la tarea siguiente, $G$ es factible y la cantidad máxima obtenible en el prefijo anterior es $r=|G|$.
+\paso Sea $d$ el deadline de la nueva tarea. Distinguimos dos casos.
+
+\textbf{Si $r+1\le d$}, agregarla al final respeta su límite y no cambia las finalizaciones anteriores. Una solución con más de $r+1$ tareas dejaría más de $r$ del prefijo anterior aun quitando la nueva y compactando el plan. Esto contradice la HI.
+
+\textbf{Si $r+1>d$}, todos los deadlines del prefijo actual son a lo sumo $d$ por el orden elegido. Completar $r+1$ tareas unitarias requiere como mínimo $r+1$ unidades, aun si se permutan todas. Alguna terminaría tarde. Conservar las $r$ ya aceptadas es óptimo.
+
+Así se preserva el invariante. Al terminar, el prefijo es el conjunto completo y $G$ maximiza la cantidad de tareas exitosas.\fin
+
+\coste En \texttt{deadlines} ordenar los índices cuesta $\Ogr(n\log n)$ y recorrerlos cuesta $\Ogr(n)$. Usamos $\Ogr(n)$ espacio para los índices y la planificación.
+
+\newpage
+\estrella{6}{Producto escalar}
+\tema{a) Emparejar extremos opuestos}
+Elegimos la menor coordenada disponible de $v$ y la mayor disponible de $w$. Repetimos hasta agotar ambos vectores. Para devolver permutaciones, ordenamos los índices, conservando la identidad de cada ocurrencia. Sean $\sigma,\tau$ tales que
+\[
+ v_{\sigma(1)}\le\cdots\le v_{\sigma(n)},\qquad
+ w_{\tau(1)}\ge\cdots\ge w_{\tau(n)}.
+\]
+Por ejemplo, para $v=(4,1,3,2)$ y $w=(2,8,1,5)$,
+\[
+\begin{array}{c|rrrr}
+ i&1&2&3&4\\\hline
+ \sigma(i)&2&4&3&1\\
+ v_{\sigma(i)}&1&2&3&4\\
+ \tau(i)&2&4&1&3\\
+ w_{\tau(i)}&8&5&2&1\\\hline
+ v_{\sigma(i)}w_{\tau(i)}&8&10&6&4
+\end{array}
+\]
+El valor obtenido es $8+10+6+4=28$.
+
+\tema{b) Transformar un óptimo en la solución golosa}
+\textbf{Normalización.} Tomemos cualquier solución óptima $O$. Si reordenamos simultáneamente los pares de coordenadas, sólo cambia el orden de los sumandos. Por lo tanto podemos suponer que la primera permutación es $\sigma$. Escribamos $a_i=v_{\sigma(i)}$ y $b_i$ para la coordenada de $w$ asignada a $a_i$ en $O$.
+
+\textbf{Intercambio.} Supongamos que las primeras $r$ parejas coinciden con las golosas. Si $r<n$, sea $i=r+1$ y sea $j\ge i$ la posición en que está la ocurrencia de $w$ que queremos en $i$. Es máxima entre las restantes, luego $b_j\ge b_i$. Además $a_i\le a_j$.
+
+Intercambiamos $b_i$ con $b_j$. Seguimos usando cada coordenada una vez, sin modificar el prefijo acordado. Los únicos productos que pueden cambiar son los dos involucrados. La diferencia entre el nuevo valor y el anterior es
+\[
+ \begin{aligned}
+ \Delta&=a_i b_j+a_j b_i-a_i b_i-a_j b_j\\
+       &=(a_i-a_j)(b_j-b_i)\le0.
+ \end{aligned}
+\]
+La desigualdad sólo usa el orden de las coordenadas, por lo que también vale para números negativos. Como partimos de un mínimo, la diferencia tiene que ser cero.
+
+\textbf{Conclusión.} Hay un óptimo que coincide con la solución golosa en las primeras $r+1$ posiciones. Partiendo del prefijo vacío e iterando hasta $n$ obtenemos exactamente $(\sigma,\tau)$ sin aumentar el valor. Luego las permutaciones propuestas son óptimas.\fin
+
+\coste En \texttt{producto} las dos ordenaciones llevan $\Ogr(n\log n)$ tiempo y $\Ogr(n)$ espacio. Si además se pide el valor, basta un recorrido lineal de las parejas.
+
+\newpage
+\ej{7}{Demoras}
+\tema{a) Ejecutar primero las tareas más cortas}
+Sea $C_i=\sum_{j=1}^i t_{\pi(j)}$ el instante de finalización de la tarea en posición $i$. Cada duración $t_{\pi(j)}$ aparece en todas las finalizaciones desde $j$ hasta $n$. Al cambiar el orden de las sumas obtenemos
+\[
+ D(\pi)=\sum_{i=1}^n C_i
+       =\sum_{j=1}^n (n-j+1)t_{\pi(j)}.
+\]
+Los coeficientes son $n,n-1,\ldots,1$. El ejercicio anterior sugiere emparejar los coeficientes más grandes con los tiempos más chicos. Ordenamos los índices por duración no decreciente.
+
+Para $t=(5,2,3)$, comparemos los instantes de finalización en ambos órdenes.
+\[
+\begin{array}{c|ccc|c}
+\text{Orden de tareas}&C_1&C_2&C_3&D\\\hline
+(1,2,3)&5&7&10&22\\
+(2,3,1)&2&5&10&17
+\end{array}
+\]
+El tiempo de finalización de la última tarea siempre es la suma de todas las duraciones. La ventaja aparece en los instantes anteriores.
+
+\tema{b) Prueba directa por intercambio adyacente}
+Supongamos que en un orden óptimo aparecen dos tareas consecutivas de duraciones $a>b$, y llamemos $T$ al tiempo transcurrido antes de empezar la primera.
+\begin{center}
+\begin{tikzpicture}
+\foreach \y/\x/\u/\v in {1.2/5/a/b,0/3/b/a}{
+\draw[fill=azul!9] (0,\y) rectangle (\x,\y+.6);
+\draw[fill=verde!12] (\x,\y) rectangle (8,\y+.6);
+\node at (\x/2,\y+.3) {$\u$};
+\node at ({(8+\x)/2},\y+.3) {$\v$};
+\node[left] at (0,\y+.3) {$T$};
+\node[right] at (8,\y+.3) {$T+a+b$};}
+\end{tikzpicture}
+\end{center}
+El intercambio es factible porque las dos tareas se siguen ejecutando de a una y no hay restricciones de precedencia. Las anteriores no cambian. Las posteriores tampoco, pues ambas ejecuciones terminan el bloque en $T+a+b$. La contribución de las dos tareas pasa de
+\[
+ (T+a)+(T+a+b)\quad\text{a}\quad (T+b)+(T+b+a).
+\]
+El cambio total es $b-a<0$, contradiciendo la optimalidad. Todo orden que no sea no decreciente tiene alguna inversión adyacente. Por lo tanto, todo óptimo está ordenado por duración y los empates se pueden resolver arbitrariamente porque intercambiar tiempos iguales no modifica el objetivo.\fin
+
+\coste La función \texttt{demoras} ordena los índices en $\Ogr(n\log n)$ tiempo y evalúa la suma ponderada en $\Ogr(n)$. El espacio es $\Ogr(n)$ incluyendo el orden devuelto.
+
+\newpage
+\ej{8}{Max mex}
+\tema{a) Una cota para cada prefijo}
+Sea $A$ el conjunto de valores del vector y sea $m=\operatorname{mex}(A)$, el primer natural ausente, empezando en cero. Para cualquier permutación $b$, llamemos $B_i=\{b_1,\ldots,b_i\}$. Tenemos dos cotas simultáneas.
+
+\textbf{Por tamaño.} Si $\operatorname{mex}(B_i)=r$, deben aparecer todos los valores $0,\ldots,r-1$. Son $r$ valores distintos y hay sólo $i$ posiciones, por lo que $r\le i$.
+
+\textbf{Por inclusión.} Como $B_i\subseteq A$ y $m\notin A$, también $m\notin B_i$. Entonces $\operatorname{mex}(B_i)\le m$.
+
+En consecuencia, para toda permutación,
+\[
+ \sum_{i=1}^n\operatorname{mex}(B_i)\le
+ \sum_{i=1}^n\min(i,m)=\frac{m(m+1)}2+(n-m)m.
+\]
+
+\tema{Elección golosa y correctitud}
+Ponemos al principio una copia de cada valor $0,1,\ldots,m-1$ en ese orden. Es posible por definición de $m$. Luego agregamos todas las ocurrencias restantes en cualquier orden.
+
+Para $i\le m$, el prefijo contiene exactamente los valores de cero a $i-1$, así que su mex es $i$. Para $i>m$, todos los menores que $m$ ya aparecieron y $m$ sigue ausente. Su mex es $m$. La misma permutación alcanza la cota de todos los prefijos a la vez. Por lo tanto maximiza la suma.\fin
+
+Por ejemplo, si $a=(3,0,1,0,4)$ tenemos $m=2$ y podemos construir
+\[
+\begin{array}{c|ccccc}
+i&1&2&3&4&5\\\hline
+b_i&0&1&3&0&4\\
+\operatorname{mex}(B_i)&1&2&2&2&2
+\end{array}
+\]
+El total es $9$. Para $(3,0,1)$ se obtienen los primeros tres términos, que suman $5$.
+
+\tema{b) Implementación lineal}
+En \texttt{max\_mex} usamos un arreglo booleano de posiciones $0,\ldots,n$. Al recorrer la entrada marcamos cada valor en ese rango. El primer índice sin marcar es $m$, pues con $n$ posiciones no podemos cubrir $n+1$ valores distintos. No hace falta reservar memoria según el máximo de la entrada.
+
+Iniciamos la salida con $0,\ldots,m-1$. Recorremos nuevamente la entrada. Si $0\le x<m$ y la marca sigue activa, la apagamos y omitimos esa ocurrencia porque ya la pusimos al principio. En cualquier otro caso copiamos $x$. Así conservamos exactamente las multiplicidades originales, incluso si $m=0$.
+
+\coste Los dos recorridos de la entrada y la búsqueda de la primera marca ausente toman $\Theta(n)$ tiempo en total y usamos $\Ogr(n)$ espacio. El valor se obtiene con la fórmula de la cota.
+
+
+\newpage
+\ej{9}{Bicoloreo}
+\tema{a) El orden puede hacer que sobren colores}
+Tomemos el camino $a-b-c-d$ y procesemos los vértices en orden $a,d,b,c$. Usamos colores desde cero. Cada vértice toma el menor color que no aparece entre sus vecinos ya pintados.
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle,draw=azul,minimum size=9mm}]
+\node[fill=azul!10] (a) at (0,0) {$a:0$};
+\node[fill=verde!18] (b) at (2,0) {$b:1$};
+\node[fill=orange!25] (c) at (4,0) {$c:2$};
+\node[fill=azul!10] (d) at (6,0) {$d:0$};
+\draw (a)--(b)--(c)--(d);
+\end{tikzpicture}
+\end{center}
+Los extremos $a,d$ reciben cero porque todavía no tienen vecinos pintados. Luego $b$ ve el cero de $a$ y recibe uno. Finalmente $c$ ve el uno de $b$ y el cero de $d$, así que necesita el color dos. Se usaron tres colores. Sin embargo, $\{a,c\}$ y $\{b,d\}$ forman una bipartición y hay aristas. El mínimo es exactamente dos.
+
+\tema{b) Bipartitos completos}
+Sea $G=K_{r,s}$ con partes no vacías $A,B$. Sin pérdida de generalidad, el primer vértice procesado pertenece a $A$.
+
+\textbf{Invariante.} Después de cada paso, todos los vértices pintados de $A$ tienen color cero y todos los pintados de $B$ tienen color uno.
+
+\base El primer vértice no ve colores, luego recibe cero.
+\paso Si llega un vértice de $A$, sus vecinos pintados pertenecen a $B$ y por HI sólo pueden tener color uno. El cero está disponible. Si llega uno de $B$, es vecino del primer vértice porque el grafo es bipartito completo. Por HI ve el cero y ningún otro color. Recibe uno. En ambos casos se preserva el invariante.
+
+Por lo tanto se usan dos colores, y cualquier arista obliga a usar al menos dos. Si una parte es vacía, el grafo no tiene aristas y basta un color si hay vértices, o ninguno si el grafo es vacío.\fin
+
+\tema{c) Calcular todos los mex en tiempo lineal}
+En \texttt{coloreo} inicializamos los colores y un vector de marcas de longitud $n+1$ en $-1$. Al procesar $v$, por cada vecino $u$ ya coloreado escribimos $\mathrm{marca}[\mathrm{color}[u]]=v$. Recorremos los colores desde cero hasta encontrar la primera posición cuya marca no sea $v$. Como cada vértice se procesa una sola vez, las marcas de pasos anteriores no interfieren.
+
+Con $d(v)$ vecinos pueden estar prohibidos a lo sumo $d(v)$ colores. La búsqueda examina como máximo $d(v)+1$ posiciones. Por el lema del apretón de manos,
+\[
+ \sum_{v\in V}\Ogr(1+d(v))=\Ogr(n+2m)=\Ogr(n+m).
+\]
+Usamos $\Ogr(n)$ espacio auxiliar con listas de adyacencia. Limpiar todo el vector de marcas después de cada vértice llevaría tiempo cuadrático incluso en caminos.
+
+\newpage
+\ej{10}{Caballeros}
+\tema{a) El costo de ir al Norte por sí solo no alcanza}
+Para $n=1$ consideremos dos caballeros con los siguientes costos.
+\[
+\begin{array}{c|rr|r}
+ i&N_i&S_i&N_i-S_i\\\hline
+ 1&1&2&-1\\
+ 2&3&100&-97
+\end{array}
+\]
+Enviar al primero al Norte por tener el menor $N_i$ obliga a mandar al segundo al Sur. El costo es $1+100=101$. La otra asignación cuesta $3+2=5$ y respeta ambos cupos. La regla propuesta puede ser subóptima.
+
+\tema{b) El costo de cambiar de torre}
+Sea $A$ el conjunto de los $n$ destinados al Norte. Todos los demás van al Sur. Tomemos como referencia el costo de enviar a todos al Sur. Es sólo una referencia para medir costos, ya que esa distribución no cumple los cupos.
+\[
+ \begin{aligned}
+ \operatorname{costo}(A)&=\sum_{i\in A}N_i+\sum_{i\notin A}S_i\\
+ &=\sum_{i=1}^{2n}S_i+\sum_{i\in A}(N_i-S_i).
+ \end{aligned}
+\]
+La primera suma es constante. Por lo tanto la elección relevante es el cambio $\delta_i=N_i-S_i$ que produce mandar al caballero $i$ al Norte. Si es negativo ahorramos dinero. Si es positivo pagamos un adicional.
+
+Ordenamos los índices por $\delta_i$ no decreciente y enviamos los primeros $n$ al Norte y los últimos $n$ al Sur. Aun si hay más o menos de $n$ diferencias negativas, se respetan ambos cupos. En la tabla elegimos al segundo porque $-97<-1$.
+
+\tema{c) Ninguna asignación factible cuesta menos}
+Sea $G$ el conjunto enviado al Norte por el algoritmo y sea $A$ el de una asignación factible cualquiera. Si son distintos, como $|A|=|G|=n$, existen
+\[
+ i\in G\setminus A,\qquad j\in A\setminus G.
+\]
+Por el orden elegido, $\delta_i\le\delta_j$. Intercambiemos las torres de ambos, es decir, tomemos $A'=(A\setminus\{j\})\cup\{i\}$. Se mantienen los tamaños y el cambio de costo es
+\[
+ \operatorname{costo}(A')-\operatorname{costo}(A)
+ =N_i+S_j-S_i-N_j=\delta_i-\delta_j\le0.
+\]
+Además $|G\setminus A'|=|G\setminus A|-1$. Tras exactamente $|G\setminus A|$ intercambios obtenemos $G$ sin aumentar el costo. Así $\operatorname{costo}(G)\le\operatorname{costo}(A)$ para toda asignación factible $A$, que es lo que queríamos demostrar.\fin
+
+\coste La función \texttt{caballeros} ordena $2n$ índices y divide la lista en el medio. Tiempo $\Ogr(n\log n)$ y espacio $\Ogr(n)$.
+
+\newpage
+\ej{11}{División pandémica}
+\tema{a) Especificación}
+La entrada es un conjunto finito $E$ de $n$ estudiantes y un conjunto $C$ de $c$ pares no ordenados de estudiantes distintos. Lo modelamos como un grafo simple no dirigido. Para $X\subseteq E$, sea $e(X)=|\{\{u,v\}\in C:u,v\in X\}|$.
+
+Debemos devolver dos conjuntos $A,B$ con $A\cup B=E$, $A\cap B=\varnothing$ y
+\[
+ e(A)\le\lfloor c/2\rfloor,\qquad e(B)\le\lfloor c/2\rfloor.
+\]
+No se exige balance de tamaños. Siguiendo las condiciones formales admitimos grupos vacíos, lo que también permite tratar cursos con menos de dos estudiantes.
+
+\tema{b) Prueba constructiva de existencia}
+Procesamos estudiantes en cualquier orden. Para cada estudiante contamos sus vecinos ya asignados en $A$ y en $B$. Lo incorporamos al grupo donde tenga menos vecinos, resolviendo empates a favor de $A$.
+
+Demostraremos una propiedad más fuerte. Sean $A_i,B_i$ los grupos luego de procesar $i$ estudiantes y $c_i$ la cantidad de aristas con ambos extremos procesados. Entonces
+\[
+ e(A_i)+e(B_i)\le c_i/2.
+\]
+\base Para $i=0$ no hay aristas ni estudiantes asignados y ambos lados valen cero.
+\hi La desigualdad vale para los primeros $i$ estudiantes.
+\paso El estudiante siguiente tiene $a$ vecinos en $A_i$ y $b$ en $B_i$. Aparecen $a+b$ aristas con ambos extremos procesados y sólo $\min(a,b)$ quedan dentro de un grupo. Por lo tanto,
+\[
+ \begin{aligned}
+ e(A_{i+1})+e(B_{i+1})
+ &=e(A_i)+e(B_i)+\min(a,b)\\
+ &\le c_i/2+(a+b)/2=c_{i+1}/2.
+ \end{aligned}
+\]
+Al final $c_n=c$. Como los dos conteos son enteros no negativos, cada uno queda acotado por $\lfloor c/2\rfloor$. Esto prueba que siempre existe una división admisible.\fin
+
+\tema{c) Implementación lineal}
+En \texttt{division} mantenemos un arreglo de asignaciones inicialmente sin definir y dos listas de estudiantes. Para cada vértice recorremos su lista de adyacencia e ignoramos vecinos aún sin grupo. Con los dos contadores decidimos en tiempo constante dónde agregarlo.
+
+Cada arista se examina dos veces y sólo se cuenta al procesar su segundo extremo. El tiempo total es $\Theta(n+c)$, incluido construir las listas si recibimos pares. Usamos $\Ogr(n)$ memoria adicional con el grafo ya construido, o $\Ogr(n+c)$ si incluimos su representación.
+
+Para $C=\{1\!-\!2,2\!-\!3,3\!-\!4\}$, en orden numérico ubicamos a $1,3$ en $A$ y a $2,4$ en $B$. No queda ninguna pareja cercana dentro de los grupos.
+
+\newpage
+\ej{12}{Parejas de baile}
+\tema{a--b) Un puntero por conjunto}
+Sean $a_1\le\cdots\le a_n$ y $b_1\le\cdots\le b_m$ las habilidades. En cada paso miramos a las dos personas de menor habilidad todavía disponibles. Si son compatibles las emparejamos. Si no, descartamos a la de menor habilidad.
+\begin{verbatim}
+i = 1, j = 1, parejas = []
+mientras i <= n y j <= m:
+    si a[i] + 1 < b[j]: avanzar i
+    sino si b[j] + 1 < a[i]: avanzar j
+    sino:
+        agregar (i,j) a parejas
+        avanzar i y j
+devolver parejas
+\end{verbatim}
+Cada iteración avanza al menos un puntero y ninguno retrocede. En \texttt{parejas} el tiempo es $\Ogr(n+m)$ y el espacio auxiliar $\Ogr(1)$, además de la salida de hasta $\min(n,m)$ pares. Los índices distinguen personas con igual habilidad.
+
+\tema{c) Lema de intercambio}
+Sean $x,y$ las habilidades mínimas de los dos grupos restantes. Si $|x-y|\le1$, existe un emparejamiento óptimo en el que estas dos personas bailan juntas.
+
+\textbf{Demostración.} Tomemos un óptimo $O$. Si ya están juntas, terminamos. Si ambas están libres podemos agregar la pareja, contradiciendo la optimalidad. Si sólo una está libre, reemplazamos la pareja de la otra por $(x,y)$ sin cambiar la cantidad.
+
+Queda el caso en que aparecen $(x,y')$ y $(x',y)$ con personas distintas. Queremos sustituirlas por $(x,y)$ y $(x',y')$. Como $x\le x'$ e $y\le y'$, de la compatibilidad original obtenemos
+\[
+ x'-y'\le x'-y\le1,\qquad y'-x'\le y'-x\le1.
+\]
+Así $|x'-y'|\le1$. Las nuevas parejas son válidas, usan exactamente a las mismas cuatro personas y conservan la cardinalidad. El óptimo transformado contiene la pareja buscada.\fin
+
+\tema{d) Correctitud por inducción en la cantidad de personas restantes}
+Si algún grupo queda vacío, cero es óptimo. Supongamos que el algoritmo resuelve correctamente toda instancia con menos personas.
+
+Si $x+1<y$, toda persona del segundo grupo tiene habilidad al menos $y$, por lo que $x$ no puede participar en ninguna pareja. Descartarla conserva el óptimo y aplicamos HI. Si $y+1<x$ el argumento es simétrico.
+
+Si son compatibles, el lema asegura un óptimo que las empareja. Al quitar esa pareja queda un óptimo de los dos sufijos, pues una mejora allí también mejoraría el original. Por HI el algoritmo obtiene ese valor restante. Al sumar la pareja realizada alcanza el óptimo total.\fin
+
+En el primer ejemplo obtenemos $(1,1),(4,5),(6,5)$ usando dos personas distintas de habilidad cinco. En el segundo sólo pueden emparejarse las habilidades $1$ y $2$ del segundo grupo con dos de los cinco unos del primero.
+
+\newpage
+\ej{13}{Suma golosa (difícil)}
+\tema{a) Estrategia}
+Mientras queden al menos dos números, extraemos los dos menores $x,y$, sumamos $x+y$ al costo y reinsertamos $x+y$ como un nuevo número disponible. El resultado de una suma puede participar en la elección siguiente.
+
+\tema{b) Cómo representar un orden de sumas}
+Toda ejecución determina un árbol binario lleno. Las hojas son las ocurrencias originales y cada nodo interno representa la suma de sus dos hijos. Recíprocamente, evaluando un árbol de abajo hacia arriba obtenemos una ejecución válida. Cada hoja aporta su valor al costo una vez por cada antecesor interno. Con la raíz a profundidad cero,
+\[
+ \operatorname{costo}(T)=\sum_{\text{hoja }i} a_i\,\operatorname{prof}_T(i).
+\]
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle,draw=azul,minimum size=7mm}]
+\node (r) at (0,0) {$8$};
+\node (s) at (-1,-1) {$3$};
+\node (z) at (1,-1) {$5$};
+\node[fill=verde!15] (x) at (-1.8,-2) {$1$};
+\node[fill=verde!15] (y) at (-.2,-2) {$2$};
+\draw (r)--(s)--(x) (s)--(y) (r)--(z);
+\node[draw=none,rectangle] at (5,-1) {$3+8=2\cdot1+2\cdot2+1\cdot5=11$};
+\end{tikzpicture}
+\end{center}
+\textbf{Lema.} Existe un árbol óptimo en el que las dos ocurrencias mínimas $x,y$ son hermanas.
+
+Tomemos un árbol óptimo y una hoja de profundidad máxima $h$. Su hermano también es hoja, pues de otro modo tendría descendientes más profundos. Queremos ubicar $x,y$ en esas dos posiciones. Si $x$ está a profundidad $d$ y en la primera posición está $z$, al intercambiarlos el cambio de costo es
+\[
+ (xh+zd)-(xd+zh)=(x-z)(h-d)\le0.
+\]
+Fijado $x$, repetimos para $y$ en la otra posición. Es la menor ocurrencia restante, así que tampoco aumenta el costo. El árbol sigue siendo óptimo y podemos ejecutar esa suma primero.\fin
+
+\textbf{Inducción en la cantidad de números.} Con cero o uno no hay sumas y el costo es cero. Para $n\ge2$, contraemos las dos hojas del lema a una hoja de valor $x+y$. El costo disminuye exactamente en $x+y$ porque sólo desaparece esa suma y todos sus antecesores conservan su valor. El árbol contraído es óptimo para el multiconjunto reducido. Si existiera uno mejor, expandiendo la nueva hoja obtendríamos una mejora del original. Por HI el algoritmo resuelve óptimamente la instancia reducida. Sumando el primer costo obtenemos el óptimo total.\fin
+
+\tema{c) Implementación iterativa}
+En \texttt{suma\_golosa} construimos un heap mínimo en $\Ogr(n)$ tiempo. En cada vuelta hacemos dos extracciones mínimas y una inserción, acumulando el costo y registrando los operandos. Para $n\ge1$ hay $n-1$ vueltas, cada una de costo $\Ogr(\log n)$ para $n\ge2$. El tiempo total es $\Ogr(n\log n)$ y el espacio $\Ogr(n)$. La raíz final contiene la suma de entrada, mientras que el acumulador contiene el costo de obtenerla.
+\end{document}
