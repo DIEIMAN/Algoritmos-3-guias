@@ -1,0 +1,15 @@
+/privado/
+desktop.ini
+Thumbs.db
+.DS_Store
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.minted
+_minted*/
