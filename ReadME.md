@@ -19,7 +19,7 @@ Cada práctica tiene un índice de ejercicios, enlaces a las clases y una orient
 | 9 | [Flujo en redes](guias/09-flujo/) | [PDF](guias/09-flujo/enunciado.pdf) | 19 | 8 |
 | | **Total** | | **156** | **80** |
 
-**90 de 156 ejercicios resueltos.** Las prácticas 1 a 5 están completas.
+**104 de 156 ejercicios resueltos.** Las prácticas 1 a 6 están completas.
 
 | Práctica | Resoluciones | Código y pruebas |
 |---|---|---|
@@ -28,8 +28,9 @@ Cada práctica tiene un índice de ejercicios, enlaces a las clases y una orient
 | 3 · Algoritmos sobre grafos | [PDF](guias/03-algoritmos-grafos/soluciones.pdf) · [LaTeX](guias/03-algoritmos-grafos/soluciones.tex) | [Python y pruebas](guias/03-algoritmos-grafos/) |
 | 4 · Dividir y conquistar | [PDF](guias/04-dividir-y-conquistar/soluciones.pdf) · [LaTeX](guias/04-dividir-y-conquistar/soluciones.tex) | [Python y pruebas](guias/04-dividir-y-conquistar/) |
 | 5 · Backtracking | [PDF](guias/05-backtracking/soluciones.pdf) · [LaTeX](guias/05-backtracking/soluciones.tex) | [Python y pruebas](guias/05-backtracking/) |
+| 6 · Programación dinámica | [PDF](guias/06-programacion-dinamica/soluciones.pdf) · [LaTeX](guias/06-programacion-dinamica/soluciones.tex) | [Python y pruebas](guias/06-programacion-dinamica/) |
 
-Las prácticas 6 a 9 todavía no tienen resoluciones en LaTeX. Hay una [implementación de Fantasmagórico](guias/08-camino-minimo/01-fantasmagorico.py) para la 8. La numeración sigue las [nueve guías del Campus](https://campus.exactas.uba.ar/course/view.php?id=1307&section=8).
+Las prácticas 7 a 9 todavía no tienen resoluciones en LaTeX. Hay una [implementación de Fantasmagórico](guias/08-camino-minimo/01-fantasmagorico.py) para la 8. La numeración sigue las [nueve guías del Campus](https://campus.exactas.uba.ar/course/view.php?id=1307&section=8).
 
 ## Para preparar los parciales
 

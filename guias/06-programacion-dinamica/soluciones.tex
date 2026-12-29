@@ -1,0 +1,491 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 6 - Programación dinámica}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 6}
+\fancyhead[R]{\small\sffamily Programación dinámica \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Programación dinámica\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 6}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 27/09/2026.
+Las ocurrencias repetidas se distinguen por posición. Usamos costo constante para operaciones aritméticas y acceso por índice.
+\tikzset{p/.style={circle,fill=azul,inner sep=2.4pt},q/.style={p,fill=verde},
+ redgrafo/.style={draw=azul!80,line width=.8pt},every picture/.style={redgrafo,font=\small}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\estrella}[2]{\ej[$\star$]{#1}{#2}}
+\newcommand{\coste}{\par\textbf{Complejidad.} }
+\newcommand{\correcto}{\par\textbf{Correctitud.} }
+\newcommand{\alg}{\par\textbf{Algoritmo.} }
+\newcommand{\sol}{\mathrm{Sols}}
+
+\estrella{1}{El ejército del rey}
+\tema{a--c) De la definición al árbol de llamadas}
+Sea $E(i)$ la cantidad de personas el día $i$. Por el enunciado,
+\[
+ E(0)=E(1)=1,\qquad E(i)=E(i-1)+E(i-2)\quad(i\ge 2).
+\]
+Hay un único valor para cada día. En efecto, los dos primeros están fijados y, si los anteriores están determinados, su suma también lo está.
+
+Contemos llamadas, incluida la inicial. Tenemos $T(0)=T(1)=1$ y
+$T(i)=1+T(i-1)+T(i-2)$. Por inducción, $T(i)=2E(i)-1$. Como $E(i)$ es el Fibonacci de índice $i+1$ (con $F_0=0$), el tiempo es $\Theta(\varphi^n)$, con $\varphi=(1+\sqrt5)/2$. La rama más larga ocupa $\Theta(n)$ posiciones de pila.
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle,draw=azul,minimum size=6mm,inner sep=1pt}]
+\node (a) at (0,0) {4};
+\node (b) at (-2,-.95) {3};
+\node (c) at (2,-.95) {2};
+\node (d) at (-3,-1.9) {2};
+\node (e) at (-1,-1.9) {1};
+\node (f) at (1,-1.9) {1};
+\node (g) at (3,-1.9) {0};
+\node (h) at (-3.7,-2.85) {1};
+\node (i) at (-2.3,-2.85) {0};
+\draw (a)--(b)--(d)--(h) (a)--(c)--(f) (d)--(i) (b)--(e) (c)--(g);
+\end{tikzpicture}
+\end{center}
+Cada nodo indica el argumento de una llamada. De las nueve llamadas, dos piden $E(2)$, tres piden $E(1)$ y dos piden $E(0)$. Sólo hay cinco argumentos distintos.
+
+\tema{d--e) Top-down}
+En \texttt{ejercito\_td} guardamos cada resultado al volver de la recursión. Si ya existe una entrada para $i$, la devolvemos directamente. Toda entrada escrita es correcta por inducción fuerte en $i$, pues usamos las bases o sumamos dos resultados correctos de índices menores. Cada índice se desarrolla una sola vez y hace a lo sumo dos consultas. Tiempo y espacio $\Ogr(n)$, incluyendo la pila.
+
+\tema{f) Bottom-up}
+En \texttt{ejercito} inicializamos $(a,b)=(1,1)$. Para $i=2,\ldots,n$ asignamos simultáneamente $(a,b)\gets(b,a+b)$. Si al entrar teníamos $(E(i-2),E(i-1))$, al salir tenemos $(E(i-1),E(i))$. Devolvemos $b$, que también vale $1$ si el ciclo no se ejecuta. Usamos $\Ogr(n)$ tiempo y $\Ogr(1)$ palabras auxiliares. En bits, sólo escribir $E(n)$ ya requiere $\Theta(n)$ bits.
+
+\newpage
+\estrella{2}{Vacaciones}
+\tema{a--c) Candidatas, objetivo y soluciones parciales}
+Llamemos $R,C,G$ a descansar, competir e ir al gimnasio. Sea $D_i$ el conjunto de actividades disponibles el día $i$, al que siempre agregamos $R$. Tomamos $\sol=\{R,C,G\}^n$ y $a_0=R$. Si $d(a)=\sum_{i=1}^n[a_i=R]$, definimos
+\[
+ \text{válida}_n(a)\iff
+ \forall i\in\{1,\ldots,n\},\quad a_i\in D_i\ \land\ (a_i=R\lor a_i\ne a_{i-1}).
+\]
+Entre válidas, $a\preceq b$ si $d(a)\le d(b)$. Buscamos $\min\{d(a):a\in\sol,\ \text{válida}_n(a)\}$. Las parciales son los prefijos de longitud $0\le t\le n$ válidos hasta $t$. Todos admiten completarse descansando.
+
+\tema{d) ¿Qué información del prefijo afecta al futuro?}
+Sólo necesitamos saber el día $i$ y la elección de ayer $u$. Sea $F(i,u)$ el mínimo de descansos desde $i$ hasta $n$ con ese antecedente. Escribimos $L_i(u)=\{x\in D_i:x=R\lor x\ne u\}$. Entonces
+\[
+ F(n+1,u)=0,\qquad F(i,u)=\min_{x\in L_i(u)}\big([x=R]+F(i+1,x)\big).
+\]
+La respuesta es $F(1,R)$.
+\base Sin días restantes, el único plan es el vacío y cuesta cero.
+\hi Para cada antecedente, la función resuelve correctamente el sufijo de un día menos.
+\paso Todo plan válido comienza por alguna $x\in L_i(u)$. Fijada $x$, las continuaciones permitidas son exactamente las del estado $(i+1,x)$. Por HI, el mejor costo de esa clase es el sumando indicado, y se alcanza anteponiendo $x$ a una continuación óptima. El mínimo cubre todas las clases.\fin
+
+\tema{e--i) De backtracking a dos filas}
+La versión directa hace a lo sumo $\Ogr(3^n)$ llamadas y usa $\Ogr(n)$ pila. Es exponencial en el peor caso. Si siempre hay ambas actividades, cada prefijo tiene al menos dos extensiones. Con memoización hay $3(n+1)$ entradas de hasta tres opciones, luego tiempo y espacio son $\Ogr(n)$.
+
+En \texttt{vacaciones} partimos de tres ceros y recorremos los días de $n$ a $1$. Calculamos los tres mínimos usando la fila siguiente y recién entonces la reemplazamos. El tiempo sigue siendo lineal y el espacio auxiliar es constante.
+
+\tema{j) Cómo recuperar el plan}
+En \texttt{vacaciones\_td} conservamos la tabla. Desde $(1,R)$ elegimos cualquier $x$ legal con $F(i,u)=[x=R]+F(i+1,x)$ y avanzamos a $(i+1,x)$. Sumando las igualdades se obtiene exactamente $F(1,R)$ descansos en $\Ogr(n)$ pasos.
+
+En el ejemplo, $R,C,G,R$ sirve. El descanso del cuarto día es forzoso y, para evitar descansar en los tres primeros días, haría falta competir el primero e ir al gimnasio tanto el segundo como el tercero. Por eso el mínimo es dos.
+
+\newpage
+\estrella{3}{Suma Subconjuntos: programación dinámica}
+\tema{a) La misma decisión de la práctica de backtracking}
+$F(i,j)$ vale verdadero si alguna selección de las primeras $i$ ocurrencias suma exactamente $j$. Pedimos $F(n,k)$. Para $j<0$ devolvemos falso porque todos los valores son no negativos. Para $j\ge0$,
+\[
+ F(0,j)=[j=0],\qquad
+ F(i,j)=F(i-1,j)\lor\big(c_i\le j\land F(i-1,j-c_i)\big).
+\]
+\correcto Sin elementos sólo podemos sumar cero. Si una selección no usa la posición $i$, es una selección del prefijo anterior. Si la usa, al quitarla queda una selección que suma $j-c_i$. Recíprocamente, en el primer caso dejamos la selección intacta y en el segundo agregamos la posición $i$. Por inducción en $i$ se obtiene la equivalencia con incluir o excluir la última ocurrencia, podando las sumas negativas.\fin
+
+\tema{b) Llamadas y estados}
+El árbol binario de altura $n$ tiene $\Ogr(2^n)$ nodos. Para $C=(2,2,2)$ y $k=5$, tomar sólo la tercera o sólo la segunda de las dos últimas posiciones nos deja en $F(1,3)$. Ambas ramas se exploran porque la suma impar es imposible.
+
+Con $C$ fijo hay apenas $(n+1)(k+1)$ pares en rango. Si visitamos $\Theta(2^n)$ nodos en rango y $k\ll 2^n/n$, por palomar algún par se visita muchas veces. Por ejemplo, con $n$ unos y $k=n+1$ se recorre todo el árbol. La condición sobre $k$ sola no fuerza repeticiones en cada entrada. Si todos los $c_i>k$, la versión podada sigue una única rama.
+
+\tema{c--d) Invariante del Algoritmo 1}
+Cada celda es $\bot$ o contiene el valor correcto. Inicialmente todas son $\bot$. Una consulta resuelta preserva el invariante. En una consulta nueva, por inducción en $i$, las llamadas a la fila anterior devuelven los valores correctos. Su disyunción es precisamente $F(i,j)$, que queda guardado. Los índices negativos se descartan antes de consultar la matriz.
+
+Hay un detalle en la línea 6. Devuelve la base sin escribirla. Para garantizar además $M[0,j]=F(0,j)$ inicializamos esa fila con $[j=0]$.
+
+Con matriz densa gastamos $\Theta((n+1)(k+1))$ tiempo y espacio, incluida la inicialización, y $\Ogr(n)$ de pila. Para $k\ll 2^n/n$ mejora la cota exponencial. Para $k\gg 2^n/n$ hasta inicializar la matriz cuesta más que recorrer el árbol. El costo es seudopolinomial en $k$.
+
+\tema{e--f) Invariante del Algoritmo 2}
+Por inducción, antes de llenar la fila $i$ ya conocemos toda la fila $i-1$. La fórmula usa sólo esa fila, luego cada columna resulta correcta. En \texttt{subconjuntos} usamos un vector con sólo $D[0]$ verdadero al inicio. Para cada $c_i$ actualizamos $D[j]\gets D[j]\lor D[j-c_i]$ desde $k$ hasta $c_i$. Así el segundo operando sigue siendo de la fila anterior. En orden creciente un único $2$ podría formar $4$. El espacio baja a $\Ogr(k+1)$.
+
+\newpage
+\estrella{4}{Contar caminos en DAGs}
+\tema{a) Top-down por la última arista}
+Sea $G=(V,E)$ un digrafo acíclico de $n$ vértices y $m$ aristas. Fijamos el origen $s$ y llamamos $C(v)$ a la cantidad de caminos desde $s$ hasta $v$. Contamos el camino de longitud cero cuando $s=v$. Queremos $C(t)$.
+\[
+ C(v)=\begin{cases}
+ 1 & v=s,\\
+ \displaystyle\sum_{u:\,(u,v)\in E} C(u)&v\ne s.
+ \end{cases}
+\]
+Una suma vacía vale cero. En particular una fuente distinta de $s$ es inalcanzable.
+
+\correcto Tomemos un orden topológico $v_1,\ldots,v_n$ e induzcamos en la posición de $v$. Si $v=s$, un camino no vacío de $s$ a sí mismo daría un ciclo. Si $v\ne s$, todo camino que llega a $v$ tiene una única última arista $(u,v)$. Al quitarla obtenemos un camino hasta $u$. A la inversa, cualquier camino hasta $u$ puede prolongarse por esa arista porque $v$ es posterior a todos sus vértices. Por HI hay $C(u)$ posibilidades. Las clases según la última arista son disjuntas y exhaustivas, de modo que se suman.\fin
+
+\alg En \texttt{caminos\_td} construimos las listas de predecesores recorriendo las listas de salida. Consultamos $t$ y memoizamos por vértice, distinguiendo el valor cero de una entrada sin calcular. Cada llamada nueva retrocede en el orden topológico, aunque no hace falta calcularlo explícitamente.
+
+\coste Cada lista se construye y recorre a lo sumo una vez. El costo total es $\Ogr(n+\sum_v d^-(v))=\Ogr(n+m)$ en tiempo. Las listas inversas ocupan $\Ogr(n+m)$ espacio, y la tabla y la pila $\Ogr(n)$.
+
+\tema{b) Bottom-up por propagación}
+Inicializamos $D[s]=1$, el resto en cero y una cola con todos los vértices de grado de entrada cero. Al sacar $u$, para cada arista $(u,v)$ sumamos $D[u]$ a $D[v]$, decrementamos el grado pendiente de $v$ y lo encolamos cuando llega a cero. Al terminar devolvemos $D[t]$.
+
+\textbf{Invariante.} Si $U$ es el conjunto procesado, para cada vértice pendiente vale
+\[
+ D[v]=[v=s]+\sum_{u\in U:\,(u,v)\in E} C(u).
+\]
+Al principio $U$ es vacío. Al sacar $u$ ya procesamos todos sus predecesores, luego $D[u]=C(u)$. Si $u=s$, sus predecesores son inalcanzables desde $s$. Propagar ese valor mantiene la igualdad. Como el grafo es acíclico, toda parte restante no vacía tiene una fuente y se procesan todos los vértices.
+
+En \texttt{caminos} se encola cada vértice una vez y se recorre cada arista dos veces contando el cálculo de grados. Tiempo $\Ogr(n+m)$ y espacio auxiliar $\Ogr(n)$ con listas de salida dadas. Si los conteos son grandes, el costo en bits de cada suma depende de sus operandos.
+
+
+\newpage
+\estrella{5}{OptiPago}
+\tema{a) Qué significa pagar mejor}
+Numeramos los billetes para poder distinguir dos del mismo valor. Las candidatas son $S\subseteq\{1,\ldots,n\}$. Sea $p(S)=\sum_{i\in S} b_i$. La máquina acepta $S$ si $p(S)\ge c$. Buscamos
+\[
+ \min_{\rm lex}\{(p(S),|S|):p(S)\ge c\}.
+\]
+Como $c$ es fijo, minimizar el pago equivale a minimizar el exceso. Sólo desempatamos por cantidad. Para un conjunto vacío de alternativas usamos $\infty_2=(+\infty,+\infty)$.
+
+\tema{b) Decidir sobre el último billete}
+Una parcial fija qué posiciones del sufijo $i+1,\ldots,n$ se usaron. Si ya pagamos $p$, faltan $j=\max(0,c-p)$. Definimos $F(i,j)=\operatorname{OptiPago}(\{b_1,\ldots,b_i\},j)$ como el mejor par de pago y cantidad \emph{adicionales}. La suma de pares es componente a componente.
+\[
+\begin{aligned}
+ F(i,0)&=(0,0),& F(0,j)&=\infty_2\quad(j>0),\\
+ F(i,j)&=\min_{\rm lex}\big\{F(i-1,j),\ (b_i,1)+F(i-1,\max(0,j-b_i))\big\}
+ &&(i,j>0).
+\end{aligned}
+\]
+Pedimos $F(n,c)$. Aunque truncamos el faltante en cero, sumamos el valor completo del billete. Así conservamos el exceso.
+
+\base Si ya cubrimos el costo conviene no agregar nada. Si falta dinero y no quedan billetes, no hay pago válido.
+\hi Para cualquier faltante conocemos el mejor par con los primeros $i-1$ billetes.
+\paso Los pagos que omiten $i$ tienen por óptimo la primera alternativa. En los que incluyen $i$, quitarlo deja exactamente la restricción de la segunda. Agregar el mismo par $(b_i,1)$ preserva el orden lexicográfico. Por HI cada alternativa da el mejor pago de su clase y tomar el menor resuelve el problema.\fin
+
+\tema{c--e) Implementación recursiva}
+En \texttt{optipago\_rec} la función interna recibe $(i,j)$ y comparte $B$ fijo. Con \texttt{memo=False} el árbol tiene $\Ogr(2^n)$ llamadas y profundidad $\Ogr(n)$. Con \texttt{memo=True} cada par se desarrolla una vez, con dos consultas. Hay $\Ogr(n(c+1))$ tiempo y espacio para $n\ge1$, incluida la pila. La tabla densa conviene en peor caso si $c+1\ll 2^n/n$. Si $c+1\gg 2^n/n$ resulta más barato recorrer el árbol que inicializarla. El diccionario sólo reserva los estados visitados.
+
+\tema{f) Bottom-up}
+Llenamos $i=1,\ldots,n$ y para cada fila $j=1,\ldots,c$ usando la fila previa. Para conservar sólo una fila, \texttt{optipago} recorre $j$ de $c$ a $1$, pues el faltante al tomar el billete nunca es mayor. El espacio baja a $\Ogr(c+1)$.
+
+Con $c=14$ y $B=(2,3,5,10,20,20)$, el pago $10+5$ gana a $10+3+2$. Ambos pagan $15$ y el primero usa dos billetes. Sin el $10$ ni los $20$ sumamos a lo sumo $10$, y con el $10$ no podemos completar $4$.
+
+\newpage
+\estrella{6}{AstroTrade}
+\tema{a) Formalización}
+Representamos comprar por $1$, vender por $-1$ y no operar por $0$. Comprar y vender el mismo día tiene el mismo efecto que no operar. Para $a\in\{-1,0,1\}^n$, el inventario al cerrar el día $t$ es $h_t=\sum_{i=1}^t a_i$. Buscamos
+\[
+ \max\left\{-\sum_{i=1}^n p_i a_i:\ h_t\ge0\ \text{para todo }t,\ h_n=0\right\}.
+\]
+Podemos exigir inventario final cero. Emparejemos cada venta con alguna compra previa disponible. Si quedan compras sin pareja, borrarlas conserva todos los pares y nunca disminuye la ganancia, pues los precios son no negativos. Con precios cero podría haber empates.
+
+\tema{b) Ganancia futura}
+Sea $F(i,h)$ la máxima ganancia adicional desde el comienzo del día $i$ si tenemos $h$ asteroides y debemos terminar sin ninguno. Las compras anteriores ya se pagaron. Lo que haya costado adquirir ese inventario no cambia las decisiones disponibles.
+
+Asignamos $-\infty$ si $h<0$ o $h>n-i+1$, ya que sólo se puede vender una unidad por día. Ponemos $F(n+1,0)=0$. Para los demás estados,
+\[
+ F(i,h)=\max\begin{cases}
+ F(i+1,h)&\text{no operar},\\
+ -p_i+F(i+1,h+1)&\text{comprar},\\
+ p_i+F(i+1,h-1)&\text{vender}.
+ \end{cases}
+\]
+La respuesta es $F(1,0)$.
+
+\tema{c) Correctitud por inducción en los días restantes}
+\base Sin días se alcanza el objetivo únicamente con inventario cero y ganancia adicional nula.
+\paso Todo plan válido empieza por una de las tres acciones. Tras aplicarla quedan un día menos y el inventario de la rama correspondiente. Por hipótesis inductiva, el mejor resultado posible del resto es el indicado por esa llamada. Sumando la ganancia de hoy obtenemos una cota para cada clase. A su vez, toda rama finita se realiza concatenando la acción de hoy con el plan óptimo de mañana. El máximo es alcanzable y óptimo.\fin
+
+\tema{d--e) Dos órdenes de cálculo}
+En \texttt{astro\_td} memoizamos por día e inventario. Hay $\Ogr(n^2)$ pares y hasta tres transiciones por par. El tiempo y espacio son $\Ogr(n^2)$, con $\Ogr(n)$ de pila.
+
+En \texttt{astro} inicializamos la fila posterior al último día con cero en la posición cero y $-\infty$ en las demás. Para $i=n,\ldots,1$ creamos una fila nueva inicialmente imposible y calculamos $h=0,\ldots,n-i+1$. Todas las consultas van a la fila siguiente, que permanece intacta durante el cálculo. Conservamos sólo dos filas de tamaño $\Ogr(n)$ y el tiempo sigue siendo $\Ogr(n^2)$.
+
+Para $(3,2,5,6)$ compramos dos días y vendemos dos, ganando $-3-2+5+6=6$. Para $(3,6,10)$ compramos el primero y vendemos el último, ganando $7$.
+
+\newpage
+\ej{7}{Cortes económicos}
+\tema{a--b) Elegir el primer corte}
+Para una vara de longitud $\ell$ con $r$ cortes interiores distintos en $C$, sea $F(x,y)$ el costo mínimo de realizar todos los cortes $C_{xy}=C\cap(x,y)$ sobre un tramo aún entero $[x,y]$. El objetivo es $F(0,\ell)$.
+\[
+ F(x,y)=
+ \begin{cases}
+ 0 & C_{xy}=\varnothing,\\
+ y-x+\displaystyle\min_{c\in C_{xy}}\{F(x,c)+F(c,y)\}&\text{en otro caso}.
+ \end{cases}
+\]
+\correcto Inducimos en $|C_{xy}|$. Sin cortes pendientes no hay costo. Si el primer corte está en $c$, pagamos $y-x$. Desde allí cada corte afecta sólo a una de las dos partes. Proyectando cualquier orden posterior sobre cada parte obtenemos dos órdenes válidos, ambos con menos cortes. Por HI sus costos suman al menos $F(x,c)+F(c,y)$. Esta cota se alcanza realizando primero el orden óptimo izquierdo y luego el derecho. Minimizar sobre el primer corte da exactamente el óptimo.\fin
+
+\tema{c) Tabla por coordenadas}
+Si las posiciones son enteras, podemos llenar una matriz con todos los intervalos en orden creciente de longitud. Al calcular un intervalo, los dos resultantes de cualquier corte ya están resueltos. Buscar los cortes interiores recorriendo $C$ para cada entrada cuesta $\Ogr((\ell+1)^2(r+1))$ tiempo total y la matriz ocupa $\Ogr((\ell+1)^2)$.
+
+En cambio, al consultar recursivamente $F(0,\ell)$ los extremos sólo pueden pertenecer a $C\cup\{0,\ell\}$. Con un diccionario de pares hay $\Ogr((r+2)^2)$ entradas, $\Ogr((r+2)^3)$ tiempo esperado y profundidad $\Ogr(r+1)$. Si reserváramos la matriz completa de antemano, seguiríamos pagando su inicialización.
+
+\tema{d.I--II) Tabla por índices}
+Ordenamos $0=x_0<x_1<\cdots<x_r<x_{r+1}=\ell$ y definimos $D(i,j)=F(x_i,x_j)$. Entonces $D(i,i+1)=0$ y para $j-i\ge2$,
+\[
+ D(i,j)=x_j-x_i+\min_{i<h<j}\{D(i,h)+D(h,j)\}.
+\]
+Los índices interiores están en biyección con los primeros cortes posibles. La longitud cobrada sigue siendo $x_j-x_i$, por lo que la prueba anterior se aplica sin cambios.
+
+En \texttt{cortes} recorremos las diferencias $j-i$ de $2$ a $r+1$ y devolvemos $D(0,r+1)$. Hay $\Ogr(r^2)$ intervalos y $\Ogr(r)$ elecciones por intervalo para $r\ge1$. El tiempo $\Ogr(r^3)$ incluye ordenar en $\Ogr(r\log(r+1))$. El espacio es $\Ogr(r^2)$. Top-down con índices tiene las mismas cotas y agrega pila lineal. Ambos funcionan también con coordenadas no enteras.
+
+Para $\ell=10$ y $C=\{2,4,7\}$, los costos óptimos condicionados a empezar en $2,4,7$ son respectivamente $10+13$, $10+4+6$ y $10+11$. Conviene empezar en $4$ y pagar $20$.
+
+\newpage
+\ej{8}{Mi Buenos Aires Crecido}
+\tema{a) Elegir o saltear}
+Sean $h_i$ y $a_i$ la altura y el ancho del edificio $i$. Agregamos un índice ficticio $0$ con $h_0=-\infty$. Definimos $F(i,u)$ como el máximo ancho adicional de una subsecuencia estrictamente creciente de $i,\ldots,n$ si el último edificio elegido fue $u<i$. Buscamos $F(1,0)$.
+\[
+ F(n+1,u)=0,\qquad
+ F(i,u)=\begin{cases}
+ F(i+1,u)&h_i\le h_u,\\
+ \max\{F(i+1,u),a_i+F(i+1,i)\}&h_i>h_u.
+ \end{cases}
+\]
+\correcto Inducimos en la longitud del sufijo. En el vacío sólo se puede agregar ancho cero. Si omitimos $i$, la restricción sigue siendo superar $h_u$. Si lo usamos, debe superar $h_u$ y todos los siguientes deben superar $h_i$. Por HI cada llamada da el óptimo de la continuación correspondiente. Ambas elecciones agotan las posibilidades y cada continuación puede extenderse con su elección, lo que prueba la igualdad.\fin
+
+Memoizando por $(i,u)$ hay $\Ogr(n^2)$ pares, dos consultas por par a lo sumo y profundidad lineal. Tanto el tiempo como el espacio son $\Ogr(n^2)$.
+
+\tema{b) La discusión}
+Sea $W=\sum_i a_i$. Si $2F(1,0)>W$, hay mayoría ascendente y gana Sasha. Si es menor, gana Tasha. En igualdad hay exactamente la mitad. En la figura $W=115$ y los edificios $1,4,5$ aportan $50+15+20=85$. Como $170>115$, tiene razón Sasha.
+
+\tema{c) Bottom-up con un vector}
+Sea $D[i]$ el máximo ancho de una subsecuencia creciente que termina exactamente en $i$. Al fijar el penúltimo edificio obtenemos
+\[
+ D[i]=a_i+\max\big(\{0\}\cup\{D[j]:j<i,\ h_j<h_i\}\big).
+\]
+El cero representa empezar en $i$. Toda otra subsecuencia admite quitar $i$ y, recíprocamente, podemos agregarlo a cualquiera de los prefijos considerados. Recorremos $i$ en orden creciente y devolvemos el máximo de los $D[i]$ o cero si no hay edificios. Recorrer los $i-1$ anteriores cuesta en total $\Theta(n^2)$ tiempo y el vector ocupa $\Ogr(n)$.
+
+\tema{d) Cómo evitar recorrer todos los anteriores}
+Ordenamos las alturas distintas y asignamos rangos $1,\ldots,m$ respetando el orden. En \texttt{horizonte} mantenemos un árbol de Fenwick de máximos. Antes de procesar $i$, consultar el prefijo $t$ devuelve el mayor $D[j]$ ya procesado de rango a lo sumo $t$, o cero si está vacío.
+
+Si $h_i$ tiene rango $r$, consultamos $r-1$ para excluir empates, sumamos $a_i$ y actualizamos el rango $r$ por máximo. Esto preserva el invariante porque sólo agregamos un candidato. Cada nodo de índice $t$ resume los últimos $2^{\nu_2(t)}$ rangos hasta $t$, donde $\nu_2(t)$ cuenta los factores de dos. Una consulta descompone el prefijo en $\Ogr(\log(n+1))$ bloques y una actualización modifica esa misma cota de nodos. Consultamos $m$ al final. Con el ordenamiento, tiempo $\Ogr(n\log(n+1))$ y espacio $\Ogr(n)$.
+
+
+\newpage
+\ej{9}{Travesía vital}
+\tema{a) Qué medir en cada camino}
+Podemos recorrer por backtracking todos los caminos que avanzan a la derecha o hacia abajo. En cada paso mantenemos la suma acumulada y la menor suma de prefijo $b$, incluyendo el prefijo vacío. Si salimos con vida $v$, el peor momento del camino tiene vida $v+b$. Por lo tanto ese camino exige $v\ge1-b$. Minimizamos este umbral entre las $\binom{m+n-2}{m-1}$ rutas.
+
+\tema{b--c) Mirar desde el destino}
+Sea $H(i,j)$ la mínima vida que necesitamos \emph{antes} de aplicar $A_{ij}$ para poder terminar desde esa celda. La respuesta es $H(1,1)$. Definimos $L(i,j)$ como la vida que necesitamos al salir de la celda.
+\[
+ \begin{aligned}
+ L(m,n)&=1,\\
+ L(i,j)&=\min\{H(i+1,j),H(i,j+1)\} &&\text{si }(i,j)\ne(m,n),\\
+ H(i,j)&=\max\{1,L(i,j)-A_{ij}\}.
+ \end{aligned}
+\]
+Todo vecino exterior tiene requisito $+\infty$.
+
+\correcto Inducimos en la distancia al destino. Allí necesitamos entrar con al menos uno y salir con al menos uno, lo que da $\max(1,1-A_{mn})$. Para otra celda, por HI conocemos el umbral de cada vecino válido. Si entramos con $v$, necesariamente $v\ge1$ y $v+A_{ij}\ge L(i,j)$ para poder seguir por algún vecino. A la inversa, si se cumplen ambas desigualdades, elegimos un vecino que alcance el mínimo y seguimos su camino factible. Tener vida de más nunca perjudica porque todas las variaciones son aditivas. El menor $v$ permitido es el máximo de ambas cotas.\fin
+
+\tema{d) Orden de cálculo}
+Top-down memoizamos por celda desde $(1,1)$. Cada llamada nueva se acerca al destino y la pila ocupa $\Ogr(m+n)$. Bottom-up recorremos las filas de abajo hacia arriba y cada fila de derecha a izquierda. Los vecinos requeridos ya están calculados. Ambos usan $\Theta(mn)$ tiempo y con tabla completa $\Theta(mn)$ espacio.
+\[
+ A=\begin{pmatrix}-2&-3&3\\-5&-10&1\\10&30&-5\end{pmatrix}
+ \qquad\Longrightarrow\qquad
+ H=\begin{pmatrix}7&5&2\\6&11&5\\1&1&6\end{pmatrix}.
+\]
+Por ejemplo, $H(1,2)=\max(1,\min(11,2)+3)=5$. Con $7$ de vida yendo dos veces a la derecha y dos hacia abajo, los valores tras cada celda son $5,2,5,6,1$.
+
+\tema{e) Una sola fila}
+En \texttt{vida} usamos como ancho $b=\min(m,n)$, intercambiando los índices al leer si hace falta. Transponer intercambia derecha con abajo, de modo que preserva los caminos y sus costos. Inicializamos $D[1..b+1]$ en infinito salvo $D[b]=1$ como salida del destino. Para $j=b,\ldots,1$ escribimos
+\[
+ D[j]\gets\max(1,\min(D[j],D[j+1])-A_{ij}).
+\]
+Antes de escribir, $D[j]$ representa abajo y $D[j+1]$ la derecha. Al final devolvemos $D[1]$. No copiamos la grilla y usamos $\Ogr(b)$ espacio auxiliar.
+
+\newpage
+\ej{10}{Apilando cajas}
+\tema{a--b) Formalización y búsqueda directa}
+Una candidata es una subsecuencia $i_1<\cdots<i_k$ de $1,\ldots,n$, leída desde la base hasta la cima. Es válida si
+\[
+ \forall t\in\{1,\ldots,k\},\qquad \sum_{u=t+1}^k w_{i_u}\le s_{i_t}.
+\]
+Buscamos el máximo $k$ factible, incluyendo $k=0$. Para hacer backtracking podemos visitar las cajas de $n$ a $1$. Si la pila actual pesa $p$, podemos omitir $i$ o colocarla debajo cuando $p\le s_i$. En esa rama el nuevo peso es $p+w_i$. El resto de las cajas conserva la misma carga.
+
+\tema{b) ¿Por qué guardar el peso mínimo?}
+Entre dos pilas válidas de igual altura construidas con el mismo sufijo, cualquier caja anterior que sostenga la más pesada también sostiene la más liviana. Por eso alcanza con guardar una por altura, incluso si los soportes de las cajas que las forman difieren.
+
+Sea $F(i,k)$ el mínimo peso de una pila válida de exactamente $k$ cajas tomadas de $i,\ldots,n$. Usamos $+\infty$ si no existe. Tenemos $F(i,0)=0$ y $F(n+1,k)=+\infty$ para $k>0$. Para $i\le n$ y $k>0$,
+\[
+ \begin{aligned}
+ T(i,k)&=\begin{cases}
+ w_i+F(i+1,k-1)&F(i+1,k-1)\le s_i,\\
+ +\infty&\text{en otro caso},
+ \end{cases}\\
+ F(i,k)&=\min\{F(i+1,k),T(i,k)\}.
+ \end{aligned}
+\]
+La respuesta es $\max\{k:0\le k\le n,\ F(1,k)<+\infty\}$.
+
+\correcto Inducimos en la cantidad de cajas disponibles. La pila vacía pesa cero y con el sufijo vacío no hay pilas positivas. Si no usamos $i$, por HI el menor peso es $F(i+1,k)$. Si la usamos debe ser la base, por ser la de menor índice. El resto pesa al menos $F(i+1,k-1)$ por HI. Si ese mínimo supera el soporte, ninguna pila sirve. En caso contrario, poner $i$ debajo de una que alcance ese mínimo realiza $T(i,k)$. El menor de los dos casos da el valor buscado.\fin
+
+\tema{c) Implementación}
+Top-down consultamos todas las alturas compartiendo una tabla por $(i,k)$. Hay $\Ogr(n^2)$ estados, trabajo constante por estado y $\Ogr(n)$ pila. El tiempo y espacio son $\Ogr(n^2)$.
+
+En \texttt{cajas} inicializamos $D[0]=0$ y el resto en infinito. Para $i=n,\ldots,1$ recorremos $k=n-i+1,\ldots,1$ en orden decreciente. Si $D[k-1]\le s_i$, hacemos $D[k]\gets\min(D[k],w_i+D[k-1])$. Ambos valores leídos siguen perteneciendo al sufijo anterior. Tiempo $\Theta(n^2)$ y espacio $\Theta(n)$.
+
+En el ejemplo la pila $1,2,3,5$ deja cargas $13,6,1,0$, todas admisibles. Las cinco juntas cargarían $19$ sobre la primera, que soporta $15$. El máximo es cuatro.
+
+\newpage
+\ej{11}{Operaciones}
+\tema{a) Formalización y tamaño del acumulador}
+Sea $\mathcal A=\{+,\times,\uparrow\}$. Dada una candidata $o\in\mathcal A^{n-1}$, definimos $z_1=v_1$ y $z_{i+1}=z_i\,o_i\,v_{i+1}$. Buscamos una con $z_n=w$ o informar que no existe. Tomamos $n\ge1$ y la convención $0^0=1$.
+
+El acumulador puede crecer muy rápido. Si hay ceros, descartar todo resultado mayor que $w$ sería incorrecto. Por ejemplo, para $(9,0,2)$ y $w=2$ sirve $(9\times0)+2$. En cambio, podemos representar todos los excesos por $w+1$. Sea $c(x)=\min(x,w+1)$. Para todo natural $b$ y operación $\circ\in\mathcal A$,
+\[
+ c(x\circ b)=c(c(x)\circ b).
+\]
+Si $x\le w$ es inmediato. Si $x>w$, sumar, multiplicar por un positivo o elevar a un positivo conserva el exceso. Multiplicar por cero da cero en ambos lados y elevar a cero da uno antes de aplicar $c$. Esto prueba la igualdad.
+
+\tema{a) Recurrencia y correctitud}
+Sea $F(i,a)$ el predicado que indica si podemos terminar en $w$ habiendo consumido $i$ números con acumulador saturado $a$. La consulta inicial es $F(1,c(v_1))$.
+\[
+ F(n,a)=[a=w],\qquad
+ F(i,a)=\bigvee_{\circ\in\mathcal A}F(i+1,c(a\circ v_{i+1})).
+\]
+Inducimos en $n-i$. Sin operaciones restantes, $c(z_n)=w$ equivale a $z_n=w$. Si queda algún número, toda continuación elige una primera operación. La identidad anterior garantiza que el estado siguiente representa exactamente su resultado saturado. Por HI cada rama es verdadera si y sólo si tiene una continuación válida. La disyunción considera todas las primeras operaciones.\fin
+
+\tema{b) Cómo devolver los operadores}
+Top-down memoizamos $(i,a)$ y, en cada estado verdadero no terminal, guardamos una operación cuya rama dio verdadero. Desde el estado inicial seguimos esas elecciones.
+
+En \texttt{operaciones} usamos bottom-up hacia adelante. La primera capa contiene sólo $c(v_1)$. Desde cada valor alcanzado generamos los tres sucesores y guardamos para cada resultado nuevo un par (valor anterior, operación). Por la misma identidad las capas contienen exactamente los valores alcanzables. Si falta $w$ en la última, devolvemos \texttt{None}. Si está, retrocedemos hasta la primera y damos vuelta la lista de operaciones.
+
+Para $(3,1,5,2,1)$ una cadena de valores es
+\[
+ 3\xrightarrow{+1}4\xrightarrow{\times5}20\xrightarrow{\uparrow 2}400\xrightarrow{\times1}400.
+\]
+
+\coste Hay $n(w+2)$ estados posibles. Calculamos potencias por cuadrados sucesivos saturando cada producto, lo que conserva el resultado por monotonía del producto de naturales positivos y el caso cero. Para $V=\max_i v_i$, ambas versiones usan $\Ogr(n(w+2)\log(V+2))$ tiempo y $\Ogr(n(w+2))$ espacio con reconstrucción. Retroceder cuesta $\Ogr(n)$. Si sólo interesa existencia alcanzan dos capas.
+
+\newpage
+\ej{12}{Suma de dados}
+\tema{a) Dados distinguibles}
+Fijado $k$, sea $f(i,j)$ la cantidad de secuencias de $i$ caras que suman $j$. Tenemos $f(0,j)=[j=0]$. Para $i>0$ clasificamos por el valor del primer dado,
+\[
+ f(i,j)=\sum_{x=1}^{\min(k,j)} f(i-1,j-x).
+\]
+Quitar el primer dado de valor $x$ da una biyección con las secuencias contadas por el sumando. Las clases son disjuntas y cubren todas las secuencias. Por inducción en $i$ obtenemos la respuesta $f(n,s)$.
+
+\tema{b) Dados indistinguibles}
+Sea $g(i,j,h)$ la cantidad de multiconjuntos de tamaño $i$, suma $j$ y caras en $\{1,\ldots,h\}$. Vale $g(0,j,h)=[j=0]$ y $g(i,j,0)=0$ si $i>0$. Para $i,h>0$,
+\[
+ g(i,j,h)=g(i,j,h-1)+g(i-1,j-h,h).
+\]
+El primer término omite la cara $h$. En el segundo quitamos una ocurrencia de $h$. Su inversa es agregar una copia y por eso mantenemos $h$ disponible. No hay que elegir cuál copia sacar. Por inducción en $i+h$ ambas clases se cuentan una sola vez. La respuesta es $g(n,s,k)$. Las sumas imposibles cuentan cero.
+
+Con tres dados de cuatro caras y suma seis, los multiconjuntos son $(1,1,4)$, $(1,2,3)$ y $(2,2,2)$. Sus permutaciones distintas aportan $3+6+1=10$ tiradas ordenadas.
+
+\tema{c--e) Top-down, pseudocódigo y comparación}
+Usamos tablas separadas $F$ y $G$ inicialmente indefinidas. Cada entrada se completa al volver de las llamadas. En \texttt{dados} se usan diccionarios mediante \texttt{cache}.
+\begin{verbatim}
+f(i,j):
+    si i = 0: devolver [j = 0]
+    si j < i o j > i*k: devolver 0
+    si F[i,j] no esta definido:
+        F[i,j] = suma(f(i-1,j-x) para x = 1,...,min(k,j))
+    devolver F[i,j]
+
+g(i,j,h):
+    si i = 0: devolver [j = 0]
+    si h = 0 o j < i o j > i*h: devolver 0
+    si G[i,j,h] no esta definido:
+        G[i,j,h] = g(i,j,h-1)
+        si j >= h: G[i,j,h] += g(i-1,j-h,h)
+    devolver G[i,j,h]
+\end{verbatim}
+Antes de reservar memoria descartamos $s<n$ o $s>nk$ y resolvemos $n=0$. Sea $S=\min(s,nk)$. Para $f$ hay $\Ogr(nS)$ estados de hasta $k$ ramas. Para $g$ hay $\Ogr(nSk)$ estados de hasta dos ramas. Ambas toman $\Ogr(nkS)$ tiempo y sus tablas ocupan $\Ogr(nS)$ y $\Ogr(nkS)$ respectivamente.
+
+Sin memoizar, $f$ cuesta $\Ogr(k^n)$ si $k\ge2$ y $\Ogr(n)$ si $k=1$. En $g$ cada rama baja $i$ o $h$, luego el árbol sin podas tiene a lo sumo $\binom{n+k}{n}$ hojas por la identidad de Pascal y tiempo de ese orden como cota superior. Las pilas ocupan $\Ogr(n)$ y $\Ogr(n+k)$ con o sin memoización.
+
+
+\newpage
+\ej{13}{Las legiones del César}
+\tema{a) Agregar una tropa}
+Escribimos $p,d$ para las cantidades restantes y $u,v$ para las longitudes de las rachas finales de patos y dodos. A lo sumo una es positiva. Sea $f(t,p,d,u,v)$ la cantidad de formas de completar la fila. Partimos de $(P+D,P,D,0,0)$. Para $t=p+d=0$ hay una terminación vacía. Si $t=p+d>0$ sumamos sólo los términos habilitados,
+\[
+ \begin{array}{ll}
+ f(t-1,p-1,d,u+1,0)&\text{si }p>0,\ u<m_P,\\
+ f(t-1,p,d-1,0,v+1)&\text{si }d>0,\ v<m_D.
+ \end{array}
+\]
+Por inducción en $t$, cada término cuenta todas las continuaciones de su primera especie. La actualización prolonga esa racha y corta la otra. Las dos clases son disjuntas y cubren toda fila válida. Una suma sin términos vale cero.
+
+\tema{b) Eliminar información redundante}
+En $F(p,d,k,l)$ recuperamos $t=p+d$, $u=k[l=P]$ y $v=k[l=D]$. Inicialmente $k=0$ y $l=\varnothing$. Al agregar la especie $X$ restamos uno de su cantidad y ponemos $(k',l')=(1+k[l=X],X)$ si $k'\le m_X$ y quedaban ejemplares. La correspondencia preserva las bases y cada transición de a), por lo que preserva el conteo.
+
+\tema{c--e) Agregar bloques completos y comparar costos}
+Sea $G(p,d,l)$ la cantidad de continuaciones tras cerrar un bloque de especie $l$. Con $G(0,0,l)=1$ y comienzo $G(P,D,\varnothing)$, para $p+d>0$ usamos
+\[
+ G(p,d,l)=[l\ne P]\sum_{r=1}^{\min(p,m_P)}G(p-r,d,P)
+ +[l\ne D]\sum_{r=1}^{\min(d,m_D)}G(p,d-r,D).
+\]
+Cada fila se descompone de manera única en bloques maximales. Su primer bloque determina un único sumando, y la especie siguiente debe cambiar. Por inducción en $p+d$ el resto se cuenta exactamente una vez.
+
+Sean $Q=(P+1)(D+1)$, $a=\min(P,m_P)$ y $b=\min(D,m_D)$. Una tabla densa para a) cuesta $\Ogr((P+D+1)Q(a+1)(b+1))$ en tiempo de inicialización y espacio. Memoizando sólo estados alcanzables, tanto a) como b) usan $\Ogr(Q(1+a+b))$ tiempo y espacio por las redundancias de b). En c) usamos $\Ogr(Q)$ espacio y $\Ogr(Q(1+a+b))$ tiempo. La pila suma a lo sumo $\Ogr(P+D+1)$.
+
+\tema{f) Sumas deslizantes}
+En \texttt{legiones}, $A_{ij},B_{ij}$ cuentan filas con $i$ patos y $j$ dodos terminadas en pato y dodo respectivamente. Para iniciar el primer bloque usamos $A_{00}=B_{00}=1$ como centinelas. Fuera del origen, por el último bloque,
+\[
+ A_{ij}=\sum_{r=1}^{\min(i,a)} B_{i-r,j},\qquad
+ B_{ij}=\sum_{r=1}^{\min(j,b)} A_{i,j-r}.
+\]
+Recorremos $i,j$ crecientes. Para $i>0$, $A_{ij}=A_{i-1,j}+B_{i-1,j}-B_{i-a-1,j}$. Al desplazar la suma entra un término y sale otro. Análogamente para $j>0$, $B_{ij}=B_{i,j-1}+A_{i,j-1}-A_{i,j-b-1}$. Índices negativos y sumas previas vacías valen cero, incluso si la suma previa cae en el origen. Los centinelas sólo aportan como términos. Devolvemos $A_{PD}+B_{PD}$ o uno para la fila vacía. Tiempo y espacio $\Ogr(Q)$, es decir $\Ogr(PD)$ para cantidades positivas.
+
+\newpage
+\ej{14}{Granjero}
+\tema{Estado y respuesta}
+Numeramos las $N$ filas desde $0$ hasta $N-1$ en el sentido de avance. Al salir de la última se alcanza el límite $y=N$. Usamos columnas $0,\ldots,M-1$ y llamamos $a_{yx}$ a las arvejas de la celda. Sea $q=K+1$.
+
+Dos caminos hasta una misma celda con igual resto módulo $q$ admiten las mismas continuaciones hasta una suma divisible. Si uno ya juntó más, seguirá teniendo ventaja tras cualquier continuación común. Por eso guardamos
+\[
+ D(y,x,r)=\max\{\text{arvejas acumuladas hasta }(y,x)
+                 \text{ inclusive con resto }r\}.
+\]
+Los estados imposibles valen $-\infty$. Podemos empezar en cualquier columna, luego
+\[
+ D(0,x,r)=\begin{cases}a_{0x}&a_{0x}\bmod q=r,\\-\infty&\text{en otro caso}.\end{cases}
+\]
+Para $y>0$ sean $U_x=\{x-1,x+1\}\cap\{0,\ldots,M-1\}$ y $r'=(r-a_{yx})\bmod q$. Entonces
+\[
+ D(y,x,r)=a_{yx}+\max_{u\in U_x}D(y-1,u,r').
+\]
+Usamos $\max\varnothing=-\infty$. Buscamos $\max_x D(N-1,x,0)$. Si da $-\infty$, no hay recorrido válido. Un total cero sí puede ser una solución.
+
+\tema{Correctitud por inducción en la fila}
+\base En la primera fila cada recorrido consta de una única celda. Su cantidad y su resto son exactamente los de la inicialización.
+\paso Supongamos correctos todos los estados de la fila anterior. Un camino que llega a $(y,x)$ debe venir de alguna columna de $U_x$. Al quitar su última celda queda un camino de resto $r'$, cuyo total está acotado por la correspondiente entrada de la fila anterior por HI. Recíprocamente, si el máximo es finito, al camino que lo alcanza podemos agregarle la diagonal hasta $(y,x)$. Su nuevo resto es $r$ y su total alcanza la cota. Si ninguna entrada es finita, no hay predecesor posible. Esto prueba la fórmula. El máximo final considera todas las llegadas admisibles.\fin
+
+\tema{Reconstrucción y complejidad}
+En \texttt{granjero} guardamos junto a cada mejora el par $(u,r')$ que la produjo. Elegimos una columna final óptima con resto cero y seguimos los padres hasta la fila inicial. Invertir esa lista da las columnas en orden de avance en $\Ogr(N)$ tiempo. Por ejemplo,
+\[
+ \begin{pmatrix}2&5&1\\3&1&2\\1&4&6\end{pmatrix},
+ \qquad K=2,\qquad (1,0,1)\ \longrightarrow\ 5+3+4=12.
+\]
+Top-down memoizamos desde las $M$ consultas finales. Cada llamada baja una fila en el índice y la pila ocupa $\Ogr(N)$. Bottom-up recorremos filas crecientes y propagamos cada total finito a sus dos diagonales válidas. Hay $NMq$ estados y trabajo constante por estado. Ambas versiones usan $\Ogr(NM(K+1))$ tiempo y espacio con reconstrucción, equivalente a $\Ogr(NMK)$ para $K\ge1$. Si sólo queremos el valor, dos filas alcanzan y el espacio auxiliar baja a $\Ogr(M(K+1))$.
+\end{document}

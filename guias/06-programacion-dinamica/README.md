@@ -4,6 +4,18 @@
 
 Definí el significado de cada estado antes de escribir la recurrencia. Indicá bases, dependencias, orden de llenado y dónde se lee la respuesta. Contá estados y transiciones. Si piden reconstruir, explicá cómo recuperar las decisiones.
 
+## Resoluciones
+
+[PDF con los 14 ejercicios](soluciones.pdf) · [Fuente LaTeX](soluciones.tex) · [Implementaciones](dinamica.py) · [Pruebas](pruebas.py)
+
+Cada ejercicio ocupa la página de su número. Para correr las pruebas con Python 3.9 o posterior y recompilar el PDF con sus marcadores, ejecutá desde esta carpeta
+
+```sh
+python pruebas.py
+pdflatex soluciones.tex
+pdflatex soluciones.tex
+```
+
 ## Material de clase
 
 - [apunte top down](../../clases/06-programacion-dinamica/apunte-top-down.pdf)
