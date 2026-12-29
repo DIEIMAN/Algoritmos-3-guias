@@ -1,0 +1,809 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 5 - Backtracking}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 5}
+\fancyhead[R]{\small\sffamily Backtracking \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Backtracking\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 5}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 08/09/2026.
+Las ocurrencias repetidas se distinguen por posición. Usamos costo constante para operaciones aritméticas y acceso por índice.
+\tikzset{p/.style={circle,fill=azul,inner sep=2.4pt},q/.style={p,fill=verde},
+ redgrafo/.style={draw=azul!80,line width=.8pt},every picture/.style={redgrafo,font=\small}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\estrella}[2]{\ej[$\star$]{#1}{#2}}
+\newcommand{\coste}{\par\textbf{Complejidad.} }
+\newcommand{\correcto}{\par\textbf{Correctitud.} }
+\newcommand{\alg}{\par\textbf{Algoritmo.} }
+\newcommand{\sol}{\mathrm{Sols}}
+\newcommand{\val}{\mathrm{valor}}
+\newcommand{\ssr}{\mathrm{ssrec}}
+\newcommand{\compl}{\mathrm{Compl}}
+\newcommand{\poda}{\par\textbf{Poda.} }
+\estrella{1}{Suma de subconjuntos}
+\textbf{a) Candidatas.} Para $C=(6,12,6)$, cada vector $a\in\{0,1\}^3$
+elige las ocurrencias con $a_i=1$. Escribimos $101$ por $(1,0,1)$.
+\[
+ \sol=\{000,001,010,011,100,101,110,111\}.
+\]
+\textbf{b) Válidas.} Pedimos $6a_1+12a_2+6a_3=12$. Si $a_2=1$ hay que
+excluir ambos seises. Si $a_2=0$ hay que tomar los dos.
+Luego $\sol_{\text{válidas}}=\{010,101\}$.
+
+\textbf{c)} $\mathrm{ss}(C,12)$ es verdadero. Basta el testigo $010$, que
+representa la selección de la segunda posición.
+
+\textbf{d)} Hay $2^n$ vectores frente a infinitos conjuntos de naturales,
+incluso restringiéndonos a conjuntos finitos. Elegiría los vectores: permiten
+terminar también cuando la respuesta es negativa. Además, si se interpreta
+la propuesta de Cecilia literalmente como conjuntos de valores, se pierde la
+multiplicidad. Para $C=(6,6)$ y $k=12$, el conjunto ordinario $\{6\}$ no
+representa la selección de las dos ocurrencias.
+
+\textbf{e)} La definición de Roberto deja toda la dificultad en generar
+$\sol^*$. Validar con verdadero no indica cómo obtener el primer elemento
+ni cómo certificar que no hay ninguno. Sin información adicional, enumerar
+vectores y filtrar sigue examinando candidatos inválidos. Se podría precalcular
+qué sumas son alcanzables por cada prefijo y seguir sólo ramas extensibles,
+pero ese precálculo ya resuelve la decisión.
+
+\estrella{2}{Cuadrados mágicos}
+Sea $m=n^2$. Escribimos $L(B)$ si las $n$ filas, las $n$ columnas y ambas
+diagonales principales de $B$ tienen una misma suma.
+
+\textbf{a) Primera propuesta.} $\sol_1=[m]^{n\times n}$, con
+$[m]=\{1,\ldots,m\}$. Validamos $L(B)$ y que las $m$ entradas sean distintas.
+Esto obliga a usar cada número una vez.
+
+\textbf{Segunda propuesta.} $\sol_2$ contiene las permutaciones de $[m]$
+escritas por filas. La ausencia de repetidos queda garantizada al construir
+la candidata, por lo que basta validar $L(B)$.
+
+\textbf{b) Ejemplos de orden tres.} De izquierda a derecha, una válida
+para ambas propuestas, una inválida de $\sol_1$ y una inválida de $\sol_2$:
+\[
+ \begin{pmatrix}2&7&6\\9&5&1\\4&3&8\end{pmatrix}
+ \qquad\begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix}
+ \qquad\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}.
+\]
+La primera suma 15 en cada línea. La segunda repite el uno y la tercera
+tiene filas que suman 6, 15 y 24.
+
+\textbf{c)} En ambos modelos, $\mathrm{mc}(n)=
+\sum_{B\in\sol_j}[\text{válida}_j(B)]$, para $j=1,2$, donde el corchete
+vale uno si la condición es cierta y cero en otro caso. Cada grilla válida
+aparece una sola vez en cada modelo. Contamos distintas las grillas que
+difieren por rotación o reflexión si cambian sus entradas.
+
+\newpage
+\tema{Candidatas, orden y tamaño del espacio de búsqueda}
+\estrella{3}{MaxiSubconjunto}
+\textbf{a)} Tomamos $\sol=\mathcal P([n])$ y
+$\text{válida}_{M,k}(I)\iff |I|=k$. Una representación equivalente
+es un vector binario de longitud $n$ con exactamente $k$ unos.
+Si $k\notin\{0,\ldots,n\}$ no existe solución válida.
+
+\textbf{b)} Para un conjunto válido definimos el valor
+\[
+ F(I)=\sum_{i\in I}\sum_{j\in I}M_{ij}
+     =\sum_{i\in I}M_{ii}+2\sum_{\substack{i,j\in I\\ i<j}}M_{ij}.
+\]
+La segunda igualdad usa simetría. Los términos diagonales se cuentan una vez
+y los pares distintos dos veces. Para dos candidatos válidos,
+$I\preceq J$ si y sólo si $F(I)\leq F(J)$. No se cumple $I\preceq J$
+cuando $F(I)>F(J)$. Si empatan ambos son igualmente buenos. Esta comparación
+es un preorden total. Si se requiere un orden total, desempata el orden
+lexicográfico de las listas crecientes de índices.
+
+Para la matriz de la guía y $k=3$ podemos agotar las cuatro posibilidades:
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{c|c|r}
+ $I$ & Cálculo & $F(I)$\\\hline
+ $\{1,2,3\}$ & $2(10+10+5)$ & 50\\
+ $\{1,2,4\}$ & $2(10+1+2)$ & 26\\
+ $\{1,3,4\}$ & $2(10+1+1)$ & 24\\
+ $\{2,3,4\}$ & $2(5+2+1)$ & 16
+\end{tabular}
+\end{center}
+El máximo es 50. Para devolver una solución óptima hay que conservar también
+el conjunto $\{1,2,3\}$.
+
+\estrella{4}{Quiz combinatorio}
+\textbf{1. Opción c), $\Theta(2^n)$.} Con la raíz en el primer nivel,
+un árbol binario con todos sus niveles llenos tiene $2^{n-1}$ hojas.
+Numerar desde cero y contar $n$ aristas de altura da $2^n$ hojas.
+Ambas convenciones dan la misma clase asintótica.
+
+\textbf{2. Opción d), $\Theta(n!)$.} Hay $n$ opciones para la primera
+posición, $n-1$ para la segunda y así hasta una para la última. El producto
+es $n!$.
+
+\textbf{3. Opción c), $\Theta(2^n)$.} Por cada elemento decidimos
+independientemente si incluirlo. Cada vector de $n$ decisiones binarias
+identifica exactamente un subconjunto.
+
+\textbf{4. Opción c), $\Theta(k^n)$.} Cada uno de los $n$ libros distintos
+elige una de $k$ cajas identificadas. Se admiten cajas vacías y el orden
+interno no importa. Son $k$ posibilidades por libro.
+
+\textbf{5. Opción d), $\Theta(\binom nk)$, si se llevan exactamente $k$.}
+Elegimos un conjunto sin orden y sin repetición. Si la mochila permite
+llevar \emph{hasta} $k$ objetos, incluyendo ninguno, el conteo exacto es
+$\sum_{j=0}^k\binom nj$. La diferencia importa si $k$ depende de $n$.
+Por ejemplo, para $k=n-1$ se obtienen $2^n-1$ posibilidades en vez de $n$.
+
+\newpage
+\tema{Del árbol de decisiones al árbol de llamadas}
+\estrella{5}{Suma de subconjuntos: árbol de backtracking}
+\textbf{a)} Para $C=(6,12,6)$ decidimos primero $a_3$, luego $a_2$ y por
+último $a_1$. Las parciales son $\bigcup_{t=0}^3\{0,1\}^t$, incluida la
+vacía $()$. Cada nodo interno $p$ tiene como sucesores $0\oplus p$ y
+$1\oplus p$. Se agrega el bit a la \emph{izquierda}. Las hojas no tienen
+sucesores.
+
+\textbf{b)} En los dos árboles, la rama izquierda excluye la ocurrencia
+actual y la derecha la incluye. En verde se señalan las dos hojas válidas.
+\newcommand{\arbolss}[4]{%
+\begin{center}
+\begin{tikzpicture}[x=1.72cm,y=1.05cm,font=\small]
+\foreach \lista [count=\nivel from 0] in {{#1},{#2},{#3},{#4}}{
+ \foreach \dato [count=\i from 0] in \lista {
+  \pgfmathsetmacro{\pos}{(\i+.5)*8/(2^\nivel)}
+  \coordinate (p\nivel-\i) at (\pos,-\nivel);
+  \ifnum\nivel>0
+   \pgfmathtruncatemacro{\anterior}{\nivel-1}
+   \pgfmathtruncatemacro{\padre}{floor(\i/2)}
+   \draw[azul!55] (p\anterior-\padre)--(p\nivel-\i);
+  \fi
+ }
+}
+\foreach \lista [count=\nivel from 0] in {{#1},{#2},{#3},{#4}}{
+ \foreach \dato [count=\i from 0] in \lista {
+  \pgfmathtruncatemacro{\ok}{(\nivel==3)*((\i==2)+(\i==5))}
+  \ifnum\ok=1
+   \node[fill=verde,text=white,rounded corners=2pt,draw=none] at (p\nivel-\i) {$\dato$};
+  \else
+   \node[fill=white,draw=azul!45,rounded corners=2pt] at (p\nivel-\i) {$\dato$};
+  \fi
+ }
+}
+\end{tikzpicture}
+\end{center}}
+\arbolss{()}{0,1}{00,10,01,11}{000,100,010,110,001,101,011,111}
+
+\estrella{6}{Suma de subconjuntos: recurrencia}
+\textbf{a) Semántica.} Sea $F(i,j)$ la respuesta para las primeras $i$
+ocurrencias y objetivo restante $j$. Probamos por inducción en $i$ que para
+todo prefijo y todo $j\in\mathbb Z$,
+\[
+ F(i,j)\iff\exists a\in\{0,1\}^i\colon\sum_{q=1}^i a_qc_q=j.
+\]
+\base Para $i=0$ sólo existe el vector vacío, cuya suma es cero. Coincide
+con $F(0,j)=[j=0]$.
+\hi Supongamos la equivalencia para $i-1$ y todo objetivo entero.
+\paso Si hay un testigo, su último bit es cero o uno. Al quitarlo queda,
+respectivamente, un testigo para $j$ o para $j-c_i$. Recíprocamente,
+a cada testigo menor le agregamos el bit correspondiente al final y obtenemos
+uno para $j$. Por HI la existencia equivale a
+\[
+ F(i,j)=F(i-1,j)\lor F(i-1,j-c_i).
+\]
+Así $F(n,k)=\mathrm{ss}(C,k)$. Cuantificar sobre enteros permite aplicar
+la HI incluso a objetivos negativos.\fin
+
+\textbf{b)} Escribimos $i:j$ por la llamada $F(i,j)$ y expandimos ambas
+ramas, antes de aplicar cortocircuito.
+\arbolss{3:12}{2:12,2:6}{1:12,1:0,1:6,1:{-6}}{0:12,0:6,0:0,0:{-6},0:6,0:0,0:{-6},0:{-12}}
+Cada sufijo $p=(a_{i+1},\ldots,a_n)$ del primer árbol ocupa la misma posición
+que $F(i,k-\sum_{q=i+1}^n a_qc_q)$ en el segundo. Hay 15 nodos, 8 candidatas
+y 2 hojas verdaderas. Distintos sufijos pueden inducir la misma llamada.
+
+\newpage
+\tema{Factibilidad y costo de recorrer el árbol}
+\estrella{7}{Suma de subconjuntos: implementación}
+\textbf{a)} En \texttt{subset\_sum}, $i$ indica cuántos elementos del prefijo
+quedan disponibles y $j$ cuánto falta sumar. El elemento $c_i$ está en
+\texttt{c[i-1]} porque Python indexa desde cero. La llamada inicial es $F(n,k)$.
+El caso base y los argumentos de los dos hijos implementan exactamente
+la recurrencia del ejercicio 6. Se pasa una referencia a $C$, sin copiarlo.
+
+\textbf{b)} El peor caso satisface $T(0)=\Theta(1)$ y
+$T(i)=2T(i-1)+\Theta(1)$. Hay $\sum_{d=0}^n2^d=2^{n+1}-1$ llamadas si
+ninguna alcanza el objetivo. El tiempo es $\Theta(2^n)$. Como la búsqueda
+es en profundidad y cada marco guarda espacio constante, hay $n+1$ marcos
+simultáneos y espacio auxiliar $\Theta(n)$ para $n\geq1$.
+
+\estrella{8}{Suma de subconjuntos: poda por factibilidad}
+\textbf{a)} Sea $s$ la suma de las posiciones elegidas en el sufijo.
+Si $s>k$, cualquier extensión tiene suma $s+\sum_{q=1}^i a_qc_q\geq s>k$,
+ya que los valores son no negativos. Ninguna extensión es válida.
+Con negativos fallaría el argumento: un valor futuro podría reducir la suma.
+
+\textbf{b)} El invariante $j=k-s$ vale inicialmente y se preserva al excluir
+o incluir $c_i$. Por eso el control $j<0$ de \texttt{subset\_sum(c,k,poda=True)}
+detecta exactamente las violaciones de la regla.
+
+\textbf{c)} Para comparar sólo el efecto de la poda, expandimos ambas ramas
+del operador lógico. Los estados negativos se rechazan al entrar. El estado
+rojo interno no genera hijos.
+\begin{center}
+\begin{tikzpicture}[x=1.72cm,y=1.03cm,font=\small]
+\foreach \i/\x/\y in {a/4/0,b/2/1,c/6/1,d/1/2,e/3/2,f/5/2,g/7/2,h/.5/3,i/1.5/3,j/2.5/3,k/3.5/3,l/4.5/3,m/5.5/3}
+ \coordinate (\i) at (\x,-\y);
+\foreach \u/\v in {a/b,a/c,b/d,b/e,c/f,c/g,d/h,d/i,e/j,e/k,f/l,f/m}
+ \draw[azul!55] (\u)--(\v);
+\foreach \i/\t in {a/3:12,b/2:12,c/2:6,d/1:12,e/1:0,f/1:6,h/0:12,i/0:6,l/0:6}
+ \node[fill=white,draw=azul!45,rounded corners=2pt] at (\i) {$\t$};
+\foreach \i in {j,m} \node[fill=verde,text=white,draw=none] at (\i) {$0:0$};
+\node[fill=red!10,text=red!70!black,draw=none] at (g) {$1:{-6}$};
+\node[fill=red!10,text=red!70!black,draw=none] at (k) {$0:{-6}$};
+\end{tikzpicture}
+\end{center}
+El sufijo $11$ suma $18$. Se visita $F(1,-6)$ pero se evitan $F(0,-6)$
+y $F(0,-12)$ de esa rama. Quedan 13 llamadas. El otro negativo, hijo de
+$F(1,0)$, ya es hoja. Con el \texttt{or} de Python, ambas versiones visitan
+sólo $3{:}12,2{:}12,1{:}12,0{:}12,0{:}6,1{:}0,0{:}0$ en ese orden:
+al hallar $010$ se omite el resto por cortocircuito.
+
+\textbf{d)} Si $k>\sum_q c_q$, nunca se cumple $j<0$ y no hay éxito.
+Se recorre el árbol completo. El peor caso sigue siendo $\Theta(2^n)$
+en tiempo y $\Theta(n)$ en espacio.
+
+\textbf{e)} Precalculamos $P_i=\sum_{q=1}^i c_q$. Si $j>P_i$ rechazamos,
+pues ni tomando todo el prefijo se llega al objetivo. Preparar las sumas
+cuesta $O(n)$ y consultar la cota cuesta $O(1)$ por nodo.
+
+
+\newpage
+\tema{Construir una respuesta y enumerar todas}
+\estrella{9}{Suma de subconjuntos: un testigo}
+El booleano de la decisión indica si existe una solución, pero al volver de
+las llamadas se pierden las elecciones. Mantenemos un vector compartido $P$
+con los índices incluidos en la rama actual, del mayor al menor.
+\begin{verbatim}
+uno(i, j):
+    si j < 0: devolver falso
+    si i == 0:
+        si j != 0: devolver falso
+        imprimir los valores de C para los indices de P en orden inverso
+        devolver verdadero
+    si uno(i-1, j): devolver verdadero
+    agregar i al final de P
+    exito = uno(i-1, j-C[i])
+    quitar el ultimo indice de P
+    devolver exito
+\end{verbatim}
+Llamamos a $\mathrm{uno}(n,k)$ con $P$ vacío. Si no hay solución, no se
+imprime nada. Para $C=(6,12,6)$ y $k=12$ la primera solución impresa es $[12]$.
+
+\correcto Al entrar, $P$ contiene exactamente los índices elegidos del sufijo
+y $j=k-\sum_{q\in P}c_q$. Excluir no altera $P$. Incluir agrega $i$ y
+descuenta su valor. Al volver, quitar $i$ restaura el vector para la siguiente
+rama. En una hoja con $j=0$, el vector es por tanto un testigo válido.
+Por el ejercicio 6, si la rama de exclusión falla, cualquier testigo debe
+estar en la rama de inclusión. El primer éxito basta para terminar.
+
+\coste Agregar y quitar al final cuesta $O(1)$ amortizado. Sólo al imprimir
+se recorren hasta $n$ índices. Tiempo de peor caso $\Theta(2^n)$ y espacio
+$O(n)$ entre el vector y la pila. Copiar el vector en cada llamada cambiaría
+el costo por nodo.
+
+\estrella{10}{Suma de subconjuntos: todos los testigos}
+Mantenemos el mismo invariante, pero después de explorar la primera rama
+siempre exploramos la segunda. Al alcanzar $i=0$ emitimos el testigo si
+$j=0$ y volvemos al padre. La poda $j<0$ sigue siendo correcta. En cambio,
+detenerse al alcanzar $j=0$ antes de la hoja podría omitir selecciones de ceros.
+
+\textbf{Por qué se enumera exactamente una vez.} Toda solución fija una
+única secuencia de decisiones. Las dos ramas son disjuntas porque difieren
+en el bit $a_i$, y las podas no eliminan soluciones válidas. Para el ejemplo
+se imprimen $[12]$ y $[6,6]$. Dos selecciones distintas de índices pueden
+mostrar los mismos valores si hay repetidos.
+
+\textbf{Costo de salida.} Con $s$ soluciones, la búsqueda hace $O(2^n)$
+trabajo propio y emitir los vectores cuesta a lo sumo $O(ns)$. La cota
+$O(n2^n)$ se alcanza con $n$ ceros y objetivo cero: cada índice aparece en
+$2^{n-1}$ soluciones. El espacio auxiliar sigue en $O(n)$ si no se acumulan
+las respuestas. Sin ceros sigue valiendo la cota superior.
+
+\textbf{Python.} \texttt{subconjuntos} genera tuplas de índices desde uno.
+\texttt{imprimir(c,k)} consume la primera y \texttt{imprimir(c,k,todos=True)}
+las consume todas. Propagar una tupla por los generadores anidados agrega
+a lo sumo $O(n)$ por respuesta, ya contemplado en la cota.
+
+\newpage
+\tema{Contar sin repetir configuraciones}
+\estrella{11}{MagiCuadrados: backtracking y podas}
+\textbf{a)} Sea $m=n^2$. En el primer modelo del ejercicio 2 hay $m^m$
+grillas, porque se elige uno de $m$ valores en cada casilla. En el segundo
+hay $m!$ permutaciones. Para orden tres son $387\,420\,489$ y $362\,880$,
+respectivamente.
+
+\textbf{b)} Elegimos el segundo modelo. Una parcial $p=(x_1,\ldots,x_t)$
+es un prefijo sin repetidos en orden por filas. La siguiente posición,
+numerada desde cero, es $(\lfloor t/n\rfloor,t\bmod n)$. Para cada
+$x\in[m]$ libre hay un sucesor $p\oplus x$.
+
+\textbf{c)} Para $n=3$ la raíz tiene nueve hijos. Se muestra también el
+nivel siguiente en forma agrupada: cada hijo tiene ocho sucesores.
+\begin{center}
+\begin{tikzpicture}[font=\small]
+\node[draw=azul,rounded corners] (r) at (0,0) {$()$};
+\foreach \i in {1,...,9}{
+ \node[draw=azul!60,rounded corners] (h\i) at ({1.43*(\i-5)},-1.1) {$(\i)$};
+ \draw[azul!55] (r)--(h\i);
+}
+\node[draw=none] at (0,-1.95) {Bajo $(i)$ aparecen exactamente $(i,j)$ con $1\leq j\leq9$ y $j\neq i$.};
+\end{tikzpicture}
+\end{center}
+Hay $1,9,72$ nodos en profundidades $0,1,2$. Desde $(1)$ se generan
+$(1,2),\ldots,(1,9)$ y desde $(9)$ se generan $(9,1),\ldots,(9,8)$.
+
+\textbf{d)} Sin poda, el nivel $t$ tiene $m(m-1)\cdots(m-t+1)=m!/(m-t)!$
+nodos, incluido el producto vacío de la raíz. Por tanto
+\[
+ \sum_{t=0}^{m}\frac{m!}{(m-t)!}
+ =m!\sum_{j=0}^{m}\frac1{j!}<e\,m!.
+\]
+Hay $m!$ hojas. El árbol sin podar tiene $\Theta(m!)$ nodos y toda poda
+sólo puede achicarlo.
+
+\textbf{Recurrencia de conteo.} Sea $C(p)$ la cantidad de grillas mágicas
+que comienzan con $p$. Si $p$ viola una condición necesaria, devolvemos
+cero. Si está completo, devolvemos uno si todas las líneas suman igual y
+cero en otro caso. En los restantes nodos,
+\[
+ C(p)=\sum_{x\text{ libre}} C(p\oplus x).
+\]
+La prueba es por inducción en $m-t$. El caso completo tiene una única
+grilla posible. Para $t<m$, las completaciones válidas se particionan por
+el valor de la siguiente casilla. Cada hijo cuenta exactamente su parte
+por HI. Ninguna grilla se pierde ni se cuenta dos veces.
+
+\textbf{Implementación.} Mantenemos una permutación con el prefijo ya
+fijado y un sufijo de números libres. Para probar una opción la intercambiamos
+con la primera posición libre y al volver deshacemos el intercambio.
+Guardamos la suma y la cantidad de huecos de cada línea. Una casilla toca
+una fila, una columna y como máximo dos diagonales. Actualizar y restaurar
+cuesta $O(1)$ por intento. La pila y el arreglo ocupan $O(n^2)$.
+
+\newpage
+\tema{Ejercicio 11 · Justificación y medición de las podas}
+\textbf{e) Usar la primera fila.} Una vez completada la primera fila,
+su suma $S$ queda fija en toda extensión. Un cuadrado mágico que extienda
+la parcial deberá tener suma $S$ en cada fila y columna. Si alguna supera
+$S$, completar con números positivos sólo puede aumentar esa suma.
+Se descarta la rama. Antes de terminar la primera fila no conocemos $S$
+por este procedimiento.
+
+Al completarla, cada columna tiene un único término, que no supera la suma
+de la fila. A partir de entonces alcanza con comprobar las líneas modificadas.
+Una segunda mejora es rechazar cualquier línea completa con suma distinta
+de $S$, incluidas las diagonales.
+
+\textbf{f) Conocer el número mágico desde la raíz.} Si cada fila suma
+$M$, sumar las $n$ filas cuenta exactamente una vez cada número de $1$ a
+$n^2$. Entonces
+\[
+ nM=\sum_{x=1}^{n^2}x=\frac{n^2(n^2+1)}2
+ \quad\Longrightarrow\quad M=\frac{n^3+n}{2}.
+\]
+Para una línea de suma parcial $s$ y $r$ huecos, cada valor futuro está entre
+$1$ y $m$. Una condición necesaria para completar la línea es
+\[
+                  s+r\leq M\leq s+rm.
+\]
+Si falla una desigualdad, toda extensión queda por encima o por debajo de
+$M$. Si $r=0$ la regla exige igualdad. Se aplica desde la primera decisión
+a filas, columnas y diagonales. Una cota más fuerte usa los $r$ menores
+y los $r$ mayores valores aún libres. La medición usa la cota constante
+anterior, sin ordenar candidatos en cada paso.
+
+\textbf{Experimento.} La función \texttt{magicos} devuelve cantidad de
+cuadrados y llamadas. En \texttt{sin} sólo valida al final, en \texttt{fila}
+usa la primera regla, y en \texttt{formula} aplica el intervalo con $M$
+conocido. Todas verifican la grilla completa en las hojas. Cada tiempo es
+la mediana de cinco corridas locales en Python, en milisegundos.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{clrrr}
+ Orden & Variante & Cuadrados & Llamadas & Tiempo (ms)\\\hline
+ 1 & Sin poda & 1 & 2 & 0,0060\\
+   & Primera fila & 1 & 2 & 0,0052\\
+   & Fórmula & 1 & 2 & 0,0055\\\hline
+ 2 & Sin poda & 0 & 65 & 0,0945\\
+   & Primera fila & 0 & 35 & 0,0945\\
+   & Fórmula & 0 & 9 & 0,0472\\\hline
+ 3 & Sin poda & 8 & 986\,410 & 1448,1454\\
+   & Primera fila & 8 & 286\,712 & 690,6472\\
+   & Fórmula & 8 & 650 & 5,0865
+\end{tabular}
+\end{center}
+Para $n=3$, con $M=15$, la tercera variante hizo unas 1518 veces menos
+llamadas y tardó unas 285 veces menos que la primera. Los intentos rechazados
+antes de la recursión sí consumen tiempo pero no generan llamadas.
+El conteo de nodos no equivale al tiempo exacto. Validar $2n+2$ sumas
+al final cuesta $O(n)$ por hoja, por lo que una cota de tiempo para las
+tres implementaciones es $O(n\cdot(n^2)!)$.
+
+\newpage
+\tema{Optimización con cardinalidad fija}
+\estrella{12}{MaxiSubconjunto: backtracking}
+\textbf{a) Parciales.} Tras decidir los índices $1,\ldots,i-1$ guardamos
+el conjunto $S$ de los elegidos. El índice $i$ se excluye o se agrega.
+El valor acumulado $F(S)$ se actualiza aprovechando la simetría:
+\[
+ F(S\cup\{i\})=F(S)+M_{ii}+2\sum_{j\in S}M_{ij}.
+\]
+\textbf{b) Semántica.} Para $1\leq i\leq n+1$ y $S\subseteq[i-1]$, definimos
+\[
+ \compl(i,S)=\{S\cup R:R\subseteq\{i,\ldots,n\},\ |S\cup R|=k\}.
+\]
+$B(i,S)$ devuelve el máximo de $F$ sobre $\compl(i,S)$ junto con un conjunto
+que lo alcanza. Denotamos por $\bot$ una familia vacía, con valor $-\infty$.
+El operador $\operatorname{mejor}$ conserva un par de valor máximo.
+\[
+ B(i,S)=
+ \begin{cases}
+ \bot & |S|>k\ \text{o}\ |S|+n-i+1<k,\\
+ (F(S),S)& |S|=k,\\
+ \operatorname{mejor}\big(B(i+1,S), B(i+1,S\cup\{i\})\big)&
+ \text{en otro caso}.
+ \end{cases}
+\]
+La respuesta es $B(1,\varnothing)$.
+
+\textbf{Prueba por inducción en $r=n-i+1$.} Si $r=0$ la única extensión
+posible es $S$, admisible exactamente cuando $|S|=k$. Para cualquier $r$,
+si sobran elegidos o faltan posiciones, la familia es vacía. Si el cupo ya
+está completo, sólo se puede excluir el resto.
+
+Supongamos la semántica para $r-1$ y toda parcial compatible. Cuando queda
+una decisión, las completaciones se dividen entre las que contienen $i$ y
+las que no. Las primeras son exactamente las del segundo hijo y las restantes
+las del primero. Por HI conocemos un óptimo de cada parte no vacía.
+Compararlos da un óptimo de la unión. Esto prueba la recurrencia.\fin
+
+\textbf{c)} Hay a lo sumo $2^{n+1}-1$ nodos. Calcular el aporte o copiar
+una mejora cuesta $O(k+1)$ por nodo. En \texttt{maxi\_subconjunto} la cota es
+$O(n^2+(k+1)2^n)$ incluyendo la búsqueda del máximo de la matriz.
+El conjunto se modifica y restaura en el lugar. Pila, parcial y mejor testigo
+usan $O(n)$ espacio auxiliar.
+
+\textbf{d) Poda por optimalidad.} Sea $U=\max_{i,j} M_{ij}$, $s=|S|$ y
+$L$ el valor de la mejor solución válida encontrada. Al completar habrá
+$k^2$ términos ordenados, de los cuales $s^2$ ya están incluidos. Por tanto
+\[
+ F(I)\leq F(S)+(k^2-s^2)U\quad\text{para todo }I\in\compl(i,S).
+\]
+Si la cota es a lo sumo $L$ podemos podar: ya tenemos un testigo igual o
+mejor. Esto preserva el óptimo global, aunque se omitan empates.
+
+\textbf{e)} Para minimizar elegimos el menor valor y usamos $+\infty$ para
+lo imposible. Por no negatividad $F(I)\geq F(S)$, así que se poda si
+$F(S)$ ya alcanza o supera el mejor costo conocido.
+
+\newpage
+\tema{Asignar colores sin conflictos}
+\estrella{13}{Coloreo}
+Sea $G$ un grafo simple no dirigido con vértices $v_1,\ldots,v_n$ y $k$
+colores disponibles. Usar menos de $k$ colores está permitido.
+
+\textbf{a) Candidatas y parciales.} Una candidata es $a\in[k]^n$ y es válida
+si para toda arista $v_iv_j$ se cumple $a_i\neq a_j$. Una parcial
+$p=(a_1,\ldots,a_t)$ colorea el prefijo de $t$ vértices. Los sucesores
+agregan un color para $v_{t+1}$.
+
+Definimos $B(p)$ como la existencia de una coloración válida que comienza
+con $p$. Para un prefijo sin conflictos sean
+\[
+ D(p)=[k]\setminus\{a_j:1\leq j\leq t,\ v_jv_{t+1}\in E\}.
+\]
+Usamos $D(p)$ sólo si $t<n$. La recurrencia es
+\[
+ B(p)=\begin{cases}
+ \text{falso}&\text{si hay una arista monocromática en el prefijo},\\
+ \text{verdadero}&t=n\text{ y no hay conflicto},\\
+ \displaystyle\bigvee_{c\in D(p)} B(p\oplus c)&\text{en otro caso}.
+ \end{cases}
+\]
+Partimos de $B(())$. La disyunción vacía es falsa.
+
+\textbf{b) Factibilidad.} Si el nuevo color coincide con el de un vecino
+ya pintado, ninguna extensión cambiará esos dos colores. No generamos ese
+hijo. Basta comprobar las aristas incidentes al nuevo vértice porque el
+prefijo anterior ya era válido.
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \x in {0,6}{
+ \begin{scope}[xshift=\x cm]
+ \draw (0,0)--(2,0)--(1,1.5)--cycle;
+ \node[circle,fill=azul,text=white] at (1,1.5) {1};
+ \node[circle,fill=verde,text=white] at (0,0) {2};
+ \end{scope}
+}
+\node[circle,fill=verde,text=white] at (2,0) {2};
+\node[circle,fill=orange!80!black,text=white] at (8,0) {3};
+\node[draw=none] at (1,-.7) {Conflicto en la base};
+\node[draw=none] at (7,-.7) {Testigo válido};
+\end{tikzpicture}
+\end{center}
+
+\textbf{c)} Con listas de adyacencia, al intentar los colores en el nivel
+$t$ hay a lo sumo $k^t$ prefijos y $k$ intentos por prefijo. Para $k\geq1$,
+\[
+ T\in O\left(1+\sum_{t=0}^{n-1} k^{t+1}(1+d(v_{t+1}))\right)
+ \subseteq O\big(1+(n+m)k^n\big).
+\]
+Usamos $\sum_v d(v)=2m$. Para $k=0$ sólo el grafo vacío admite asignación.
+El arreglo y la pila ocupan $O(n)$ espacio auxiliar.
+
+\textbf{d) Correctitud.} Inducimos en $n-t$. Un prefijo completo es solución
+si y sólo si no tiene conflicto. Si faltan vértices, toda extensión válida
+asigna al siguiente algún $c\in D(p)$. Por HI su hijo devuelve verdadero.
+Recíprocamente, un hijo exitoso certifica una extensión válida del padre.
+La poda es segura por b).
+
+\textbf{e)} En \texttt{coloreo} escribimos el color antes de bajar y lo
+borramos sólo si falla el hijo. Al primer éxito conservamos el arreglo.
+Devolvemos \texttt{None} si no hay testigo y la lista vacía si $n=0$.
+
+\newpage
+\tema{Permutaciones con costo}
+\ej{14}{Viajante de comercio}
+\textbf{a) Candidatas y orden.} Una candidata es una permutación $\pi$ de
+$[n]$. Al ser completo el grafo, todas son válidas. Preferimos la de menor
+costo, incluyendo el arco de vuelta:
+\[
+ C(\pi)=\sum_{i=1}^{n-1}w(\pi_i,\pi_{i+1})+w(\pi_n,\pi_1).
+\]
+Toda vuelta puede rotarse hasta empezar en $1$ sin alterar el costo.
+Fijamos ese inicio. El ejemplo de la guía tiene pesos asimétricos, así que
+invertir la ruta no necesariamente conserva el costo.
+
+\textbf{Parcial.} Guardamos un prefijo $p$ sin repeticiones, con $p_1=1$,
+y las ciudades libres $U=[n]\setminus\{p_1,\ldots,p_t\}$. Cada sucesor
+agrega una ciudad de $U$. Sea $g(p)$ la suma de los arcos ya usados, sin
+cerrar la vuelta.
+
+\textbf{Semántica.} $B(p)$ es el costo mínimo de una vuelta completa cuyo
+prefijo es $p$, es decir, el mínimo de $C(p\oplus q)$ sobre todas las
+permutaciones $q$ de $U$. Para obtener el testigo guardamos también la
+permutación que logra la mejora.
+\[
+ B(p)=\begin{cases}
+ g(p)+w(p_t,1)& U=\varnothing,\\
+ \min_{u\in U}B(p\oplus u)& U\neq\varnothing.
+ \end{cases}
+\]
+\correcto Inducimos en $|U|$. Sin ciudades pendientes sólo falta volver
+a la primera. Si queda alguna, toda vuelta elige exactamente una próxima
+ciudad $u\in U$. Recíprocamente, toda completación de un hijo es también
+una completación del padre. Por HI los hijos resuelven cada una de estas
+familias y tomar su mínimo da el mejor costo global. Por rotación, $B((1))$
+también minimiza sobre todas las permutaciones originales.
+
+\textbf{Ejemplo.} Las seis vueltas con salida fija, omitiendo el regreso
+a $1$ en la escritura de las rutas, tienen los siguientes costos:
+\begin{center}
+\begin{tabular}{c|r@{\qquad}c|r}
+ Ruta & Costo & Ruta & Costo\\\hline
+ $1,2,3,4$ & $1+3+2+3=9$ & $1,2,4,3$ & $1+15+30+21=67$\\
+ $1,3,2,4$ & $10+17+15+3=45$ & $1,3,4,2$ & $10+2+22+10=44$\\
+ $1,4,2,3$ & $10+22+3+21=56$ & $1,4,3,2$ & $10+30+17+10=67$
+\end{tabular}
+\end{center}
+
+\textbf{b)} Restan $n-1$ ciudades al fijar el inicio. Como en el ejercicio 11,
+el árbol completo tiene menos de $e(n-1)!$ nodos. Usando intercambios en
+el sufijo libre y actualizando $g$ en $O(1)$ por arista del árbol, calcular
+sólo el costo lleva $O((n-1)!)$. Copiar una ruta en cada mejora cuesta $O(n)$,
+de modo que \texttt{viajante} toma a lo sumo $O(n!)$ tiempo y $O(n)$ espacio
+auxiliar, sin contar la matriz de entrada.
+
+\textbf{c) Poda por optimalidad.} Si ya tenemos una vuelta de costo $L$
+y $g(p)\geq L$, toda completación cuesta al menos $g(p)$ por no negatividad.
+Ninguna puede mejorar la ruta guardada. Por ejemplo, con $L=9$ ya se pueden
+descartar los prefijos $(1,3)$ y $(1,4)$, que cuestan diez cada uno.
+
+\newpage
+\tema{Particiones de cadenas y pares de vértices}
+\ej{15}{Palabras en cadena}
+\textbf{a)} Para una cadena $s$ de longitud $n$, una candidata se describe
+por cortes $0=i_0<i_1<\cdots<i_r=n$. Es válida si cada fragmento no vacío
+$s[i_{q-1}:i_q]$ es una palabra. Una parcial válida cubre el prefijo hasta
+$i$. Extendemos eligiendo el final $j$ de la próxima palabra.
+
+Sea $B(i)$ la existencia de una partición válida de $s[i:n]$. Entonces
+\[
+ B(n)=\text{verdadero},\quad
+ B(i)=\bigvee_{j=i+1}^{n}
+ \big(\mathrm{palabra}(s[i:j])\land B(j)\big)\quad(i<n).
+\]
+El algoritmo \texttt{palabras} empieza en cero y sólo baja si el fragmento
+es válido. Una palabra válida corta puede dejar un sufijo imposible, así que
+si esa rama falla hay que intentar los siguientes cortes.
+
+\textbf{b)} Para $n\geq1$ hay $2^{n-1}$ particiones completas. Al índice
+$i>0$ se llega como máximo de $2^{i-1}$ formas, una por partición del prefijo.
+Desde allí, construir y consultar todos los fragmentos cuesta a lo sumo
+$O((n-i)^2)$. Por tanto el trabajo total es
+\[
+ O\left(n^2+\sum_{i=1}^{n-1}2^{i-1}(n-i)^2\right)
+ =O\left(n^2+2^n\sum_{r\geq1}\frac{r^2}{2^r}\right)=O(2^n).
+\]
+La serie converge por el criterio del cociente. Se guardan $O(n)$ marcos
+con índices. La cadena temporal se descarta antes de bajar en la recursión.
+
+\textbf{c)} Por inducción en $n-i$, el sufijo vacío se cubre sin palabras.
+Para un sufijo no vacío toda partición válida tiene una primera palabra con
+algún final $j$. Por HI, el resto se puede cubrir si y sólo si $B(j)$.
+Esto prueba ambas direcciones de la recurrencia.
+
+\ej{16}{Formando parejas}
+\textbf{a)} Una candidata es $M\subseteq E$. Es válida si cada vértice incide
+en exactamente una arista de $M$. Una parcial es un matching que deja libres
+los vértices de $U$. Sea $B(U)$ la existencia de un matching perfecto en $G[U]$.
+Para $U$ no vacío fijamos $u$ como el primer libre.
+\[
+ B(\varnothing)=\text{verdadero},\qquad
+ B(U)=\bigvee_{v\in N(u)\cap U} B(U\setminus\{u,v\}).
+\]
+En todo matching perfecto $u$ tiene un único compañero $v$ admitido. Al
+quitar la pareja queda un matching perfecto del resto. En sentido inverso
+agregar $uv$ al matching del hijo cubre exactamente los dos faltantes.
+Con la base vacía, esto prueba por inducción en $|U|$ que $B(V)$ decide el problema.
+
+\textbf{b)} Para $n$ par hay como máximo $(n-1)(n-3)\cdots1=(n-1)!!$
+hojas en el árbol completo de parejas. La suma de los tamaños de sus niveles
+es $O((n-1)!!)$, pues al retroceder desde las hojas se divide sucesivamente
+por $1,3,5,\ldots$. Con la revisión de libres en \texttt{parejas}, el tiempo
+es $O((n+m)(n-1)!!)$ para $n\geq2$ par y el espacio auxiliar $O(n)$.
+
+\textbf{c)} Si $|U|$ es impar o algún libre no tiene vecino libre, es imposible
+cubrirlos de a pares. Estas podas rechazan sólo estados sin completación.
+
+\newpage
+\tema{Elegir la raíz de cada intervalo}
+\ej{17}{Árbol binario de búsqueda óptimo}
+\textbf{a) Costo de un árbol dado.} Sea $h$ la cantidad de nodos visitados
+al llegar a la raíz del subárbol actual, incluyéndola. Si el árbol está
+vacío su costo es cero. Para una raíz $r$ con hijos $I,D$,
+\[
+ C((r,I,D),h)=h f(r)+C(I,h+1)+C(D,h+1).
+\]
+Empezamos en $h=1$. Cada clave contribuye exactamente su frecuencia por
+la cantidad de nodos visitados al buscarla. Tiempo $\Theta(n)$ y pila
+proporcional a la altura más uno.
+
+\textbf{b) Construcción.} Una candidata es un ABB con las claves $1,\ldots,n$,
+cada una usada una vez. Buscamos minimizar $C(A,1)$. En un intervalo
+$[i,j]$ la elección de raíz $r$ fuerza las claves de los dos subárboles.
+Probamos todas las raíces y conservamos el mejor árbol junto con su costo.
+
+Sea $W(i,j)=\sum_{q=i}^j f(q)$, calculable en $O(1)$ con sumas prefijas.
+Sea $B(i,j)$ el costo mínimo del intervalo medido desde nivel uno local.
+Para $i>j$ vale cero y el testigo es el árbol vacío. Si $i\leq j$,
+\[
+ B(i,j)=W(i,j)+\min_{i\leq r\leq j}
+ \big(B(i,r-1)+B(r+1,j)\big).
+\]
+El costo $W$ añade una visita a cada búsqueda, la de la raíz del intervalo.
+
+\textbf{c) Complejidad sin memoización.} Para tamaño $s>0$ probamos $s$
+raíces y los tamaños de los hijos son $q$ y $s-1-q$. La cantidad de llamadas
+satisface $A(0)=1$ y $A(s)=1+2\sum_{q=0}^{s-1}A(q)$. Restando la igualdad
+anterior se obtiene $A(s)=3A(s-1)=3^s$. Cada intento de raíz genera dos
+llamadas y usa trabajo extra constante enlazando subárboles sin copiarlos.
+El tiempo es $\Theta(3^n)$ y la pila $O(n)$. Una cota conservadora para los
+árboles parciales retenidos en los marcos activos es $O(n^2)$.
+
+\textbf{d) Correctitud.} Inducimos en $s$. El vacío tiene costo cero. Para
+cada raíz fija, por HI conocemos los mejores hijos. Cualquier par de árboles
+válidos sobre esos intervalos puede combinarse con $r$. Sustituir un hijo
+por uno mejor reduce el costo sin alterar el otro ni $W$. Así se obtiene el
+óptimo para cada raíz, y como toda solución tiene alguna raíz probada, tomar
+el mínimo da el óptimo global.
+
+\textbf{Revisión del ejemplo.} Con frecuencias $(2,1,5,10)$ el segundo árbol
+del enunciado cuesta 33, pero se puede mejorar. Los mínimos fijando como
+raíz $1,2,3,4$ son respectivamente $41,40,32,30$.
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=.65cm]
+\foreach \i/\x/\y in {4/0/0,3/-1/-1,1/-2/-2,2/-1/-3}
+ \node[circle,draw=azul,inner sep=2pt] (n\i) at (\x,\y) {\i};
+\draw (n4)--(n3)--(n1)--(n2);
+\node[draw=none,anchor=west] at (1,-1.4) {$10\cdot1+5\cdot2+2\cdot3+1\cdot4=\mathbf{30}$.};
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\tema{Minimizar la cantidad de términos}
+\ej{18}{Cadenas de adición}
+\textbf{a) Modelo.} Para $n\geq1$ buscamos una secuencia estrictamente
+creciente que empiece en uno, termine en $n$ y en la que cada término
+posterior al primero sea suma de dos anteriores, posiblemente iguales.
+El valor a minimizar es la cantidad de términos, incluido el uno.
+
+Una parcial $p=(1,\ldots,x)$ cumple las mismas reglas y tiene $x\leq n$.
+Sus extensiones inmediatas agregan un elemento de
+\[
+ D(p)=\{a+b:a,b\in p,\quad x<a+b\leq n\}.
+\]
+Usar un conjunto evita explorar dos veces la misma extensión cuando distintas
+parejas producen la misma suma. Se admite $a=b$.
+
+\textbf{Semántica.} Sea $B(p)$ una cadena válida de longitud mínima que
+extiende $p$. Si $x=n$ devolvemos $p$. Si $x<n$, elegimos una cadena de
+longitud mínima entre los $B(p\oplus y)$ con $y\in D(p)$. Siempre hay al
+menos una alternativa porque $x+1$ se obtiene sumando $x$ y el primer término.
+
+\begin{verbatim}
+mejor = [1, 2, ..., n]
+explorar(p):
+    x = ultimo(p)
+    si x == n:
+        si longitud(p) < longitud(mejor): mejor = copia(p)
+        volver
+    r = longitud(mejor) - 1 - longitud(p)
+    si r <= 0 o x * 2^r < n: volver
+    para y en D(p) de mayor a menor:
+        agregar y a p
+        explorar(p)
+        quitar el ultimo elemento de p
+explorar([1])
+devolver mejor
+\end{verbatim}
+
+\textbf{b) Correctitud.} Por inducción en $n-x$, si $x=n$ la parcial
+es una solución y no puede acortarse conservando el prefijo. Si $x<n$,
+toda completación elige un siguiente valor en $D(p)$ y todo hijo cumple
+las restricciones. Por HI cada hijo resuelve su familia y el mínimo entre
+ellos es óptimo. El orden decreciente sólo modifica cuándo encontramos
+una buena cota. La implementación mantiene una solución inicial válida
+y descarta únicamente ramas que no pueden mejorarla.
+
+\coste Para $n\geq2$ cada prefijo queda determinado por un subconjunto
+de $\{2,\ldots,n\}$ escrito en orden creciente. Hay a lo sumo $2^{n-1}$
+prefijos. Probar pares cuesta $O(n^2)$ por nodo y ordenar a lo sumo $n$
+valores cuesta $O(n\log n)$. Con conjuntos de costo esperado constante
+obtenemos $O(n^2 2^n)$ tiempo esperado y $O(n^2)$ espacio auxiliar por
+las opciones retenidas en una pila de profundidad $O(n)$.
+
+\textbf{c) Factibilidad.} Una suma que no supera $x$ rompe el crecimiento
+estricto y una que supera $n$ impide terminar en $n$. Se excluyen al generar
+$D(p)$. \textbf{Optimalidad.} Si la mejor longitud conocida es $L$, quedan
+$r=L-1-|p|$ agregados para mejorarla. Cada paso a lo sumo duplica el máximo.
+Si $r\leq0$ con $x<n$, o si $x2^r<n$, ninguna extensión mejora $L$.
+
+Para $n=6$, $1,2,4,6$ es óptima. En tres términos sólo se llega a $4$.
+\end{document}
