@@ -4,6 +4,14 @@
 
 Precisá si el grafo es simple, dirigido o conexo. Para una equivalencia probá las dos implicaciones. Para refutar una afirmación dibujá un contraejemplo y verificá las hipótesis.
 
+## Resoluciones
+
+[PDF con los 18 ejercicios](soluciones.pdf) · [Fuente LaTeX](soluciones.tex)
+
+El PDF incluye un marcador por ejercicio. Los gráficos están dibujados en TikZ dentro del archivo LaTeX. Para compilar desde esta carpeta, ejecutá dos veces `pdflatex soluciones.tex`.
+
+Los ejercicios 9 y 14 trabajan con caminos simples. El 12 distingue entre bajar una cota real y reducir la cantidad mínima de aristas.
+
 ## Material de clase
 
 - [demostraciones](../../clases/02-introduccion-grafos/demostraciones.pdf)

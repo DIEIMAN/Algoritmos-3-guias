@@ -1,0 +1,572 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 2 - Introducción a grafos}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 2}
+\fancyhead[R]{\small\sffamily Introducción a grafos \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Introducción a grafos\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 2}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 19/08/2026.
+Trabajamos con grafos finitos, simples y sin lazos. Usamos $n=|V(G)|$,
+$m=|E(G)|$ y $d(v)=\deg_G(v)$. La longitud de un camino es su cantidad de aristas.
+\tikzset{p/.style={circle,fill=azul,inner sep=2.4pt},q/.style={p,fill=verde},
+ redgrafo/.style={draw=azul!80,line width=.8pt},every picture/.style={redgrafo,font=\small}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\estrella}[2]{\ej[$\star$]{#1}{#2}}
+\estrella{1}{Isomorfismo}
+\textbf{Sí, ambos son $K_{3,3}$.} En el primer dibujo las partes son
+$U=\{u_1,u_2,u_3\}$ y $V=\{v_1,v_2,v_3\}$. En el segundo, alternando
+los vértices del hexágono, obtenemos $I=\{w_1,w_3,w_5\}$ y $P=\{w_2,w_4,w_6\}$.
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \i in {1,2,3}{
+ \node[p,label=above:$u_\i$] (u\i) at (1.35*\i,0.8) {};
+ \node[q,label=below:$v_\i$] (v\i) at (1.35*\i,-0.8) {};
+}
+\foreach \i in {1,2,3} \foreach \j in {1,2,3} \draw (u\i)--(v\j);
+\node[draw=none] at (5.6,0) {$\xrightarrow{\quad f\quad}$};
+\begin{scope}[shift={(8.5,0)}]
+\foreach \i in {1,...,6}{
+ \pgfmathtruncatemacro{\a}{150-60*\i}
+ \ifodd\i \node[p,label=\a:$w_\i$] (w\i) at (\a:1.12) {};
+ \else \node[q,label=\a:$w_\i$] (w\i) at (\a:1.12) {};\fi
+}
+\foreach \i in {1,3,5} \foreach \j in {2,4,6} \draw (w\i)--(w\j);
+\end{scope}
+\end{tikzpicture}
+\end{center}
+Definimos $f(u_i)=w_{2i-1}$ y $f(v_i)=w_{2i}$ para $1\leq i\leq3$.
+Las seis imágenes son distintas y cubren el segundo grafo. En el hexágono,
+cada vértice se une a sus dos vecinos y al opuesto, exactamente los tres de
+la otra parte. Los cruces interiores no son vértices.
+
+Así, $xy$ es arista del primero si y sólo si $x,y$ pertenecen a partes distintas,
+si y sólo si $f(x),f(y)$ pertenecen a partes distintas, si y sólo si
+$f(x)f(y)$ es arista del segundo. Luego $f$ es un isomorfismo.\fin
+
+\estrella{2}{Estamos todos conectados}
+\textbf{a) Contraejemplo.} Tomemos dos copias disjuntas de $K_2$.
+Todos los grados valen uno, pero no existe camino de $a$ a $c$.
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[p,label=below:$a$]{}--(1.5,0) node[p,label=below:$b$]{};
+\draw (3,0) node[q,label=below:$c$]{}--(4.5,0) node[q,label=below:$d$]{};
+\end{tikzpicture}
+\end{center}
+
+\textbf{b) Error de Fede.} Agregar un vértice con al menos un vecino a un
+grafo conexo preserva la conexidad. Falta justificar que todo grafo del tamaño
+siguiente con grado mínimo uno puede obtenerse así a partir de uno que
+también cumpla la hipótesis. El ejemplo anterior no puede obtenerse así.
+
+\textbf{c) Segunda versión.} El error persiste. Se construye un $G'$ particular
+agregando una hoja. El predicado $P(n+1)$ cuantifica sobre todos los grafos
+admisibles. Incluso un triángulo queda fuera de esa construcción con una sola
+arista nueva, porque no tiene hojas.
+
+\textbf{d) Tercera versión.} Ahora sí se parte de un grafo arbitrario.
+La frase falsa es que en $G-v$ \emph{los grados de todos sus vértices son por
+lo menos 1}. Al quitar $a$ queda $b$ aislado. Antes faltaba cubrir todos los
+grafos, aquí falta verificar la premisa de la hipótesis inductiva.
+
+\newpage
+\tema{Árboles y conteo de incidencias}
+\estrella{3}{¿Qué condiciones garantizan un árbol?}
+Suponemos $n\geq2$ y ningún vértice aislado. \textbf{Sólo alcanza el inciso d).}
+Dos ejemplos permiten verificar los otros cinco incisos.
+
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[p]{}--(1.35,0) node[p]{}--(.675,1.2) node[p]{}--cycle;
+\draw (2.2,.45) node[q]{}--(3.5,.45) node[q]{};
+\node[draw=none] at (1.75,-.55) {$H=C_3\cup K_2$};
+\begin{scope}[xshift=7cm]
+\draw (0,0) node[p]{}--(1.35,0) node[p]{}--(.675,1.2) node[p]{}--cycle;
+\draw (-1,0) node[q]{}--(0,0) (1.35,0)--(2.35,0) node[q]{};
+\node[draw=none] at (.675,-.55) {$J$: triángulo con dos hojas};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+En $H$ hay cinco vértices, cuatro aristas y grados $1,1,2,2,2$. Es disconexo
+y contiene un ciclo. En $J$ hay cinco vértices, cinco aristas y grados
+$1,1,2,3,3$. Es conexo, pero conserva el triángulo.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{cll}
+ & Condición adicional & ¿Alcanza?\\\hline
+ a) & $m=n-1$ & No, por $H$.\\
+ b) & Exactamente dos hojas & No, por $H$.\\
+ c) & Exactamente dos hojas y $m=n-1$ & No, por $H$.\\
+ d) & Exactamente dos hojas y ningún ciclo & Sí.\\
+ e) & Exactamente dos hojas y conexidad & No, por $J$.\\
+ f) & Dos hojas y los restantes de grado dos & No, por $H$.
+\end{tabular}
+\end{center}
+
+\textbf{Prueba de d).} Cada componente es conexa y acíclica, y tiene al menos
+dos vértices porque no hay aislados. En cada una tomemos un camino simple de
+longitud máxima. Cada extremo tiene como vecino al vértice siguiente del camino.
+
+Si tuviera otro vecino fuera del camino, podríamos prolongarlo. Si ese vecino
+estuviera en el camino, la arista adicional cerraría un ciclo. Ambos casos son
+imposibles, así que los dos extremos son hojas distintas.
+
+Por lo tanto, si hay $k$ componentes, hay al menos $2k$ hojas. Como hay
+exactamente dos, $k=1$. Luego el grafo es conexo y acíclico, es decir, un árbol.\fin
+
+\estrella{4}{Suma de grados}
+Sea $P(m)$ la afirmación de que para todo grafo $G$ con $m$ aristas se cumple
+$\sum_{v\in V(G)}d_G(v)=2m$. Inducimos sobre $m$.
+
+\base Si $m=0$, todos los grados son cero, independientemente de cuántos
+vértices haya. La suma es $0=2\cdot0$.
+
+\hi Sea $m\geq0$. Supongamos $P(m)$ para todo grafo con $m$ aristas.
+
+\paso Sea $G$ arbitrario con $m+1$ aristas. Elijamos $xy\in E(G)$ y sea
+$H=G-xy$, conservando todos los vértices. Como $H$ tiene $m$ aristas,
+podemos aplicar la HI. Al reponer $xy$ sólo aumentan los grados de $x$ e $y$,
+cada uno en una unidad. Entonces
+\[
+ \sum_{v\in V(G)}d_G(v)=\sum_{v\in V(H)}d_H(v)+1+1
+ \HI 2m+2=2(m+1).
+\]
+Esto prueba $P(m+1)$ y concluye la inducción.\fin
+
+\newpage
+\tema{Grados y conexidad}
+\estrella{5}{Equilibrio en un digrafo}
+Sea $P(m)$ la afirmación de que en todo digrafo con $m$ arcos las sumas
+de grados de entrada y de salida valen ambas $m$.
+
+\base Si $m=0$, ningún arco entra ni sale de ningún vértice. Ambas sumas son cero.
+\hi Fijemos $m\geq0$ y supongamos $P(m)$.
+\paso Sea $D$ un digrafo con $m+1$ arcos. Quitamos un arco $x\to y$ para
+obtener $H$, con los mismos vértices y $m$ arcos. Al reponerlo, aumenta en
+uno la entrada de $y$ y en uno la salida de $x$. Los demás términos se conservan.
+Por HI sobre $H$,
+\begin{align*}
+ \sum_v d_{\rm in}^{D}(v)&=\sum_v d_{\rm in}^{H}(v)+1=m+1,\\
+ \sum_v d_{\rm out}^{D}(v)&=\sum_v d_{\rm out}^{H}(v)+1=m+1.
+\end{align*}
+Por inducción, las dos sumas coinciden con $|E(D)|$ para todo digrafo.\fin
+
+\estrella{6}{Doble grado}
+\begin{proof}[Reducción al absurdo]
+Sea $G$ un grafo de $n\geq2$ vértices. Supongamos que todos los grados son
+distintos. Como un vértice sólo puede tener entre $0$ y $n-1$ vecinos, hay
+$n$ valores posibles para $n$ grados diferentes. Ordenados, deben ser
+\[
+ 0,1,2,\ldots,n-1.
+\]
+En particular existen un vértice $x$ de grado cero y otro $y$ de grado $n-1$.
+Como $y$ es adyacente a todos los demás, $xy$ es arista, contradiciendo
+$d(x)=0$. Por lo tanto dos vértices distintos tienen el mismo grado.
+\end{proof}
+
+\estrella{7}{Muchas aristas implican conexidad}
+Probamos por inducción $P(n)$: todo grafo de $n$ vértices con
+$m>\binom{n-1}{2}$ es conexo. Para $n=1$ la conclusión es inmediata.
+
+\base Si $n=2$ se exige $m>0$, luego el grafo es $K_2$ y es conexo.
+\hi Sea $n\geq2$. Supongamos $P(n)$.
+\paso Sea $G$ de $n+1$ vértices con $m>\binom n2$. Ningún vértice puede
+estar aislado, pues en tal caso todas las aristas estarían entre los otros
+$n$ vértices y habría a lo sumo $\binom n2$.
+
+Si $G$ es completo, ya es conexo. En otro caso hay dos vértices no adyacentes.
+Elijamos uno de ellos, $v$. Como le falta al menos un vecino, $1\leq d(v)\leq n-1$.
+Al quitarlo quedan $n$ vértices y
+\[
+ |E(G-v)|=m-d(v)>\binom n2-(n-1)=\binom{n-1}{2}.
+\]
+Por HI, $G-v$ es conexo. Como $v$ tiene un vecino en ese grafo, puede llegar
+por él a todo otro vértice. Los caminos entre los demás se conservan.
+Luego $G$ es conexo y queda probado $P(n+1)$.\fin
+
+\textbf{Por qué elegimos $v$.} Si quitáramos un vértice de grado $n$,
+podríamos quedar justo en la cota, donde la HI exige desigualdad estricta.
+
+\newpage
+\tema{Construcciones y caminos}
+\estrella{8}{Unicidad de un grafo orientado}
+La unicidad es salvo isomorfismo. Un grafo orientado no admite dos arcos
+opuestos entre el mismo par de vértices.
+
+\textbf{Existencia.} Para $n\geq1$ tomemos $V=\{0,\ldots,n-1\}$ y pongamos
+$i\to j$ si y sólo si $i>j$. De $i$ salen exactamente los arcos hacia
+$0,\ldots,i-1$, luego $d_{\rm out}(i)=i$. Todos los grados de salida son distintos.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle,draw=azul,fill=white,minimum size=6mm}]
+\foreach \i in {0,...,3} \node (v\i) at (-1.7*\i,0) {\i};
+\foreach \i/\j in {3/2,2/1,1/0} \draw[->] (v\i)--(v\j);
+\draw[->,verde] (v3) to[bend left=27] (v1);
+\draw[->,verde] (v2) to[bend right=27] (v0);
+\draw[->] (v3) to[bend left=38] (v0);
+\end{tikzpicture}
+
+{\small Para $n=4$, cada etiqueta indica el grado de salida.}
+\end{center}
+
+\textbf{Unicidad.} Sea $D$ cualquier orientado de $n$ vértices con grados
+de salida distintos. Como sólo pueden tomar valores de $0$ a $n-1$,
+existe un único $v_i$ de grado de salida $i$ para cada $i$.
+
+Probemos por inducción descendente que $v_i$ apunta exactamente a los
+$v_j$ con $j<i$. El vértice $v_{n-1}$ apunta a todos los demás por su grado.
+Supongamos probado el resultado para todos los índices mayores que $i$.
+Cada uno de esos vértices ya apunta a $v_i$, así que $v_i$ no puede apuntar
+a ninguno de ellos. Le quedan exactamente $i$ destinos posibles y debe usar
+los $i$. Esto completa la inducción, incluido $i=0$.
+
+Luego $v_i\mapsto i$ es una biyección que preserva arcos en ambas direcciones.
+Para $n=0$, si se admite, el único digrafo es el vacío.\fin
+
+\estrella{9}{Dos caminos distintos implican un ciclo}
+\textbf{Convención.} Como en la práctica, usamos caminos simples. Si se admite
+repetir vértices, en $K_2$ los caminos $(v,w)$ y $(v,w,v,w)$ son distintos
+y no hay ciclo. La restricción es necesaria.
+
+Sean $P=(p_0,\ldots,p_r)$ y $Q=(q_0,\ldots,q_s)$ caminos simples distintos
+de $v$ a $w$. Sea $i$ el último índice del prefijo común. Ninguno puede ser
+prefijo propio del otro, pues el más largo repetiría $w$. Luego
+$x=p_i=q_i$ y $p_{i+1}\neq q_{i+1}$.
+
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[p,label=left:$v$]{}--(1.8,0) node[p,label=below:$x$]{}
+ --(3,.72) node[p]{}--(4.6,.72) node[p]{}--(6,0) node[p,label=below:$y$]{};
+\draw[verde] (1.8,0)--(3.9,-.75) node[q]{}--(6,0);
+\draw[dashed] (6,0)--(8,0) node[p,label=right:$w$]{};
+\node[draw=none] at (3.8,1.02) {$P$};
+\node[draw=none] at (3.9,-1.05) {$Q$};
+\end{tikzpicture}
+\end{center}
+
+Sea $j$ el menor índice mayor que $i$ tal que $p_j$ aparece en
+$(q_{i+1},\ldots,q_s)$. Existe porque ambos terminan en $w$. Sea $k>i$
+el índice con $q_k=p_j=y$, único porque $Q$ es simple.
+
+Por la elección de $j$, ningún vértice interno de $P[x,y]$ está en
+$Q[x,y]$. Recorremos $p_i,\ldots,p_j=q_k$ y volvemos por $q_{k-1},\ldots,q_i$.
+Sólo se repite el extremo inicial al cerrar y hay al menos tres aristas porque
+los primeros pasos difieren. Es un ciclo contenido en $P\cup Q$.\fin
+
+\newpage
+\tema{Subgrafos y particiones}
+\estrella{10}{Subgrafos de un completo}
+Sea $H$ un grafo simple con $k\leq n$ vértices.
+
+\textbf{a) Subgrafo.} Elijamos una inyección $f\colon V(H)\to V(K_n)$.
+Eliminemos los vértices que no están en su imagen. Entre los restantes
+están todas las aristas posibles. Eliminemos exactamente las aristas
+$f(u)f(v)$ tales que $uv\notin E(H)$, con $u\neq v$. La aplicación $f$ es un
+isomorfismo entre $H$ y el grafo obtenido.
+
+\textbf{b) Contraejemplo para inducidos.} Para $n\geq2$, tomemos dos vértices
+aislados. Cualquier par de vértices de $K_n$ induce una arista, por lo que
+ese grafo no puede obtenerse eliminando sólo vértices. Para $n\leq1$ no hay
+tal contraejemplo.
+
+\textbf{c) Caracterización.} Los inducidos son exactamente los $K_k$ con
+$k\leq n$, incluyendo $K_0$ si se admite el conjunto vacío. En efecto,
+si elegimos $W$ de tamaño $k$, cada par de vértices distintos de $W$ sigue
+unido en $K_n[W]$, luego éste es completo. Recíprocamente, para obtener
+$K_k$ basta elegir cualesquiera $k$ vértices de $K_n$.\fin
+
+\estrella{11}{Particiones conexas}
+\textbf{a) Ejemplo.} Sea $G$ el ciclo $1,2,3,4,1$ y tomemos $A=\{1,3\}$,
+$B=\{2,4\}$. Son conjuntos disjuntos, no vacíos y cubren $V(G)$.
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[p,label=left:1]{}--(1.6,0) node[q,label=right:2]{}
+ --(1.6,-1.25) node[p,label=right:3]{}--(0,-1.25) node[q,label=left:4]{}--cycle;
+\node[draw=none] at (.8,-1.85) {$G$};
+\foreach \i/\j/\x/\t/\l in {1/3/4/p/A,2/4/8/q/B}{
+ \node[\t,label=above:\i] at (\x,-.65) {};
+ \node[\t,label=above:\j] at (\x+1.6,-.65) {};
+ \node[draw=none] at (\x+.8,-1.85) {$G[\l]$};
+}
+\end{tikzpicture}
+\end{center}
+El ciclo es conexo. Todas las aristas cruzan de una parte a la otra, por lo
+que cada inducido consta de dos aislados. Esta partición no siempre existe.
+Por el ejercicio 10, en $K_n$ todo inducido no vacío es completo y conexo.
+
+\textbf{b) Caracterización por aristas entre las partes.}
+
+\textbf{Ida.} Supongamos que $G$ es conexo y sea $A,B$ una partición
+arbitraria en dos partes no vacías. Tomemos $a\in A$ y $b\in B$. Existe un
+camino $(v_0=a,\ldots,v_r=b)$. Sea $j$ el primer índice con $v_j\in B$.
+Existe pues $v_r=b$, y $j\geq1$ porque $a\notin B$. Por minimalidad,
+$v_{j-1}\in A$. Como son consecutivos en el camino, $v_{j-1}v_j$ es la
+arista buscada.
+
+\textbf{Vuelta por contrarrecíproco.} Si $G$ es disconexo, hay vértices
+$a,b$ sin camino entre ellos. Sea $A$ el conjunto de vértices alcanzables
+desde $a$ y $B=V(G)\setminus A$. Tenemos $a\in A$ por el camino trivial y
+$b\in B$. Si existiera $xy$ con $x\in A$ e $y\in B$, podríamos extender un
+camino de $a$ a $x$ con la arista $xy$. El vértice $y$ no estaba en ese camino,
+pues de lo contrario ya sería alcanzable. Resulta $y\in A$, contradicción.
+Encontramos una partición sin aristas entre sus partes.\fin
+
+\newpage
+\tema{Puntos de articulación}
+\ej{12}{Muchas aristas implican biconexidad}
+Escribamos $t_n=\binom{n-1}{2}$. Usamos la definición del enunciado:
+un grafo es biconexo cuando es conexo y no tiene puntos de articulación.
+
+\textbf{a) Reducción al absurdo.} Sea $G$ con $m\geq t_n+2$.
+Para $n<3$ la hipótesis es imposible. Por el ejercicio 7, $G$ es conexo.
+Supongamos que no es biconexo. Entonces existe un punto de articulación $v$,
+de modo que $G-v$ es disconexo. Sin embargo, $d(v)\leq n-1$, luego
+\[
+ |E(G-v)|\geq \binom{n-1}{2}+2-(n-1)
+ =\frac{(n-2)(n-3)}2+1>\binom{n-2}{2}.
+\]
+Como $G-v$ tiene $n-1$ vértices, por el ejercicio 7 es conexo.
+Esto contradice la elección de $v$ y prueba la biconexidad.\fin
+
+\textbf{b) ¿Se puede exigir una arista menos?} No, para ningún $n\geq3$.
+\begin{center}
+\begin{tikzpicture}
+\foreach \x in {0,6}{
+\begin{scope}[xshift=\x cm]
+\foreach \i in {1,...,4} \node[p] (a\i) at (90*\i:.85) {};
+\foreach \i/\j in {1/2,2/3,3/4,4/1,1/3,2/4} \draw (a\i)--(a\j);
+\node[q,label=above:$x$] (x) at (2.15,0) {};
+\ifnum\x=6 \draw[verde] (a4)--(x); \node[draw=none] at (.85,.3) {$u$};\fi
+\end{scope}}
+\node[draw=none] at (.6,-1.25) {$t_5=6$ aristas};
+\node[draw=none] at (6.6,-1.25) {$t_5+1=7$ aristas};
+\end{tikzpicture}
+\end{center}
+Los dibujos muestran el caso $n=5$. A la izquierda, $K_{n-1}$ más un aislado $x$ tiene $t_n$ aristas y es disconexo.
+A la derecha, unimos $x$ a un único vértice $u$ del completo. Hay $t_n+1$
+aristas y el grafo es conexo, pero quitar $u$ separa a $x$ del $K_{n-2}$.
+
+\textbf{Precisión sobre $c\colon\mathbb N\to\mathbb R$.} Literalmente sí existen
+umbrales reales menores, por ejemplo $t_n+1/2$ y $t_n+3/2$, respectivamente.
+Como $m$ es entero, sus techos son $t_n+1$ y $t_n+2$. Son las mismas condiciones
+sobre $m$. Los ejemplos prueban que no hay mejora efectiva, ni siquiera para
+$n$ suficientemente grande.
+
+\ej{13}{Dos vértices que no son de articulación}
+Probamos por inducción fuerte que todo conexo de $n\geq2$ vértices tiene
+dos vértices distintos cuya eliminación individual preserva la conexidad.
+\base Para $n=2$, quitar cualquiera de los extremos de $K_2$ deja $K_1$.
+\hi Supongamos la afirmación para todos los tamaños entre $2$ y $n$.
+\paso Sea $G$ conexo de tamaño $n+1$. Si no tiene puntos de articulación,
+sirve cualquier par. Si tiene uno, sea $v$ y sean $C_1,\ldots,C_k$ las componentes
+de $G-v$, con $k\geq2$. Cada una tiene un vecino de $v$, pues de otro modo
+estaría separada del resto en $G$.
+
+Sea $H_i=G[V(C_i)\cup\{v\}]$. Es conexo y tiene entre $2$ y $n$ vértices
+porque omite al menos otra componente. Por HI, en $H_i$ hay dos vértices
+que se pueden quitar individualmente sin desconectarlo. Elijamos uno $x_i\neq v$.
+
+En $G-x_i$, todos los vértices de $H_i-x_i$ siguen conectados a $v$, al igual
+que los de los demás $H_j$, que no cambiaron. Así $G-x_i$ es conexo. Basta
+tomar $x_1$ y $x_2$, distintos por pertenecer a componentes diferentes.\fin
+
+\newpage
+\tema{Caminos máximos y complementos}
+\ej{14}{Caminos cruzados}
+Buscamos máximos entre caminos simples. Si se permitieran repeticiones,
+bastaría ir y volver por una arista para obtener longitudes arbitrarias.
+
+\textbf{Contrarrecíproco.} En un grafo conexo, si dos caminos simples $P,Q$
+no tienen vértices en común, no pueden ser ambos de longitud máxima.
+Si tienen longitudes distintas, el más corto ya no es máximo. Supongamos
+entonces que ambos tienen longitud $L$.
+
+Por conexidad existe un camino entre ambos. Elijamos uno de longitud mínima
+$R$, con extremos $p\in V(P)$ y $q\in V(Q)$. Su longitud $r$ es al menos uno.
+Ningún vértice interior de $R$ pertenece a $P$ o $Q$, pues recortando $R$
+en ese vértice obtendríamos una conexión más corta.
+
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) node[p,label=left:$a$]{}--(7,0) node[p,label=right:$b$]{};
+\draw (0,-1.3) node[p,label=left:$c$]{}--(7,-1.3) node[p,label=right:$d$]{};
+\draw[verde,line width=1.8pt] (7,0)--(2,0) node[q,label=above:$p$]{}
+ --(4.7,-1.3) node[q,label=below:$q$]{}--(0,-1.3);
+\node[draw=none] at (3.7,-.4) {$R$};
+\end{tikzpicture}
+
+{\small Cada segmento representa un subcamino. En verde, el camino de $b$ a $c$.}
+\end{center}
+
+Los dos tramos de $P$ determinados por $p$ suman $L$. El más largo tiene
+longitud al menos $L/2$. Lo mismo ocurre en $Q$ con $q$. Sean $b,c$ los
+extremos elegidos. Concatenamos $P[b,p]$, $R[p,q]$ y $Q[q,c]$. Es un camino
+simple por la elección de $R$ y la disjunción de $P,Q$. Su longitud es al
+menos $L/2+r+L/2>L$. Queda probado el contrarrecíproco.\fin
+
+\ej{15}{Unión disjunta y junta}
+Tomamos las dos partes no vacías y disjuntas. Escribimos $\overline G$ para
+el complemento de $G$ sobre el mismo conjunto de vértices.
+
+\textbf{a) Unión y desconexión.} Si $G=G_1\cup G_2$ es una unión disjunta,
+no hay aristas entre las dos partes. Ningún camino puede pasar de una a la otra,
+luego $G$ es disconexo. Recíprocamente, si $G$ es disconexo, tomemos $A$ igual
+al conjunto de vértices de una componente y $B=V(G)\setminus A$. Ambas partes
+son no vacías y no hay aristas cruzadas. Por tanto $G=G[A]\cup G[B]$.
+
+\textbf{b) Junta y complemento.} Si $G=G_1+G_2$, están todas las aristas
+cruzadas. Al complementar desaparecen todas, y dentro de cada parte se invierten
+las adyacencias. Así $\overline G=\overline{G_1}\cup\overline{G_2}$.
+A la inversa, si $\overline G=H_1\cup H_2$ es una unión disjunta, al complementar
+aparecen todas las aristas cruzadas y resulta $G=\overline{H_1}+\overline{H_2}$.
+
+\textbf{c) Conclusión.} Aplicando b) a $G$ y a) a $\overline G$ obtenemos
+\[
+ G\text{ es junta}\iff\overline G\text{ es unión disjunta}
+ \iff\overline G\text{ es disconexo}.\qquad\square
+\]
+
+\newpage
+\tema{Inducción y cotas extremales}
+\ej{16}{Unicidad del par de grados iguales}
+Partimos de $G_2=K_2$ y construimos $G_{n+1}=\overline{G_n\cup K_1}$.
+Primero agregamos un aislado $x$ y después complementamos todo el grafo.
+
+\textbf{Predicado reforzado.} Sea $P(n)$ la afirmación de que $G_n$ tiene
+$n$ vértices, ninguno aislado, y exactamente un par no ordenado de vértices
+distintos con igual grado. La condición sobre aislados evita que $x$ empate
+con algún vértice anterior antes de complementar.
+
+\base En $G_2$ ambos grados son uno. No hay aislados y hay un único par.
+\hi Sea $n\geq2$ y supongamos $P(n)$.
+\paso Para cada vértice anterior $v$, de los $n$ vecinos posibles en el nuevo
+grafo, exactamente $d_{G_n}(v)$ eran vecinos antes de complementar. Por tanto
+\[
+ d_{G_{n+1}}(v)=n-d_{G_n}(v),\qquad d_{G_{n+1}}(x)=n.
+\]
+Por HI, $1\leq d_{G_n}(v)\leq n-1$, luego los grados anteriores quedan entre
+$1$ y $n-1$. Así, $x$ no empata con nadie y no hay aislados. Además,
+$n-d_{G_n}(u)=n-d_{G_n}(v)$ si y sólo si $d_{G_n}(u)=d_{G_n}(v)$.
+Se conserva exactamente el único par y hay $n+1$ vértices. Esto prueba $P(n+1)$.\fin
+
+\ej{17}{Triángulo inductivo}
+Para tres vértices de un grafo simple, si las tres aristas están presentes,
+el inducido es necesariamente $K_3$. Probamos por inducción la contrarrecíproca
+$P(n)$: todo grafo sin triángulos de $2n$ vértices tiene a lo sumo $n^2$ aristas.
+
+\base Para $n=1$ hay dos vértices y a lo sumo una arista. Si se incluye
+$n=0$, el grafo vacío también cumple la cota.
+\hi Sea $n\geq1$. Supongamos $P(n)$.
+\paso Sea $G$ sin triángulos de $2(n+1)$ vértices. Si no tiene aristas, la
+cota se cumple. En otro caso elijamos una arista $uv$. Al eliminar sus extremos
+obtenemos $H=G-\{u,v\}$, que tiene $2n$ vértices y sigue sin triángulos.
+Por HI, $|E(H)|\leq n^2$.
+
+Cada uno de los $2n$ vértices de $H$ se une a lo sumo a uno de $u,v$.
+Si se uniera a ambos, formaría un triángulo con $uv$. Contando las aristas
+de $H$, las que van hacia los dos extremos y la propia $uv$ obtenemos
+\[
+ |E(G)|\leq n^2+2n+1=(n+1)^2.
+\]
+Por inducción vale $P(n)$ para todo $n$. Luego más de $n^2$ aristas garantizan
+un triángulo inducido.\fin
+
+\textbf{Optimalidad.} El bipartito completo $K_{n,n}$ tiene $2n$ vértices y
+$n^2$ aristas. Entre tres vértices siempre hay dos en la misma parte, sin
+arista entre sí. Así no contiene triángulos. Para cualquier $c(n)<n^2$
+este ejemplo cumple $|E|>c(n)$ y refuta la mejora, incluso para $n$ arbitrariamente grande.
+
+\newpage
+\tema{Bipartición y ciclos impares}
+\ej{18}{Bipartito o ciclo impar}
+Queremos demostrar la equivalencia
+\[
+ \bigl(\forall v\in V(G),\ G-v\text{ es bipartito}\bigr)
+ \iff
+ \bigl(G\text{ es bipartito o }G\text{ es un ciclo impar}\bigr).
+\]
+Usamos la caracterización de la teórica de grafos: un grafo es bipartito si
+y sólo si no contiene un ciclo impar. La distinción importante es entre
+\emph{contener} un ciclo impar y \emph{ser} exactamente ese ciclo.
+
+\textbf{Ida por contrarrecíproco.} Supongamos que $G$ no es bipartito y
+tampoco es un ciclo impar. Debemos encontrar al menos un vértice $v$ tal que
+$G-v$ no sea bipartito.
+
+Como $G$ no es bipartito, contiene un ciclo impar. Entre todos los ciclos
+impares elijamos uno de longitud mínima, al que llamaremos $C$.
+
+\textbf{Afirmación.} $C$ no tiene cuerdas, es decir, no hay una arista de $G$
+entre dos vértices no consecutivos del ciclo.
+
+\begin{proof}
+Supongamos que $xy$ es una cuerda. Los dos tramos de $C$ entre $x$ e $y$
+tienen longitudes $a,b\geq2$ con $a+b=|E(C)|$ impar. Por tanto uno de los
+tramos tiene longitud par. Al agregarle $xy$ obtenemos un ciclo impar.
+Si el tramo par mide $a$, entonces
+\[
+ a+1\leq a+b-1<|E(C)|.
+\]
+Esto contradice la minimalidad de $C$.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \i in {0,...,6} \node[p] (c\i) at (90-360*\i/7:1.45) {};
+\draw (c0)--(c1)--(c2)--(c3)--(c4)--(c5)--(c6)--cycle;
+\draw[verde,line width=1.6pt] (c0)--(c1)--(c2);
+\draw[verde,dashed,line width=1.3pt] (c2)--(c0);
+\node[draw=none,above] at (c0) {$x$};
+\node[draw=none,right] at (c2) {$y$};
+\node[draw=none,anchor=west,text width=6.2cm,align=left] at (2.5,0)
+ {En un ciclo de longitud siete, una cuerda que separa tramos de dos y cinco aristas cierra un triángulo con el tramo par.};
+\end{tikzpicture}
+\end{center}
+
+Si $V(C)=V(G)$, toda arista de $G$ ajena al ciclo sería una cuerda.
+Como acabamos de descartar las cuerdas, se tendría $G=C$, en contra de la
+hipótesis. Luego existe $v\in V(G)\setminus V(C)$. Al quitarlo se conserva
+el ciclo impar $C$, por lo que $G-v$ no es bipartito. Esto prueba la ida.
+
+\textbf{Vuelta directa.} Fijemos un vértice arbitrario $v$.
+
+\textbf{Caso 1.} Si $G$ es bipartito, sea $A,B$ una bipartición. Al quitar
+$v$ las partes $A\setminus\{v\}$ y $B\setminus\{v\}$ siguen siendo independientes
+y cubren todos los vértices restantes. Se conserva la coloración con dos colores.
+
+\textbf{Caso 2.} Si $G$ es un ciclo impar, al quitar $v$ queda un camino.
+Recorriéndolo desde un extremo y alternando dos colores obtenemos una
+coloración válida, pues cada arista une posiciones consecutivas.
+
+En ambos casos $G-v$ es bipartito. Como $v$ era arbitrario, vale para todo
+$v\in V(G)$ y queda demostrada la equivalencia.\fin
+\end{document}
