@@ -1,0 +1,763 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 3 - Algoritmos sobre grafos}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 3}
+\fancyhead[R]{\small\sffamily Algoritmos sobre grafos \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Algoritmos sobre grafos\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 3}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 14/09/2026.
+Salvo aviso, los grafos son simples y usamos listas de adyacencias. Usamos $n=|V(G)|$,
+$m=|E(G)|$ y $d(v)=\deg_G(v)$. La longitud de un camino es su cantidad de aristas.
+\tikzset{p/.style={circle,fill=azul,inner sep=2.4pt},q/.style={p,fill=verde},
+ redgrafo/.style={draw=azul!80,line width=.8pt},every picture/.style={redgrafo,font=\small}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\estrella}[2]{\ej[$\star$]{#1}{#2}}
+\newcommand{\coste}{\par\textbf{Complejidad.} }
+\newcommand{\correcto}{\par\textbf{Correctitud.} }
+\newcommand{\alg}{\par\textbf{Algoritmo.} }
+\newcommand{\low}{\operatorname{low}}
+\newcommand{\niv}{\operatorname{nivel}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\grado}{\operatorname{in}}
+\estrella{1}{Representación de grafos}
+Consideramos un grafo no dirigido. Sea $d=d(v)$, $e=d(w)$ y
+$S_v=\sum_{u\in N(v)}d(u)$. Para insertar $v$, $d$ es su grado nuevo.
+Las altas reciben aristas ausentes y las bajas, los extremos de aristas presentes.
+
+\tema{Modelo y costos}
+Usamos un arreglo de accesos directos a los vecindarios y registros de vértices
+con identificadores estables. Podemos reutilizar posiciones libres. En las listas
+usamos nodos doblemente enlazados. En las cruzadas, cada incidencia apunta a
+su recíproca. La tabla da cotas $O$ de peor caso salvo redimensionamientos
+amortizados y operaciones de hash en esperanza.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.42}
+\begin{tabular}{l|cccc}
+ & Listas & Cruzadas & Matriz & Hash\\\hline
+ Espacio & $n+m$ & $n+m$ & $n^2$ & $n+m$\\
+ 1. Construir & $n+m$ & $n+m$ & $n^2$ & $n+m$\\
+ 2. Consultar $vw$ & $1+\min(d,e)$ & $1+\min(d,e)$ & $1$ & $1$\\
+ 3. Recorrer $N(v)$ & $1+d$ & $1+d$ & $n$ & $1+d$\\
+ 4. Insertar $v$ & $1+d$ & $1+d$ & $n+1$ & $1+d$\\
+ 5. Insertar $vw$ & $1$ & $1$ & $1$ & $1$\\
+ 6. Borrar $v$ & $1+d+S_v$ & $1+d$ & $n$ & $1+d$\\
+ 7. Borrar $vw$ & $d+e$ & $1+\min(d,e)$ & $1$ & $1$
+\end{tabular}
+\end{center}
+
+\textbf{Listas.} Al construir agregamos dos incidencias por arista. Para
+consultar basta recorrer la lista más corta si guardamos los grados. Para
+borrar hay que localizar ambas incidencias. Con referencias cruzadas, hallada
+una, se borra la otra en tiempo constante. En particular, al eliminar un
+vértice ya tenemos todas sus incidencias a mano. Con arreglos internos se
+puede mover el último elemento al hueco y actualizar su referencia inversa.
+
+\textbf{Matriz.} Construir requiere inicializar $n^2$ celdas. Insertar un
+vértice agrega una fila y una columna. Si muchas filas realocan a la vez,
+una operación aislada puede costar $O(n^2)$. Para borrar, intercambiamos
+fila y columna con las últimas y actualizamos el mapa de posiciones.
+
+\textbf{Hash.} Con carga controlada recorremos espacio proporcional al tamaño
+de cada vecindario. Las colisiones pueden degradar una búsqueda a tiempo
+lineal. Si hay que verificar duplicados antes de insertar, se suma la consulta.
+
+\textbf{8. Orden.} Con una clave fija, las listas ordenadas requieren buscar
+la posición en ambos extremos, $O(1+d+e)$ por inserción, y mantienen el orden
+al desenlazar. La matriz recorre por índice en $O(n)$ si se respeta el orden
+de columnas. Hash no garantiza orden. Podemos ordenar al consultar en
+$O(1+d\log(d+1))$ o mantener un árbol balanceado auxiliar por vecindario,
+con costo logarítmico por actualización en cada extremo.
+
+\newpage
+\tema{Detección de triángulos}
+\estrella{2}{Triángulos}
+\textbf{a) Correctitud.} En la matriz, el producto $A_{vw}A_{wz}A_{vz}$
+vale uno si y sólo si existen las tres aristas. Basta considerar $v<w<z$,
+pues cada conjunto de tres vértices tiene un único orden creciente.
+
+En el segundo algoritmo, al examinar las aristas para $v$ están marcados
+exactamente sus vecinos. Esto se cumple al principio porque todas las marcas
+son falsas y se preserva porque se desmarca $N(v)$ antes de pasar al siguiente
+vértice. Una arista $wz$ con ambos extremos marcados completa el triángulo
+$v,w,z$. Recíprocamente, cualquier triángulo será detectado a más tardar
+al procesar uno de sus vértices.\fin
+
+\textbf{b) Peor caso.} Inicializar la matriz cuesta $\Theta(n^2)$ y hay
+$\binom n3$ ternas de costo constante. El total sin salida anticipada es
+$\Theta(n^3)$ en tiempo y $\Theta(n^2)$ en espacio.
+
+Las listas cuestan $\Theta(n+m)$. Marcar y desmarcar en total cuesta
+$\Theta(\sum_v d(v))=\Theta(m)$. Si no hay triángulos, se hacen $n$ recorridos
+de $m$ aristas. El total es $\Theta(nm)$, que es $O(m^2)$ porque $m>n$.
+El espacio es $\Theta(n+m)$, incluidas las listas.
+
+\textbf{c) Casos extremos.} Para ambos, $K_{r,r}$ con $r\geq3$ cumple $m>n$
+y obliga a agotar la búsqueda. En el mejor caso hay un triángulo $0,1,2$
+y la primera arista de la secuencia es $12$. La matriz acierta con la primera
+terna y las marcas al examinar la primera arista para $0$. Contando la
+construcción, los costos son $\Theta(n^2)$ y $\Theta(n+m)$ respectivamente.
+
+\textbf{d) Experimento reproducible.} En \texttt{grafos.py} están ambas
+implementaciones. \texttt{mediciones.py} genera cinco entradas por fila,
+con semilla 314159, y toma tres tiempos por entrada incluyendo la construcción.
+Se informa la mediana de las cinco medianas en microsegundos, redondeada.
+Los dos métodos recibieron las mismas aristas y coincidieron en los 60 casos.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{lrr|rr|rr}
+ & & &\multicolumn{2}{c|}{Bipartito}&\multicolumn{2}{c}{General}\\
+ Régimen & $n$ & $m$ (bip./gen.) & Matriz & Marcas & Matriz & Marcas\\\hline
+ Disperso &40&80 / 80&1492&204&83&19\\
+ &80&160 / 160&14246&794&1145&48\\
+ &160&320 / 320&72136&2380&1565&56\\\hline
+ Denso &40&400 / 390&1738&1162&57&60\\
+ &80&1600 / 1580&14595&9765&167&171\\
+ &160&6400 / 6360&107339&79381&498&572
+\end{tabular}
+\end{center}
+En bipartitos densos, duplicar $n$ cuadruplica $m$ y predice un factor ocho
+para ambos tiempos. De 80 a 160 se observaron factores $7{,}35$ y $8{,}13$.
+Con $m=2n$, las marcas tienen costo cuadrático en $n$ y la matriz sigue siendo
+cúbica. En los generales siempre apareció un triángulo y el corte temprano
+hace que el tiempo dependa también del orden. Los tiempos son mediciones
+locales, no una prueba de las cotas.
+
+\newpage
+\tema{Eliminar fuentes en digrafos}
+\estrella{3}{Orden topológico}
+\textbf{a) Existencia de una fuente.} Sea $D$ un DAG no vacío. Supongamos
+que todo vértice tiene un predecesor. Partiendo de $v_0$ podemos elegir
+$v_{i+1}\to v_i$ indefinidamente. Entre $n+1$ términos se repite alguno.
+Si $v_j=v_i$ es la primera repetición, entonces
+$v_j\to v_{j-1}\to\cdots\to v_i=v_j$ es un ciclo dirigido, contradicción.
+Luego hay un vértice de grado de entrada cero.
+
+\textbf{b) y d) Algoritmo de Kahn.} Guardamos las listas de salida y un
+contador de arcos entrantes por vértice. La cola contiene las fuentes pendientes.
+\begin{verbatim}
+entrada = contar entradas recorriendo todos los arcos
+Q = cola de los vertices con entrada cero
+orden = lista vacia
+mientras Q no este vacia:
+    v = desencolar(Q)
+    agregar v al final de orden
+    para cada w en salientes[v]:
+        entrada[w] -= 1
+        si entrada[w] == 0: encolar(Q, w)
+si longitud(orden) < n: informar ciclo
+devolver orden
+\end{verbatim}
+\correcto Al comienzo de cada iteración, para cada vértice pendiente el
+contador coincide con su grado de entrada en el inducido por los pendientes.
+Inicialmente contamos todos los arcos. Al retirar $v$ desaparecen exactamente
+sus arcos hacia pendientes, que son los descontados. Sólo se encola al pasar
+a cero, así que cada fuente pendiente está en la cola una única vez.
+
+Todo inducido de un DAG es acíclico. Si quedan vértices, por a) hay una
+fuente y podemos avanzar. Al extraer $w$, todo $v$ con $v\to w$ ya salió.
+Así el orden lineal obtenido respeta todos los arcos. En el grafo vacío
+devuelve la lista vacía. Si se detiene con pendientes, a) garantiza un ciclo.
+
+\coste Cada vértice entra y sale una vez y cada arco se examina a lo sumo
+dos veces. Tiempo $O(n+m)$, espacio auxiliar $O(n)$ y total $O(n+m)$.
+
+\textbf{c) Equivalencia.} Por contrarrecíproco, si hay un ciclo, cualquier
+orden estricto compatible exigiría $v_0<v_1<\cdots<v_k=v_0$,
+imposible por transitividad e irreflexividad. La vuelta la prueba b):
+todo DAG admite el orden construido, que también es un orden parcial.\fin
+
+\estrella{4}{Ciclos rho}
+\textbf{a)} Sea $s(v)$ el único sucesor. Desde cualquier $x$ iteramos $s$
+hasta la primera repetición. El tramo entre las dos apariciones forma un
+ciclo dirigido, incluso si es un lazo. Para cada arco $u\to v$, la sucesión
+desde $u$ continúa con la de $v$, de modo que ambas terminan en el mismo
+ciclo. Esto se propaga por todo camino del subyacente. En una componente
+conexa todos terminan en el mismo ciclo, y empezar en otro ciclo sería imposible.
+
+\textbf{b)} Eliminamos fuentes como en el ejercicio 3. Ningún vértice de un
+ciclo sale, pues conserva a su predecesor. Cada sobreviviente conserva su
+sucesor, que no pudo salir antes que él. En el resto hay tantos arcos como
+vértices y todas las entradas son al menos uno, luego todas valen uno.
+Quedan ciclos disjuntos. Desde cada sobreviviente sin marcar seguimos sucesores
+hasta volver al inicio, marcando y emitiendo el ciclo una vez.
+Como $m=n$, tiempo y espacio son $O(n)$.
+
+\newpage
+\tema{Refinamiento de particiones}
+\ej{5}{Gemelos y mellizos}
+\textbf{a)} Los gemelos son las clases de igualdad de la función $x\mapsto N[x]$
+y los mellizos las de $x\mapsto N(x)$. En ambos casos la reflexividad,
+simetría y transitividad se heredan de la igualdad de conjuntos.
+
+\textbf{b) Invariante.} Sea $S_i=\{v_1,\ldots,v_i\}$ y sea $\mathcal P_i$
+la partición después del paso $i$. Para todo $x,y$,
+\[
+ x,y\text{ pertenecen al mismo bloque de }\mathcal P_i
+ \iff N[x]\cap S_i=N[y]\cap S_i.
+\]
+\base Para $i=0$ todos están juntos y las dos intersecciones son vacías.
+Si el grafo es vacío, devolvemos la partición vacía.
+\hi Supongamos el invariante luego de $i-1$ pasos.
+\paso El algoritmo separa cada bloque según pertenencia a $N[v_i]$.
+Dos vértices quedan juntos si y sólo si ya lo estaban y coinciden en esa
+pertenencia. Por simetría, $x\in N[v_i]\iff v_i\in N[x]$. Por HI, la primera
+condición da igualdad sobre $S_{i-1}$ y la segunda agrega exactamente la
+coordenada $v_i$. Se obtiene la equivalencia para $S_i$. Al terminar $S_n=V$,
+por lo que las clases obtenidas son exactamente las de gemelos.\fin
+
+\textbf{c) Implementación lineal.} Representamos cada bloque por una lista
+doblemente enlazada. Cada vértice apunta a su nodo y a su bloque. La colección
+de bloques también permite quitar un bloque conocido en $O(1)$.
+
+En el paso $i$ recorremos sólo $N[v_i]$. Al encontrar por primera vez un
+bloque original $B$, creamos un bloque vacío $B'$ y guardamos su referencia
+en $B$ junto con la marca de época $i$. Anotamos $B$ en una lista de tocados.
+Para cada $x$ visitado lo desenlazamos de $B$, lo colocamos en $B'$ y
+actualizamos su referencia. Como cada $x$ aparece una sola vez en $N[v_i]$,
+nunca procesamos de nuevo un elemento ya movido.
+
+Al final del paso sólo inspeccionamos los tocados. Si $B$ quedó vacío,
+lo eliminamos. Si no, quedan $B\setminus N[v_i]$ y la intersección en $B'$,
+exactamente como en el pseudocódigo. Reciclamos los bloques vacíos.
+
+\coste Hay a lo sumo $|N[v_i]|$ bloques tocados por paso. El tiempo total es
+$O(n+\sum_i |N[v_i]|)=O(n+m)$ porque la suma es $n+2m$.
+Se usan $O(n)$ posiciones auxiliares. Recorrer toda la partición en cada paso
+podría costar tiempo cuadrático incluso con pocas aristas.
+
+\textbf{d)} Para mellizos recorremos $N(v_i)$ sin agregar $v_i$. La prueba
+se conserva sustituyendo los vecindarios cerrados por abiertos.
+
+\tema{Ejemplo sobre el diamante de la guía}
+Con orden $1,2,3,4$, los cerrados de $1$ y $3$ son todo $V$.
+El pivote $2$ separa a $4$ del bloque $\{1,2,3\}$ y el pivote $4$ separa a
+$2$ de $\{1,3\}$. Resultan $\{1,3\},\{2\},\{4\}$. Con abiertos, en cambio,
+el par que queda junto es $\{2,4\}$.
+
+\newpage
+\tema{Caracterización por vecindarios}
+\ej{6}{Grafos threshold}
+Para $u\neq v$ escribamos $u\preceq v$ cuando
+$N(u)\setminus\{v\}\subseteq N(v)\setminus\{u\}$. Es decir, todo tercer
+vértice vecino de $u$ también es vecino de $v$.
+
+Si $uv$ no es arista, esto equivale a $N(u)\subseteq N(v)$.
+Si $uv$ es arista, equivale a $N[u]\subseteq N[v]$. En el primer caso
+la inclusión cerrada es imposible y en el segundo lo es la abierta.
+Por lo tanto la definición de la guía equivale a pedir
+$d(u)\leq d(v)\Rightarrow u\preceq v$. Además $u\preceq v$ implica
+$d(u)\leq d(v)$, pues a ambos lados se descontó la misma contribución.
+
+\textbf{a) Grados iguales.} Si $d(u)=d(v)$, las dos inclusiones entre
+vecindarios sin el otro extremo dan igualdad. Si son adyacentes son gemelos
+y, en caso contrario, mellizos.
+
+Falta probar que el tipo es uniforme en toda la clase. Si un mismo $u$
+fuera gemelo de $v$ y mellizo de $w$, tendríamos $uv\in E$ y $uw\notin E$.
+Como $N(u)=N(w)$ resultaría $vw\in E$. Pero de $N[u]=N[v]$ y $uw\notin E$
+se deduce $vw\notin E$, contradicción. Fijando un representante, todos los
+demás son del mismo tipo respecto de él. La transitividad del ejercicio 5
+concluye la prueba. Para clases de tamaño cero o uno la condición es vacua.
+
+\textbf{b) Un extremo de grado.} En un grafo no vacío tomemos $u$ de grado
+mínimo. Si $d(u)=0$ terminamos. Si no, elijamos $x\in N(u)$. Para cada
+$y\notin\{u,x\}$ vale $d(u)\leq d(y)$, luego $u\preceq y$. Como $x$ es un
+tercer vecino de $u$, también es vecino de $y$. Además está unido a $u$,
+así que $d(x)=n-1$.
+
+\textbf{c) Eliminar un vértice.} En $H=G-z$, cualquier par sigue siendo
+comparable por $\preceq$, porque borrar $z$ sólo elimina una coordenada de
+ambos conjuntos. Si $d_H(u)\leq d_H(v)$ y conocemos $v\preceq_H u$,
+las cardinalidades fuerzan igualdad y por tanto $u\preceq_H v$ también.
+Así $H$ es threshold aun si cambió el orden de los grados.
+
+\textbf{d) Equivalencia con la descomposición.} Inducimos en $n$.
+Para $n=1$ sirve el único orden posible, y para $n=0$ el orden vacío.
+
+\textbf{Ida.} Por b) existe un aislado o un universal $x$. Por c), $G-x$
+es threshold y por HI admite una descomposición. Añadir $x$ al final cumple
+la condición del último prefijo y no altera ninguno anterior.
+
+\textbf{Vuelta.} Por HI el prefijo de tamaño $n-1$ es threshold. Al agregar
+el último vértice, todos los grados anteriores cambian por igual y cada par
+anterior gana el mismo vecino o ninguno. Se conservan las comparaciones.
+Si el nuevo vértice es aislado su vecindario abierto está contenido en todos.
+Si es universal su cerrado contiene a todos. En caso de empate, la inclusión
+correspondiente es igualdad. Luego el grafo obtenido es
+threshold.\fin
+
+\newpage
+\tema{Representaciones compactas y aristas múltiples}
+\textbf{6 e) Isomorfismo entre descomposiciones.} A cada posición $i>1$
+asociamos un bit $b_i$ que vale uno si $v_i$ se unió a todos sus antecesores
+y cero si a ninguno. Fijamos $b_1=0$. Para $i<j$ vale
+\[
+ v_iv_j\in E(G)\iff b_j=1.
+\]
+Demostremos por inducción que dos descomposiciones de grafos isomorfos tienen
+los mismos bits. Para un vértice es inmediato. Si $n\geq2$, el último bit
+queda determinado por la existencia de un aislado o un universal, propiedades
+invariantes por isomorfismo e incompatibles entre sí. Luego los últimos bits
+coinciden.
+
+Un isomorfismo dado podría no mandar $v_n$ a $w_n$, pero su imagen es del
+mismo tipo que $w_n$. Intercambiar dos aislados o dos universales es un
+automorfismo. Componiendo, logramos que $v_n$ vaya a $w_n$. Al eliminarlos
+quedan prefijos isomorfos y por HI coinciden los bits restantes. Por la fórmula
+anterior la biyección $v_i\mapsto w_i$ preserva aristas y no aristas.
+La recíproca es inmediata porque esa biyección es un isomorfismo.\fin
+
+\ej{7}{Reconocimiento de grafos threshold}
+\textbf{a)} Guardamos los $n$ bits en orden de construcción. Dados índices
+distintos $i,j$, consultamos $b_{\max(i,j)}$ en $O(1)$, y para $i=j$
+respondemos falso. Esto representa el grafo hasta renombrar sus vértices.
+Para consultar por etiquetas originales arbitrarias se requiere además la
+permutación de índices, que en general ocupa $O(n\log n)$ bits.
+
+\textbf{b)} Mantenemos los vértices activos en cubetas de grado, con listas
+doblemente enlazadas y referencias directas. Con $i$ activos extraemos uno
+de grado cero o $i-1$. Guardamos su bit en la posición $i$ y su etiqueta en
+la permutación de salida. Si ambas cubetas están vacías rechazamos. Para
+$i=1$ elegimos el bit cero. Marcamos el extraído como inactivo y por cada
+vecino aún activo decrementamos su grado y lo movemos de cubeta.
+
+Los grados son los del inducido activo porque se descuenta exactamente la
+arista perdida por cada vecino. Por 6 b) y c) un threshold nunca se bloquea.
+Si terminamos, el orden inverso de extracción satisface 6 d), luego aceptar
+es correcto. Cada lista se recorre una vez al extraer su dueño. Tiempo
+$O(n+m)$, espacio auxiliar $O(n)$ palabras y representación final de $n$ bits.
+
+\ej{8}{Aristas únicas}
+\textbf{a)} Para cada aparición de $uv$ usamos la clave
+$(\min(u,v),\max(u,v))$. Ordenamos establemente por la segunda coordenada
+y luego por la primera mediante conteo sobre $1,\ldots,n$. Quedan consecutivas
+exactamente las copias de cada arista. Emitimos sólo los grupos de tamaño uno.
+
+\textbf{b)} Usamos la misma clave, conservando el sentido de cada arco.
+En cada grupo comprobamos qué sentidos aparecen. Si están ambos, descartamos
+el grupo. Si hay uno solo, emitimos todas sus apariciones, pues falta la
+inversa. Descartamos los lazos porque son su propia inversa. Cada pasada
+de conteo cuesta $O(n+m)$ y el barrido $O(m)$. En ambos incisos el tiempo
+y el espacio auxiliar son $O(n+m)$.
+
+\newpage
+\tema{Distancias y paridad}
+\ej{9}{GeoCuadrados}
+Para $x\neq y$, $xy\in E(H^2)$ si y sólo si $\dist_H(x,y)\leq2$.
+En efecto, una arista aporta un extremo a la intersección de vecindarios
+cerrados y un camino de dos aristas aporta su vértice intermedio. A la inversa,
+cualquier elemento de la intersección da una de esas dos posibilidades.
+
+\textbf{a)} Sean $s,t$ los extremos de una geodésica de longitud al menos
+cuatro en $G$. Dados $x\neq y$, si $xy\notin E(G)$ ya están unidos en
+$\overline G$. Si $xy\in E(G)$, al menos uno de $s,t$ está fuera de
+$N_G[x]\cup N_G[y]$. En caso contrario ambos estarían a lo sumo a un paso
+de algún extremo de $xy$, y podríamos unirlos en a lo sumo tres pasos,
+contradiciendo $\dist_G(s,t)\geq4$.
+
+Ese extremo exterior $z$ es distinto de $x,y$ y no es vecino de ninguno en
+$G$. En $\overline G$ tenemos el camino $x,z,y$. Luego todo par está a
+distancia a lo sumo dos en el complemento, es decir, $(\overline G)^2=K_n$.\fin
+
+\textbf{b) Por absurdo.} Supongamos que $G$ tiene una geodésica de longitud
+al menos tres y $\overline G$ otra de longitud mayor que tres. Aplicando a)
+a $\overline G$ se obtiene $(\overline{\overline G})^2=G^2=K_n$.
+Entonces todas las distancias en $G$ son a lo sumo dos, contradicción.\fin
+
+\estrella{10}{Grafos bipartitos}
+\textbf{a)} Sean $h(x)$ la profundidad de $x$ en $T$ y $a$ el ancestro
+común más profundo de $v,w$. El camino único del árbol tiene longitud
+$h(v)+h(w)-2h(a)$. Si los extremos tienen igual paridad, esa longitud es
+par. Agregar $vw$ cierra un ciclo impar. Es el único porque todo ciclo
+debe usar la nueva arista y el camino entre sus extremos en $T$ es único.
+
+\textbf{b)} Las aristas del árbol unen niveles consecutivos. Si las externas
+también cruzan entre pares e impares, ambas clases son independientes,
+disjuntas y cubren todos los vértices. Forman una bipartición.
+
+\textbf{c) y d)} Ejecutamos DFS desde cada raíz aún sin visitar, guardando
+padre y color inicial cero en la raíz. Al descubrir un hijo le asignamos el
+color opuesto. Si una arista une colores iguales, devolvemos el camino del
+árbol entre sus extremos cerrado con esa arista. Por a) es un certificado
+impar. Si no hay conflicto, por b) devolvemos las dos clases de color.
+La unión de las biparticiones por componente sirve porque no existen aristas
+entre componentes distintas.
+
+\textbf{e)} En \texttt{grafos.py}, \texttt{biparticion} usa una pila de iteradores.
+El primer conflicto se ve desde el descendiente hacia un ancestro activo
+por 12 b): antes de terminar al descendiente se examina su lista completa.
+Por eso basta subir por padres hasta ese ancestro y cerrar. Tiempo $O(n+m)$
+y espacio auxiliar $O(n)$, incluida una única reconstrucción.
+
+En $C_4$ con el vértice $4$ aislado se obtuvieron $\{0,2,4\}$ y $\{1,3\}$.
+Para la arista $01$ y el triángulo $234$ se devolvió el ciclo $4,3,2,4$.
+
+\newpage
+\tema{Recorrido en profundidad}
+\ej{11}{Puentes y puntos de corte}
+En todos los incisos $G$ es conexo y tiene al menos tres vértices.
+Usamos el criterio que se demuestra en 12 a).
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \x/\k in {0/a,4/b,8/d}{
+\begin{scope}[xshift=\x cm]
+\draw (0,0) node[p]{}--(1,1) node[p]{}--(1,-1) node[p]{}--cycle;
+\node[draw=none] at (.5,-1.4) {\k)};
+\end{scope}}
+\draw (1,1)--(2,0) node[p]{}--(1,-1);
+\draw[verde,thick] (5,1)--(6,1) node[q]{};
+\draw (8,0)--(7,1) node[p]{}--(7,-1) node[p]{}--cycle;
+\node[q,label=above:$v$] at (8,0) {};
+\end{tikzpicture}
+\end{center}
+\textbf{a) Falsa.} Dos triángulos que comparten una arista tienen al menos
+dos ciclos distintos. Cada arista está en un triángulo, luego no hay puentes.
+
+\textbf{b) Falsa.} Un triángulo con una hoja tiene exactamente un ciclo,
+pues la hoja no puede participar en ninguno. La arista de la hoja es puente.
+
+\textbf{c) Verdadera por contrarrecíproco.} Si $uv$ es puente, $G-uv$ queda
+dividido en dos componentes, una por extremo. Al menos una tiene dos o más
+vértices. Sea la de $u$. Al quitar $u$ queda algún vértice de su lado y no
+puede llegar al lado de $v$, pues la única arista entre lados era $uv$.
+Entonces $u$ es punto de corte.
+
+\textbf{d) Falsa.} Dos triángulos que sólo comparten $v$ no tienen puentes,
+pero al eliminar $v$ quedan dos componentes.
+
+\estrella{12}{Puentes}
+\textbf{a)} Si $vw$ pertenece a un ciclo, al quitarla el resto del ciclo
+sigue conectando sus extremos. Toda ruta que la usaba se puede desviar por
+allí y simplificar eliminando repeticiones. Luego no es puente.
+Recíprocamente, si no es puente, en $G-vw$ queda un camino simple entre sus
+extremos. Al agregar $vw$ se obtiene un ciclo que contiene esa arista.
+
+\textbf{b)} Sea $vw$ externa al árbol DFS y supongamos que $v$ se descubre
+primero. Antes de finalizar $v$ se inspecciona $vw$. Si $w$ siguiera sin
+visitar, esa arista sería de árbol. Por tanto $w$ fue descubierto mientras
+$v$ seguía activo, y es descendiente suyo. Esto usa que el grafo es no dirigido.
+
+\textbf{c)} Supongamos $h(v)\leq h(w)$. Una arista externa cierra un ciclo
+con el camino del árbol, así que todo puente debe ser de árbol, con padre
+$v$ e hijo $w$. Al quitar $vw$ del árbol quedan el subárbol $T_w$ y el resto.
+Ambos lados siguen internamente conexos. Luego $vw$ es puente si y sólo si
+no existe otra arista que cruce el corte. Por b), toda otra arista que lo
+cruzara uniría un vértice de $T_w$ con $v$ o con un ancestro de $v$.
+Es exactamente la condición pedida.\fin
+
+\textbf{Relación con la práctica.} En la notación de clase, $\mathrm{cubren}(w)$
+cuenta las aristas de retroceso que salen de $T_w$ hacia arriba. El criterio
+equivalente es $\mathrm{cubren}(w)=0$. En la página siguiente calculamos el
+menor nivel alcanzable para detectar si hay alguna.
+
+\newpage
+\tema{Puentes y orientaciones}
+\textbf{12 d) Cálculo de puentes en un único DFS.} Definimos $\low(v)$
+como el mínimo entre $h(v)$ y las profundidades de los ancestros alcanzados
+por una arista de retroceso desde algún vértice de $T_v$.
+Guardamos en cada entrada de las listas el identificador de la arista.
+\begin{verbatim}
+DFS(v, aristaPadre):
+    visto[v] = verdadero
+    low[v] = h[v]
+    para cada (w, id) incidente en v:
+        si id == aristaPadre: continuar
+        si no visto[w]:
+            h[w] = h[v] + 1
+            DFS(w, id)
+            low[v] = min(low[v], low[w])
+            si low[w] > h[v]: registrar id como puente
+        sino si h[w] < h[v]:
+            low[v] = min(low[v], h[w])
+\end{verbatim}
+Inicializamos todos los vértices sin visitar y la raíz con profundidad cero.
+Llamamos a DFS con un identificador nulo en la raíz.
+
+\correcto Por inducción en el subárbol, al volver de cada hijo conocemos
+su mínimo. Toda arista de retroceso relevante parte del propio $v$ o de
+exactamente uno de esos subárboles. En una hoja sólo cuenta el primer caso.
+El mínimo calculado incluye así todas las posibilidades. Por 12 c), para un
+hijo $w$ existe una salida alternativa hacia $v$ o más arriba si y sólo si
+$\low(w)\leq h(v)$. Por eso el criterio de puente usa desigualdad estricta.
+El DFS procesa dos incidencias por arista, en $O(n+m)$ tiempo y $O(n)$
+espacio auxiliar, incluida la pila.
+
+\estrella{13}{Orientaciones fuertes}
+\textbf{a)} Orientamos cada arista de árbol de padre a hijo y cada externa
+de descendiente a ancestro. Por 12 b) toda externa tiene extremos comparables.
+Las dos reglas son excluyentes y cubren todas las aristas.
+
+\textbf{b) I $\Rightarrow$ II.} Un puente es la única arista entre los dos
+lados del corte que produce. Cualquier sentido impediría atravesarlo en
+dirección contraria, contradiciendo la conexidad fuerte.
+
+\textbf{II $\Rightarrow$ III.} Sea $T$ cualquier árbol DFS. Desde la raíz
+se llega a todos por aristas de árbol. Probemos por inducción fuerte en la
+profundidad que cada vértice puede volver a la raíz. Para la raíz el camino
+es trivial. Sea $w$ de nivel positivo con padre $v$ y supongamos la propiedad
+para niveles menores. Como $vw$ no es puente, por 12 c) hay una arista de
+$x\in T_w$ a $y$ igual a $v$ o ancestro suyo. Bajamos de $w$ a $x$, usamos
+$x\to y$ y desde $y$ llegamos a la raíz por HI. Pasando por la raíz todo
+par queda conectado en ambos sentidos.
+
+\textbf{III $\Rightarrow$ IV $\Rightarrow$ I.} Como $G$ es conexo, existe un
+árbol DFS. Su orientación es fuerte por III, luego existe una orientación fuerte.
+
+\textbf{c)} Si el grafo es disconexo rechazamos. Ejecutamos 12 d) y orientamos
+cada arista una vez según a). Si aparece un puente rechazamos y si no devolvemos
+la orientación. Por b) la decisión es exacta. Tiempo $O(n+m)$ y espacio $O(n)$
+auxiliar más $O(m)$ para la salida.
+
+\newpage
+\tema{Calles y componentes}
+\ej{14}{Orientación de calles}
+Representamos cada esquina por un vértice y cada calle por una arista no
+dirigida con identificador propio. Dejarla bidireccional equivale a conservar
+los dos arcos. Buscamos que se pueda ir de cualquier esquina a cualquier otra.
+
+\textbf{Cota inferior.} Cada puente debe quedar bidireccional. Es la única
+calle que atraviesa su corte y necesitamos cruzarlo en ambos sentidos.
+
+\alg Hallamos los puentes con 12 d), saltando sólo la arista por la que
+llegamos, para admitir calles paralelas. Los dejamos bidireccionales.
+Sin usar los puentes, recorremos cada componente restante por DFS y aplicamos
+la orientación del ejercicio 13. Una componente aislada no requiere acción.
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={p}]
+\foreach \x in {0,4}{
+\begin{scope}[xshift=\x cm]
+\node (a\x) at (0,0) {};
+\node (b\x) at (2,0) {};
+\node (c\x) at (1,1.35) {};
+\draw[->] (a\x)--(b\x);
+\draw[->] (b\x)--(c\x);
+\draw[->] (c\x)--(a\x);
+\end{scope}}
+\draw[<->,verde,thick] (b0)--(a4);
+\end{tikzpicture}
+
+{\small Dos ciclos orientados y una única calle que debe conservar ambos sentidos.}
+\end{center}
+
+\correcto Toda arista que no era puente pertenece a un ciclo. Ninguna
+arista de ese ciclo es puente, luego el ciclo completo sobrevive y no aparecen
+puentes dentro de las componentes restantes. Para calles paralelas, dos de
+ellas ya dan una ruta alternativa entre sus extremos y pueden orientarse
+en sentidos opuestos. El criterio por identificador conserva esa posibilidad.
+
+Cada componente queda fuertemente conexa por 13. Dado un camino original,
+recorremos sus puentes en el sentido necesario y reemplazamos cada tramo
+interior por un camino dirigido en su componente. Así mantenemos la
+alcanzabilidad entre todos los pares. Como dejamos exactamente los puentes
+bidireccionales, alcanzamos la cota inferior.
+
+\coste Dos recorridos lineales cuestan $O(n+m)$ tiempo. Las marcas por arista,
+los datos de DFS y la salida ocupan $O(n+m)$ espacio.
+
+\estrella{15}{Componentes conexas}
+\alg En \texttt{grafos.py}, \texttt{componentes} recorre los vértices en orden.
+Por cada raíz no vista inicia un BFS, marca al encolar y cuenta los desencolados.
+Agrega el conteo a una lista y devuelve su longitud y la lista.
+
+\correcto Desde una raíz sólo se marcan vértices de su componente. Si al
+terminar quedara alguno sin marcar en ella, en un camino desde la raíz habría
+un primer vértice sin marcar. Su predecesor fue procesado y debió descubrirlo,
+contradicción. Por tanto cada BFS cubre una componente completa, sin repetir
+vértices. Un aislado aporta uno y el grafo vacío devuelve cero y lista vacía.
+
+\coste Cada vértice entra una vez en la cola y cada arista se examina dos
+veces. Tiempo $O(n+m)$ y espacio auxiliar $O(n)$. Con DFS y una pila se
+mantienen el mismo argumento de alcanzabilidad y las mismas cotas.
+
+\newpage
+\tema{Recorrido en anchura}
+\estrella{16}{Árboles geodésicos}
+Sea $G$ conexo y $T$ el árbol del BFS desde $v$. Al descubrir $y$ desde $x$
+guardamos $p(y)=x$ y $d(y)=d(x)+1$, empezando con $d(v)=0$.
+
+\textbf{Invariante de la cola.} Los niveles en la cola están en orden no
+decreciente y, si el primero es $i$, sólo pueden aparecer $i$ e $i+1$.
+Al inicio sólo está la raíz. Al procesar el frente de nivel $i$ sólo se
+agregan vértices de nivel $i+1$ al final. Al acabarse el nivel $i$, el
+siguiente pasa a ser el menor. Esto preserva el invariante.
+
+\textbf{Primera desigualdad.} Siguiendo padres desde $w$ se decrece de a
+uno hasta llegar a $v$. Hay un camino en $T$ de longitud $d(w)$ y es único.
+Como $T$ es subgrafo de $G$,
+\[
+ \dist_G(v,w)\leq\dist_T(v,w)=d(w).
+\]
+\textbf{Segunda desigualdad.} Para toda arista $xy$ se cumple
+$d(y)\leq d(x)+1$. Al procesar $x$, si $y$ no fue visto recibe ese valor.
+Si ya fue visto, fue descubierto desde un nivel a lo sumo $d(x)$ por el
+invariante, o era la raíz. En un camino mínimo $v=x_0,\ldots,x_k=w$ se sigue
+por inducción que $d(x_i)\leq i$. En particular $d(w)\leq k=\dist_G(v,w)$.
+Ambas desigualdades prueban que $T$ es $v$-geodésico.\fin
+
+\textbf{La vuelta es falsa.} Tomemos las aristas $va,vb,ax,ay,bx,by$.
+Queremos como árbol las cuatro aristas continuas del dibujo.
+\begin{center}
+\begin{tikzpicture}
+\node[p,label=above:$v$] (v) at (0,0) {};
+\node[p,label=left:$a$] (a) at (-1.5,-1.35) {};
+\node[p,label=right:$b$] (b) at (1.5,-1.35) {};
+\node[q,label=left:$x$] (x) at (-1.5,-2.8) {};
+\node[q,label=right:$y$] (y) at (1.5,-2.8) {};
+\draw[thick] (x)--(a)--(v)--(b)--(y);
+\draw[dashed,verde] (a)--(y) (b)--(x);
+\foreach \h/\t in {0/0,-1.35/1,-2.8/2}
+ \node[draw=none,anchor=west] at (3,\h) {nivel $\t$};
+\end{tikzpicture}
+\end{center}
+En $G$ y en $T$, $a,b$ están a distancia uno y $x,y$ a distancia dos de $v$.
+Luego $T$ es geodésico desde $v$. Sin embargo, el primero entre $a,b$ que
+BFS desencole encontrará tanto a $x$ como a $y$ sin descubrir. Antes de
+procesar al otro, se convertirá en padre de los dos. El árbol dibujado exige
+padres distintos y por lo tanto ningún orden de las listas lo produce.
+
+\tema{Qué se puede elegir}
+Las distancias quedan determinadas por el grafo y el origen. Un árbol
+geodésico puede elegir para cada vértice cualquier padre del nivel anterior.
+BFS impone además el orden de procesamiento de la cola. Esta diferencia
+permite resolver el ejercicio 18 sin depender de cómo se desempate el BFS.
+
+\newpage
+\tema{Cintura par}
+\ej{17}{Ciclo mínimo par}
+Sea $g$ la longitud del ciclo más corto. Por hipótesis existe y es par.
+En BFS marcamos al encolar. Interpretamos una segunda visita a $u$ de
+nivel $i$ como encontrar \emph{otro vecino distinto de su padre en el nivel
+$i-1$}. No encolamos dos veces ni contamos la inspección inversa de la misma
+arista. Con la interpretación literal de dos descubrimientos BFS nunca lo haría.
+
+\textbf{a)} Sea $v$ un vértice de un ciclo mínimo de longitud $2k$ y $u$ el
+opuesto. Los dos tramos de $v$ a $u$ miden $k$. Si hubiera un camino más
+corto, su unión con uno de los tramos contendría un ciclo, por el ejercicio 9
+de la práctica 2, de longitud a lo sumo la suma de sus longitudes, menor que
+$2k$. Es imposible. Así $\dist(v,u)=k$ y ambos tramos son mínimos.
+
+Todo prefijo de un camino mínimo es mínimo, pues un atajo también acortaría
+el camino completo. Por eso los dos vecinos de $u$ en el ciclo están en el
+nivel $k-1$. BFS procesa a ambos y encuentra dos veces a $u$ desde ese nivel.
+
+\textbf{b)} Si $u$ de nivel $i\leq k$ tiene dos predecesores distintos de
+nivel $i-1$, tomemos los caminos del árbol desde la raíz hasta ellos y
+agreguemos sus aristas a $u$. Desde el último ancestro común, de nivel $j$,
+las dos ramas se separan y sólo vuelven a coincidir en $u$. Forman un ciclo
+de longitud $2(i-j)\leq2k$. Por contrarrecíproco, sin ciclos de longitud a
+lo sumo $2k$ no hay segundas visitas en esos niveles.
+
+\textbf{c)} Si $g=2k$, por a) existe un testigo en nivel $k$ y por b)
+ninguno en niveles inferiores. Recíprocamente, si el mínimo nivel testigo
+es $k$, por b) hay un ciclo de longitud a lo sumo $2k$. Si el mínimo fuera
+menor, al ser par, a) daría un testigo anterior. Luego $g=2k$.
+
+\textbf{d)} Corremos BFS desde cada vértice no aislado. Al examinar $xy$
+registramos $d(y)$ si $d(y)=d(x)+1$ y $p(y)\neq x$ con $y$ ya descubierto.
+Devolvemos el doble del menor nivel registrado, correcto por c).
+Hay a lo sumo $\min(n,2m)$ raíces útiles. Inicializando los arreglos en cada
+corrida cuesta $O(n+\min(n,2m)(n+m))=O(nm)$, incluso con aislados.
+Reutilizamos $O(n)$ espacio auxiliar.
+
+\textbf{e) Mejora a $O(n^2)$.} Desde cada raíz detenemos BFS al examinar
+la primera arista $xy$ hacia un vértice ya descubierto distinto del padre de
+$x$. Guardamos $L=d(x)+d(y)+1$. Si no ocurre, esa raíz no aporta candidato.
+Devolvemos el menor $L$. Es la función \texttt{ciclo\_minimo\_par}.
+
+Cada arista candidata cierra un ciclo con el camino del árbol, de longitud a lo
+sumo $L$, así que $L\geq g$. Desde una raíz de un ciclo mínimo, por a)
+encontraremos una arista externa a más tardar procesando el nivel $k-1$.
+Por el invariante de cola, entonces $d(x)\leq k-1$ y $d(y)\leq k$.
+Así $L\leq2k=g$ para esa raíz. El mínimo es exacto.
+
+Antes de detenernos cada incidencia examinada descubre un vértice o vuelve
+al padre. Hay a lo sumo $n-1$ de cada tipo y un último examen. Son $O(n)$
+por raíz, incluida la inicialización, y $O(n)$ espacio auxiliar.
+
+\newpage
+\tema{Distancia en saltos y costo total}
+\ej{18}{Árbol geodésico de peso mínimo}
+Sea $v$ la raíz y $w(e)$ el peso de cada arista. Primero imponemos la
+restricción de distancias en cantidad de aristas. Sólo después usamos los
+pesos para minimizar la suma de las aristas elegidas.
+
+\alg Calculamos con BFS las distancias sin pesos $d(x)=\dist_G(v,x)$.
+Para cada $x\neq v$ definimos sus padres admisibles
+\[
+ A_x=\{y\in N(x)\mid d(y)=d(x)-1\}.
+\]
+Para cada $x$ este conjunto contiene al predecesor de $x$ en cualquier
+camino mínimo desde $v$. Elegimos un padre $p(x)$ que minimice $w(xy)$
+entre $y\in A_x$. Podemos desempatar por índice de vértice.
+
+\begin{verbatim}
+d = BFS(G, v).distancias
+T = conjunto vacio
+para cada x distinto de v:
+    mejor = indefinido
+    para cada (y, peso) en adyacentes[x]:
+        si d[y] == d[x] - 1:
+            si mejor es indefinido o peso < mejor.peso:
+                mejor = (y, peso)
+    agregar la arista {x, mejor.y} a T
+devolver T
+\end{verbatim}
+
+\textbf{Ejemplo.} Usemos el grafo del ejercicio 16 con pesos $w(va)=w(vb)=1$,
+$w(ax)=w(by)=2$ y $w(ay)=w(bx)=9$. El árbol de padres separados pesa
+$1+1+2+2=6$. Cualquier árbol obtenido tomando los padres del propio BFS
+pesa $1+1+2+9=13$. Por eso se vuelven a examinar las aristas luego del BFS.
+
+\textbf{Correctitud y factibilidad.} Cada paso de $x$ a $p(x)$ reduce la
+distancia en uno, de modo que en exactamente $d(x)$ pasos llegamos a la
+única raíz de nivel cero. El subgrafo es conexo y tiene $n-1$ aristas
+distintas, una por extremo de nivel mayor. Por tanto es un árbol. El camino
+hasta la raíz tiene longitud $d(x)$ para todo $x$, luego es $v$-geodésico.
+
+\textbf{Optimalidad.} Sea $T'$ cualquier árbol $v$-geodésico y $p'(x)$ el
+padre de $x$ en él. El camino de la raíz a $x$ en $T'$ pasa por $p'(x)$.
+Por geodesicidad de ambos vértices, $d(p'(x))=d(x)-1$, luego
+$p'(x)\in A_x$. Por la elección de $p(x)$,
+\[
+ w(T)=\sum_{x\neq v} w(xp(x))
+ \leq \sum_{x\neq v} w(xp'(x))=w(T').
+\]
+Cada arista se contó una sola vez. Como $T'$ era arbitrario, el árbol
+construido tiene peso mínimo entre todos los admisibles.\fin
+
+\coste BFS cuesta $O(n+m)$. El segundo recorrido examina a lo sumo
+$\sum_x d_G(x)=2m$ incidencias, donde $d_G(x)$ denota el grado.
+Usamos $O(n)$ espacio auxiliar para distancias, cola y padres. No hace falta
+ordenar aristas ni suponer que los pesos son positivos.
+\end{document}

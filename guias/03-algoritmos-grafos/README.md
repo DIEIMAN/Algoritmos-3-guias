@@ -4,6 +4,21 @@
 
 Indicá cómo representás el grafo y qué información guardás al visitar cada vértice. Justificá por qué el recorrido encuentra lo pedido y contabilizá el espacio auxiliar.
 
+## Resoluciones y código
+
+[PDF con los 18 ejercicios](soluciones.pdf) · [Fuente LaTeX](soluciones.tex)
+
+- [Algoritmos en Python](grafos.py) para triángulos (2), bipartición o ciclo impar (10), componentes (15) y ciclo mínimo de longitud par (17 e).
+- [Experimento de triángulos](mediciones.py) y [mediciones en microsegundos](tiempos.csv). La tabla del PDF resume la corrida original. Los tiempos dependen de la máquina.
+- [Pruebas exhaustivas](pruebas.py) sobre los 33.868 grafos simples etiquetados de hasta seis vértices. El ejercicio 17 se prueba en los 2.513 que tienen ciclo mínimo par.
+
+Desde esta carpeta, con Python 3 y su biblioteca estándar, ejecutá los ejemplos y las pruebas.
+
+    python grafos.py
+    python pruebas.py
+
+Para repetir el experimento, ejecutá `python mediciones.py`. Esto reemplaza `tiempos.csv`. Para generar el PDF con sus marcadores, ejecutá dos veces `pdflatex soluciones.tex` con TikZ instalado.
+
 ## Material de clase
 
 - [practica](../../clases/03-algoritmos-grafos/practica.pdf)
