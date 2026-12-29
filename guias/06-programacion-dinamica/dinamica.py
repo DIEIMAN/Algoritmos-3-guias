@@ -98,8 +98,23 @@ def caminos(adj, s, t):
     return dp[t]
 
 
+def optipago_prefijo(b, i, j):
+    """5c. Pago mínimo de al menos j con los primeros i billetes."""
+    if j <= 0:
+        return 0, 0
+    if i == 0:
+        return inf, inf
+    x = b[i-1]
+    p, q = optipago_prefijo(b, i-1, j-x)
+    return min(optipago_prefijo(b, i-1, j), (p+x, q+1))
+
+
 def optipago_rec(b, costo, memo=True):
-    """5. Con memo=False se obtiene la versión directa."""
+    """5d-e. Fija los billetes y memoiza sólo (i, j)."""
+    if not memo:
+        return optipago_prefijo(b, len(b), costo)
+
+    @cache
     def f(i, j):
         if j <= 0:
             return 0, 0
@@ -109,8 +124,6 @@ def optipago_rec(b, costo, memo=True):
         p, q = f(i-1, max(0, j-x))
         return min(f(i-1, j), (p+x, q+1))
 
-    if memo:
-        f = cache(f)
     return f(len(b), costo)
 
 

@@ -4,7 +4,8 @@ Los índices de aristas corresponden al orden de entrada.
 """
 from collections import deque
 from heapq import heappush, heappop
-from math import inf, log
+from fractions import Fraction
+from math import inf
 
 
 def _bfs(s, fin, vecinos):
@@ -195,10 +196,10 @@ def _floyd(n, e, dirigido=False):
 
 def eficiencia(n, e, simples=False):
     """9. Cantidad de pares por arista. Sin ciclos negativos.
-    simples=True enumera caminos simples mínimos (puede ser exponencial).
+    simples=True enumera caminos simples mínimos sólo si hay ciclos de costo cero.
     """
     d = _floyd(n, e, True)
-    if not simples:
+    if not simples or not any(c+d[v][u] == 0 for u, v, c in e):
         return [sum(d[s][t] < inf and d[s][u]+c+d[v][t] == d[s][t]
                     for s in range(n) for t in range(n)) for u, v, c in e]
     g = [[] for _ in range(n)]
@@ -219,6 +220,13 @@ def eficiencia(n, e, simples=False):
         vistos, camino = {s}, []
         visitar(s)
     return list(map(len, pares))
+
+
+def mas_eficiente(n, e, simples=True):
+    """9. Índice de una arista óptima. Por defecto se usan caminos simples."""
+    conteo = eficiencia(n, e, simples)
+    return max(range(len(e)), key=conteo.__getitem__, default=None)
+
 
 def _alcance(g, semillas):
     vistos = set(semillas)
@@ -393,8 +401,22 @@ def superadoras(n, e, s, t, candidatas):
 
 
 def multiplicativo(n, e, s, t):
-    """18. Camino óptimo usando logaritmos en punto flotante."""
-    _, p = _dijkstra(_ady(n, ((u, v, log(c)) for u, v, c in e)), s)
+    """18. Dijkstra con productos exactos de los factores recibidos (> 1)."""
+    g = _ady(n, ((u, v, Fraction(c)) for u, v, c in e))
+    d, p = [inf]*n, [None]*n
+    d[s] = 1
+    h = [(1, s)]
+    while h:
+        a, u = heappop(h)
+        if a != d[u]:
+            continue
+        if u == t:
+            break
+        for v, c in g[u]:
+            producto = a*c
+            if producto < d[v]:
+                d[v], p[v] = producto, u
+                heappush(h, (producto, v))
     return _ruta(p, s, t)
 
 

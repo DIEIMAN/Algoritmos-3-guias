@@ -507,6 +507,8 @@ $k^2$ términos ordenados, de los cuales $s^2$ ya están incluidos. Por tanto
 Si la cota es a lo sumo $L$ podemos podar: ya tenemos un testigo igual o
 mejor. Esto preserva el óptimo global, aunque se omitan empates.
 
+\textbf{Invariante de la versión con poda.} Al volver de una llamada, el valor guardado es el máximo entre el valor de entrada y el óptimo de sus completaciones, tomando $-\infty$ si aún no hay testigo. Inducimos en las posiciones libres. Una rama imposible o acotada por $L$ deja ese máximo en $L$. Una hoja válida lo actualiza si mejora. En un nodo interno, por HI el primer hijo incorpora su óptimo y el segundo recibe ese nuevo valor e incorpora el suyo. Así se obtiene el máximo sobre ambas familias, siempre con un testigo cuando es finito.
+
 \textbf{e)} Para minimizar elegimos el menor valor y usamos $+\infty$ para
 lo imposible. Por no negatividad $F(I)\geq F(S)$, así que se poda si
 $F(S)$ ya alcanza o supera el mejor costo conocido.
@@ -690,7 +692,7 @@ por $1,3,5,\ldots$. Con la revisión de libres en \texttt{parejas}, el tiempo
 es $O((n+m)(n-1)!!)$ para $n\geq2$ par y el espacio auxiliar $O(n)$.
 
 \textbf{c)} Si $|U|$ es impar o algún libre no tiene vecino libre, es imposible
-cubrirlos de a pares. Estas podas rechazan sólo estados sin completación.
+cubrirlos de a pares. Estas podas rechazan sólo estados sin completación. Si $n$ es impar, la implementación sólo inicializa el vector de libres y rechaza en $O(n)$ tiempo y espacio.
 
 \newpage
 \tema{Elegir la raíz de cada intervalo}

@@ -96,14 +96,14 @@ La respuesta es $F(1,R)$.
 \paso Todo plan válido comienza por alguna $x\in L_i(u)$. Fijada $x$, las continuaciones permitidas son exactamente las del estado $(i+1,x)$. Por HI, el mejor costo de esa clase es el sumando indicado, y se alcanza anteponiendo $x$ a una continuación óptima. El mínimo cubre todas las clases.\fin
 
 \tema{e--i) De backtracking a dos filas}
-La versión directa hace a lo sumo $\Ogr(3^n)$ llamadas y usa $\Ogr(n)$ pila. Es exponencial en el peor caso. Si siempre hay ambas actividades, cada prefijo tiene al menos dos extensiones. Con memoización hay $3(n+1)$ entradas de hasta tres opciones, luego tiempo y espacio son $\Ogr(n)$.
+La versión directa usa $\Ogr(n)$ pila. El peor caso se alcanza cuando siempre hay ambas actividades, pues toda otra disponibilidad sólo elimina ramas. Sean $R_i,A_i$ las cantidades de prefijos de largo $i$ que terminan en descanso o actividad, con $(R_0,A_0)=(1,0)$. Tenemos $R_{i+1}=R_i+A_i$ y $A_{i+1}=2R_i+A_i$. Por tanto $R_{i+2}=2R_{i+1}+R_i$. Sus raíces son $1\pm\sqrt2$, luego tanto el último nivel como la suma de niveles cuestan $\Theta((1+\sqrt2)^n)$. Con memoización hay $3(n+1)$ entradas de hasta tres opciones, luego tiempo y espacio son $\Ogr(n)$.
 
 En \texttt{vacaciones} partimos de tres ceros y recorremos los días de $n$ a $1$. Calculamos los tres mínimos usando la fila siguiente y recién entonces la reemplazamos. El tiempo sigue siendo lineal y el espacio auxiliar es constante.
 
 \tema{j) Cómo recuperar el plan}
 En \texttt{vacaciones\_td} conservamos la tabla. Desde $(1,R)$ elegimos cualquier $x$ legal con $F(i,u)=[x=R]+F(i+1,x)$ y avanzamos a $(i+1,x)$. Sumando las igualdades se obtiene exactamente $F(1,R)$ descansos en $\Ogr(n)$ pasos.
 
-En el ejemplo, $R,C,G,R$ sirve. El descanso del cuarto día es forzoso y, para evitar descansar en los tres primeros días, haría falta competir el primero e ir al gimnasio tanto el segundo como el tercero. Por eso el mínimo es dos.
+En Python, $0,1,2$ representan $R,C,G$. El calendario usa $0$ si no hay actividades, $1$ para competencia, $2$ para gimnasio y $3$ para ambas. Con $(1,3,2,0)$ sirve $R,C,G,R$. El descanso del cuarto día es forzoso y, para evitar descansar en los tres primeros días, haría falta competir el primero e ir al gimnasio tanto el segundo como el tercero. Por eso el mínimo es dos.
 
 \newpage
 \estrella{3}{Suma Subconjuntos: programación dinámica}
@@ -185,7 +185,9 @@ Pedimos $F(n,c)$. Aunque truncamos el faltante en cero, sumamos el valor complet
 \paso Los pagos que omiten $i$ tienen por óptimo la primera alternativa. En los que incluyen $i$, quitarlo deja exactamente la restricción de la segunda. Agregar el mismo par $(b_i,1)$ preserva el orden lexicográfico. Por HI cada alternativa da el mejor pago de su clase y tomar el menor resuelve el problema.\fin
 
 \tema{c--e) Implementación recursiva}
-En \texttt{optipago\_rec} la función interna recibe $(i,j)$ y comparte $B$ fijo. Con \texttt{memo=False} el árbol tiene $\Ogr(2^n)$ llamadas y profundidad $\Ogr(n)$. Con \texttt{memo=True} cada par se desarrolla una vez, con dos consultas. Hay $\Ogr(n(c+1))$ tiempo y espacio para $n\ge1$, incluida la pila. La tabla densa conviene en peor caso si $c+1\ll 2^n/n$. Si $c+1\gg 2^n/n$ resulta más barato recorrer el árbol que inicializarla. El diccionario sólo reserva los estados visitados.
+\textbf{c)} En \texttt{optipago\_prefijo} pasamos $(B,i,j)$ sin copiar $B$. La llamada inicial es $(B,n,c)$. Para $j\le0$ devolvemos $(0,0)$, lo que equivale a truncar el faltante en cero. El árbol tiene $\Ogr(2^n)$ llamadas y profundidad $\Ogr(n)$.
+
+\textbf{d--e)} Con $B$ fijo, $\operatorname{OptiPago}'_B(i,j)=F(i,j)$. En \texttt{optipago\_rec} guardamos por $(i,j)$ cada resultado calculado. Por la inducción anterior, toda entrada guardada es correcta y reutilizarla preserva la respuesta. Cada par se desarrolla una vez, con a lo sumo dos consultas. Hay $\Ogr(n(c+1))$ tiempo y espacio para $n\ge1$, incluida la pila. La tabla densa conviene en peor caso si $c+1\ll 2^n/n$. Si $c+1\gg 2^n/n$ resulta más barato recorrer el árbol que inicializarla. El diccionario sólo reserva los estados visitados.
 
 \tema{f) Bottom-up}
 Llenamos $i=1,\ldots,n$ y para cada fila $j=1,\ldots,c$ usando la fila previa. Para conservar sólo una fila, \texttt{optipago} recorre $j$ de $c$ a $1$, pues el faltante al tomar el billete nunca es mayor. El espacio baja a $\Ogr(c+1)$.
@@ -447,7 +449,7 @@ Sea $G(p,d,l)$ la cantidad de continuaciones tras cerrar un bloque de especie $l
 \]
 Cada fila se descompone de manera única en bloques maximales. Su primer bloque determina un único sumando, y la especie siguiente debe cambiar. Por inducción en $p+d$ el resto se cuenta exactamente una vez.
 
-Sean $Q=(P+1)(D+1)$, $a=\min(P,m_P)$ y $b=\min(D,m_D)$. Una tabla densa para a) cuesta $\Ogr((P+D+1)Q(a+1)(b+1))$ en tiempo de inicialización y espacio. Memoizando sólo estados alcanzables, tanto a) como b) usan $\Ogr(Q(1+a+b))$ tiempo y espacio por las redundancias de b). En c) usamos $\Ogr(Q)$ espacio y $\Ogr(Q(1+a+b))$ tiempo. La pila suma a lo sumo $\Ogr(P+D+1)$.
+Sean $Q=(P+1)(D+1)$, $a=\min(P,m_P)$ y $b=\min(D,m_D)$. Una tabla densa para a) cuesta $\Ogr((P+D+1)Q(a+1)(b+1))$ en tiempo de inicialización y espacio. Memoizando sólo estados alcanzables, tanto a) como b) usan $\Ogr(Q(1+a+b))$ tiempo y espacio por las redundancias de b). En c) usamos $\Ogr(Q)$ espacio y $\Ogr(Q(1+a+b))$ tiempo. La pila suma a lo sumo $\Ogr(P+D+1)$. Sin memoización las tres versiones toman a lo sumo $\Ogr(2^{P+D})$ tiempo y $\Ogr(P+D+1)$ pila. En a) y b) el árbol es binario. En c) cada nodo corresponde a un prefijo distinto por unicidad de los bloques y el trabajo es constante por hijo generado.
 
 \tema{f) Sumas deslizantes}
 En \texttt{legiones}, $A_{ij},B_{ij}$ cuentan filas con $i$ patos y $j$ dodos terminadas en pato y dodo respectivamente. Para iniciar el primer bloque usamos $A_{00}=B_{00}=1$ como centinelas. Fuera del origen, por el último bloque,

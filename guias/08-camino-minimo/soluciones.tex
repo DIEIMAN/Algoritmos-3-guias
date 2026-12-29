@@ -269,7 +269,7 @@ Si ganó la primera alternativa, seguimos padres desde $t$ hasta $s$ e invertimo
 Por ejemplo, con $s\to u$ de peso uno, $u\to s$ de peso $-4$ y $s\to t$ de peso dos, el recorrido $s,u,s,t$ pesa $-1$. El ciclo negativo del grafo original no implica una respuesta de $-\infty$, pues repetirlo exigiría otra aparición negativa.
 
 \costo
-En \texttt{cuasi} separar aristas y armar listas cuesta $\Ogr(n+m)$. Las dos corridas y el barrido final llevan $\costodijkstra$ tiempo y $\Ogr(n+m)$ espacio. Los tramos reconstruidos tienen a lo sumo $n-1$ aristas cada uno.
+En \texttt{cuasi} separar aristas y armar listas cuesta $\Ogr(n+m)$. Las dos corridas y el barrido final llevan $\costodijkstra$ tiempo y $\Ogr(n+m)$ espacio.Los tramos reconstruidos tienen a lo sumo $n-1$ aristas cada uno.
 
 \newpage
 \estrella{8}{Aristas críticas}
@@ -332,7 +332,9 @@ Sin ciclos negativos todavía puede haber ciclos de peso cero. En el ejemplo del
 
 Para esa variante, desde cada $s$ hacemos backtracking siguiendo sólo arcos con $D[s,u]+c(u,v)=D[s,v]$ y sin repetir vértices. Al llegar a $t$, marcamos el par $(s,t)$ en un conjunto por cada arco de la rama. Todo camino generado es mínimo por suma telescópica y todo camino simple mínimo aparece porque cada prefijo es mínimo. Los conjuntos evitan contar dos veces un par. Elegimos el de mayor tamaño.
 
-En \texttt{eficiencia} devolvemos los contadores. La opción \texttt{simples=True} aplica esta última versión exacta, que puede explorar factorialmente muchos caminos en un digrafo completo de peso cero. La cota polinomial anterior corresponde a la interpretación de la teórica.
+Sólo necesitamos esta enumeración si hay algún arco $(u,v)$ con $c(u,v)+D[v,u]=0$. En efecto, esa igualdad cierra una vuelta de peso cero. Recíprocamente, en un ciclo de peso cero el tramo de regreso no puede mejorarse sin crear un ciclo negativo. Así detectamos el caso excepcional en $\Ogr(m)$ después de Floyd--Warshall.
+
+En \texttt{eficiencia} devolvemos los contadores y en \texttt{mas\_eficiente} el índice de un máximo. Para caminos simples con ciclos de costo cero, en un digrafo simple hay a lo sumo $\sum_{k=1}^n n!/(n-k)!<e\,n!$ prefijos sobre todos los orígenes. El barrido y registro por prefijo cuesta $\Ogr(n)$ en esperanza, luego el tiempo adicional es $\Ogr(n\cdot n!)$ y los conjuntos ocupan $\Ogr(mn^2)$. La cota polinomial vale para recorridos o en ausencia de ciclos de peso cero.
 
 \newpage
 \estrella{10}{Puntajes}
@@ -604,7 +606,9 @@ Elegimos la ruta de dos arcos. Sumar directamente los pesos originales resolver�
 El ejemplo de probabilidades requiere revisar el signo. Para maximizar un producto de probabilidades $0<p\le1$ conviene minimizar $-\log p$, que es no negativo. Para minimizarlo usando $\log p$ aparecerían pesos negativos y ya no se justificaría Dijkstra. La hipótesis formal $c>1$ evita esa dificultad.
 
 \costo
-Transformamos los $m$ pesos en $\Ogr(m)$ tiempo suponiendo logaritmos de costo constante. Con listas y heap binario usamos $\costodijkstra$ tiempo y $\Ogr(n+m)$ espacio. La demostración usa aritmética exacta. En \texttt{multiplicativo} los logaritmos se evalúan en punto flotante, por lo que productos extremadamente próximos pueden sufrir errores de redondeo.
+Transformamos los $m$ pesos en $\Ogr(m)$ tiempo suponiendo logaritmos de costo constante. Con listas y heap binario usamos $\costodijkstra$ tiempo y $\Ogr(n+m)$ espacio.
+\tema{Cómo evitar errores de redondeo}
+Para $a=10^{18}$, un arco directo de factor $2a+1$ es peor que dos arcos de factores $a$ y $2$. Al redondear logaritmos se puede perder esa diferencia. En \texttt{multiplicativo} guardamos el producto exacto de los factores racionales recibidos. Inicializamos $d[s]=1$ y relajamos con $d[v]\gets\min(d[v],d[u]c(u,v))$. Cada comparación equivale a la del modelo logarítmico por monotonía, incluso al elegir el mínimo pendiente. La cantidad de operaciones conserva la cota anterior. El costo en bits depende del tamaño de los productos. Para decimales exactos se pueden pasar fracciones o cadenas decimales.
 
 \newpage
 \ej{19}{Múltiplo especial}

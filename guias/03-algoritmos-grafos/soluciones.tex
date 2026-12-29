@@ -263,6 +263,8 @@ El pivote $2$ separa a $4$ del bloque $\{1,2,3\}$ y el pivote $4$ separa a
 $2$ de $\{1,3\}$. Resultan $\{1,3\},\{2\},\{4\}$. Con abiertos, en cambio,
 el par que queda junto es $\{2,4\}$.
 
+\textbf{La garra de la figura 2.} Sus hojas $2,3,4$ son mellizas porque su único vecino es $1$. El orden $(2,3,4,1)$ es una descomposición threshold. Las tres hojas se agregan como aisladas y el centro se agrega al final como universal. Esto responde la pregunta de la figura por el ejercicio 6 d).
+
 \newpage
 \tema{Caracterización por vecindarios}
 \ej{6}{Grafos threshold}
@@ -513,6 +515,8 @@ El DFS procesa dos incidencias por arista, en $O(n+m)$ tiempo y $O(n)$
 espacio auxiliar, incluida la pila.
 
 \estrella{13}{Orientaciones fuertes}
+Para la equivalencia de b) suponemos $G$ conexo, como al definir $D(T)$. Sin esta hipótesis, dos triángulos disjuntos cumplen II pero no I. Además no existe árbol DFS generador, de modo que III sería vacua y IV falsa.
+
 \textbf{a)} Orientamos cada arista de árbol de padre a hijo y cada externa
 de descendiente a ancestro. Por 12 b) toda externa tiene extremos comparables.
 Las dos reglas son excluyentes y cubren todas las aristas.

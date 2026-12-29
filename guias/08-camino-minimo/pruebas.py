@@ -64,6 +64,9 @@ class Pruebas(unittest.TestCase):
         e = [(0, 1, 0), (1, 2, -1), (2, 1, 1), (1, 3, 1)]
         self.assertGreater(c.eficiencia(4, e)[1], c.eficiencia(4, e, True)[1])
         self.assertEqual(c.eficiencia(4, e[:2]), c.eficiencia(4, e[:2], True))
+        self.assertIsNone(c.mas_eficiente(2, []))
+        self.assertEqual(c.mas_eficiente(4, [(0, 1, 2), (1, 2, -1), (2, 3, 2)]), 1)
+        self.assertEqual(c.eficiencia(4, e, True), [3, 2, 2, 3])
 
     def test_10(self):
         e = [(0, 1, 1), (1, 1, 2), (0, 2, -5)]
@@ -107,6 +110,13 @@ class Pruebas(unittest.TestCase):
 
     def test_18(self):
         self.assertEqual(c.multiplicativo(3, [(0, 1, 2), (1, 2, 3), (0, 2, 7)], 0, 2), [0, 1, 2])
+
+    def test_18_productos_cercanos(self):
+        a = 10**18
+        e = [(0, 2, 2*a+1), (0, 1, a), (1, 2, 2)]
+        self.assertEqual(c.multiplicativo(3, e, 0, 2), [0, 1, 2])
+        self.assertEqual(c.multiplicativo(3, e, 1, 1), [1])
+        self.assertIsNone(c.multiplicativo(3, e, 2, 0))
 
     def test_19(self):
         self.assertIsNone(c.multiplo(3, 1))

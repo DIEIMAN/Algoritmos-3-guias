@@ -75,7 +75,7 @@ En cada paso Andrea toma un máximo libre $x$. Por eso la función golosa sigue 
 Inducimos nuevamente en $j$. Para $j=0$ ambas funciones devuelven $w(S)$. Si $j>0$, tomemos una extensión óptima $T$. Si $x\notin T$, cambiamos cualquier $y\in T\setminus S$ por $x$. Conservamos $S$ y el tamaño, y la suma cambia en $c_x-c_y\ge0$. Así hay un óptimo que incluye a $x$. Por HI la rama elegida devuelve $V(S\cup\{x\})=V(S)$. En particular, Andrea alcanza $B(\varnothing)$.\fin
 
 \tema{f--i) Tres implementaciones en \texttt{caramelos}}
-Devolvemos suma e índices. Buscar el máximo libre $k$ veces cuesta $\Ogr(nk)$ para $k>0$. Ordenar por sabor decreciente y tomar los primeros $k$ cuesta $\Ogr(n\log n)$. Ambas usan $\Ogr(n)$ espacio. Con un heap mínimo de tamaño $k$, reemplazamos la raíz sólo si llega algo mejor. Así conservamos los $k$ mayores de cada prefijo tras el inicial. Tiempo $\Ogr(n\log(k+1))$ y espacio $\Ogr(k)$ para $k>0$. Si $k=0$ devolvemos $(0,\varnothing)$ directamente.
+Con el método \texttt{directo} guardamos los índices al extraer cada máximo y sumamos sus sabores. Para $k>0$ hacemos $\Ogr(nk)$ trabajo y seguimos una rama frente a las $n!/(n-k)!$ hojas de la búsqueda completa. Ordenar por sabor decreciente y tomar los primeros $k$ cuesta $\Ogr(n\log n)$. Ambas usan $\Ogr(n)$ espacio. Con un heap mínimo de tamaño $k$, reemplazamos la raíz sólo si llega algo mejor. Así conservamos los $k$ mayores de cada prefijo tras el inicial. Tiempo $\Ogr(n\log(k+1))$ y espacio $\Ogr(k)$ para $k>0$. Si $k=0$ devolvemos $(0,\varnothing)$ directamente.
 
 \newpage
 \estrella{2}{Ruta eficiente}

@@ -59,6 +59,12 @@ class Pruebas(unittest.TestCase):
                     self.assertEqual(pd.optipago_rec(b, c, memo), esperado)
         self.assertEqual(pd.optipago([2, 3, 5, 10, 20, 20], 14), (15, 2))
 
+    def test_05_prefijo(self):
+        b = [6, 6, 10]
+        self.assertEqual(pd.optipago_prefijo(b, 2, 10), (12, 2))
+        self.assertEqual(pd.optipago_prefijo(b, 3, 10), (10, 1))
+        self.assertEqual(pd.optipago_prefijo(b, 0, -1), (0, 0))
+
     def test_06_astro(self):
         planes = [s for s in product((-1, 0, 1), repeat=5)
                   if sum(s) == 0 and all(sum(s[:i]) >= 0 for i in range(6))]
