@@ -1,0 +1,406 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 1 - Demostraciones}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 1}
+\fancyhead[R]{\small\sffamily Demostraciones \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Demostraciones\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 1}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 11/08/2026.
+Usamos $\N=\{0,1,2,\ldots\}$. Los marcadores del PDF permiten ir a cada ejercicio.
+
+\ej{1}{Validez de fórmulas}
+Una fórmula es válida si resulta verdadera para toda valuación. Para refutar
+una implicación alcanza con que el antecedente sea verdadero y el consecuente falso.
+
+\textbf{a) $A\land B\Rightarrow A$. Verdadera.}
+Si vale $A\land B$, en particular vale $A$. Cuando el antecedente es falso,
+la implicación también es verdadera.
+
+\textbf{b) $A\lor B\Rightarrow A$. Falsa.}
+Tomemos $A$ falsa y $B$ verdadera. Vale $A\lor B$ y falla $A$.
+
+\textbf{c) $(A\Rightarrow B)\Rightarrow(A\Rightarrow C)$. Falsa.}
+Sean $A$ y $B$ verdaderas y $C$ falsa. Entonces $A\Rightarrow B$ es verdadera,
+mientras que $A\Rightarrow C$ es falsa.
+
+\textbf{d) $[(A\Rightarrow B)\land(B\Rightarrow C)]\Rightarrow(A\Rightarrow C)$. Verdadera.}
+Supongamos ambas implicaciones. Para probar $A\Rightarrow C$, supongamos $A$.
+Por la primera implicación vale $B$ y, por la segunda, vale $C$.
+
+\textbf{e) $(\neg A\land B)\Leftrightarrow\neg(A\lor\neg B)$. Verdadera.}
+Por De Morgan y doble negación,
+$\neg(A\lor\neg B)\equiv\neg A\land\neg\neg B\equiv\neg A\land B$.
+
+\ej{2}{El cuadrado de un impar}
+Queremos probar que para todo $n\in\Z$, si $n$ es impar, entonces $n^2$ es impar.
+
+\textbf{a) Incorrecta.} Verificar $3^2=9$ sólo resuelve el caso $n=3$.
+La afirmación cuantifica sobre todos los enteros impares.
+
+\textbf{b) Incorrecta.} El argumento es circular. Decir que los impares al
+cuadrado son impares es precisamente la propiedad que se quiere demostrar.
+
+\textbf{c) Correcta.} Sea $n$ un impar arbitrario. Existe $k\in\Z$ tal que $n=2k+1$.
+Luego $n^2=4k^2+4k+1=2(2k^2+2k)+1$. Como $2k^2+2k\in\Z$, se cumple la definición de impar.
+
+\ej{3}{Producto de un par y un impar}
+El error consiste en usar el mismo $k$ para dos existenciales independientes.
+Así se impone $n=m+1$, que falla, por ejemplo, para $m=2$ y $n=7$.
+
+\begin{proof}
+Sean $m,n\in\Z$ con $m$ par y $n$ impar. Existen $k,\ell\in\Z$ tales que
+$m=2k$ y $n=2\ell+1$. Entonces $mn=2[k(2\ell+1)]$. El número entre corchetes
+es entero, por lo que $mn$ es par. De hecho, alcanza con que $m$ sea par.
+\end{proof}
+
+\newpage
+\tema{Contraejemplos, construcción e inducción}
+\ej{4}{Una desigualdad universal}
+La afirmación $\forall n\in\N,\ n^2\leq 3n$ es falsa. Para $n=4$ se obtiene
+$4^2=16>12=3\cdot4$. Este único valor alcanza para refutarla.
+
+\ej{5}{Suma de dos enteros consecutivos}
+Sea $n$ un natural impar. Queremos encontrar $r,s\in\Z$ tales que $r+s=n$
+y $r-s=1$. Al sumar ambas ecuaciones obtenemos $2r=n+1$, lo que sugiere
+tomar $r=(n+1)/2$ y $s=(n-1)/2$.
+
+\begin{proof}
+Por definición, existe $k\in\Z$ tal que $n=2k+1$. Tomemos $r=k+1$ y $s=k$.
+Ambos son enteros y satisfacen simultáneamente
+\[
+ r+s=(k+1)+k=2k+1=n,\qquad r-s=(k+1)-k=1. \qedhere
+\]
+\end{proof}
+
+\ej{6}{Paridad del cubo}
+\begin{proof}
+Sea $n\in\Z$. Distinguimos los dos casos posibles.
+
+\textbf{Si $n$ es par}, existe $k\in\Z$ con $n=2k$. Luego
+$n^3=8k^3=2(4k^3)$, que es par porque $4k^3\in\Z$.
+
+\textbf{Si $n$ es impar}, existe $k\in\Z$ con $n=2k+1$. Luego
+\[
+ n^3=8k^3+12k^2+6k+1=2(4k^3+6k^2+3k)+1.
+\]
+Como $4k^3+6k^2+3k$ es entero, $n^3$ es impar. En ambos casos conserva la paridad.
+\end{proof}
+
+\ej{7}{Veinte pelotas en tres cajas}
+\begin{proof}[Demostración por contradicción]
+Sean $x_1,x_2,x_3\in\N$ las cantidades de pelotas, con $x_1+x_2+x_3=20$.
+Supongamos que ninguna caja tiene una cantidad par. Entonces, para cada
+$i\in\{1,2,3\}$, existe $k_i\in\N$ tal que $x_i=2k_i+1$. Así,
+\[
+ 20=\sum_{i=1}^3 x_i=2(k_1+k_2+k_3+1)+1.
+\]
+Esto implica que $20$ es impar, contradicción. Luego alguna caja tiene
+una cantidad par de pelotas. Una caja vacía también cumple, pues $0$ es par.
+\end{proof}
+
+% Adaptado de la práctica 0, ejercicio 1(a).
+\ej{8}{Suma de los primeros naturales}
+Sea $P(n)$ la proposición $\sum_{i=1}^n i=n(n+1)/2$. Probamos $P(n)$ para todo $n\geq1$.
+\base Para $n=1$, $\sum_{i=1}^{1}i=1=1(1+1)/2$.
+\hi Sea $n\geq1$ arbitrario. Supongamos que $\sum_{i=1}^n i=n(n+1)/2$.
+\paso Separamos el último sumando y aplicamos la hipótesis al resto.
+\[
+ \sum_{i=1}^{n+1}i=\sum_{i=1}^{n}i+(n+1)
+ \HI \frac{n(n+1)}2+(n+1)=\frac{(n+1)(n+2)}2.
+\]
+Esto prueba $P(n+1)$. Por inducción, la igualdad vale para todo $n\geq1$.\hfill$\square$
+
+
+\newpage
+\tema{Cómo detectar una hipótesis inductiva mal aplicada}
+% Ejercicios 8 y 7 de la práctica 0, en el orden de 2026.
+\ej[$\star$]{9}{¿Toda potencia vale uno?}
+Fijemos $a\neq0$ y sea $P(n)$ la afirmación $a^n=1$. El caso base $P(0)$
+es verdadero. Para pasar de $P(n-1)$ a $P(n)$ se propone escribir
+\[
+ a^n=\frac{a^{n-1}a^{n-1}}{a^{n-2}}.
+\]
+La identidad es correcta. El error aparece al reemplazar el denominador por
+$1$. La hipótesis $P(n-1)$ permite reemplazar los dos factores del numerador,
+pero no aporta $P(n-2)$.
+
+\textbf{¿Serviría usar inducción fuerte?} Para $n\geq2$ podríamos usar
+ambas hipótesis. Sin embargo, en el primer paso, de $0$ a $1$, necesitaríamos
+$P(-1)$. La potencia $a^{-1}$ existe y vale $1/a$, pero el caso base nada
+dice sobre ella. En efecto, con $a=2$ obtenemos $2^0=1$ y $2^1\neq1$.
+
+\ej[$\star$]{10}{¿Todos los elementos son iguales?}
+Sea $P(n)$ la afirmación de que en todo conjunto de tamaño $n$ los elementos
+son iguales entre sí. Para $n=1$ vale por reflexividad.
+
+En el paso inductivo se usa $P(n-1)$ para los primeros $n-1$ elementos
+y se invoca $P(2)$ para concluir $x_{n-1}=x_n$. Al intentar demostrar
+$P(2)$, la hipótesis disponible es $P(1)$. Sólo permite concluir
+$x_1=x_1$ y $x_2=x_2$. Invocar $P(2)$ en ese paso es suponer la tesis.
+
+Si intentáramos usar dos subconjuntos de tamaño $n-1$, los formados por
+los primeros y los últimos $n-1$ elementos, para $n=2$ serían disjuntos.
+No hay un elemento común que permita encadenar las igualdades.
+El conjunto $\{1,2\}$ es un contraejemplo.
+
+\ej[$\star$]{11}{Suma de enteros no negativos}
+\textbf{Diagnóstico.} Al quitar un elemento arbitrario se conserva la no
+negatividad, pero se puede perder el único positivo. Si de $\{0,5\}$ quitamos
+$5$, queda $\{0\}$ y su suma es cero. La hipótesis inductiva es condicional.
+Aplicarla sin verificar su premisa es el error central. El caso base y la
+afirmación de que sumar un no negativo preserva la positividad son correctos.
+
+\textbf{Proposición $P(n)$.} Para todo $S\subseteq\N$ de tamaño $n\geq1$,
+si existe $p\in S$ con $p>0$, entonces $\sum_{x\in S}x>0$.
+
+\base Si $S=\{p\}$ y $p>0$, la suma es $p>0$.
+\hi Sea $n\geq1$ y supongamos $P(n)$ para todo conjunto de tamaño $n$.
+\paso Sea $S$ de tamaño $n+1$ con un elemento $p>0$. Como $n+1\geq2$,
+podemos elegir $k\in S$ distinto de $p$. Entonces $C=S\setminus\{k\}$
+tiene tamaño $n$ y contiene a $p$. Ahora sí, por HI, $\sum_{x\in C}x>0$.
+Como $k\geq0$,
+\[
+ \sum_{x\in S}x=\sum_{x\in C}x+k\geq\sum_{x\in C}x>0.
+\]
+Esto prueba $P(n+1)$ y concluye la inducción.\hfill$\square$
+
+\newpage
+\tema{Sumas y crecimiento}
+% Práctica 0, ejercicios 1(b), 2, 3 y 4.
+\ej{12}{Suma de impares}
+Queremos probar $P(n)\colon \sum_{i=0}^n(2i+1)=(n+1)^2$ para todo $n\in\N$.
+\base Para $n=0$ hay un único término, $1=(0+1)^2$.
+\hi Sea $k\geq0$. Supongamos que $\sum_{i=0}^k(2i+1)=(k+1)^2$.
+\paso El siguiente impar es $2(k+1)+1=2k+3$. Luego
+\[
+ \sum_{i=0}^{k+1}(2i+1)\HI (k+1)^2+2k+3
+ = k^2+4k+4=(k+2)^2.
+\]
+Probamos $P(k+1)$. Por inducción, vale para todo $n\in\N$.\hfill$\square$
+
+\ej{13}{Suma de potencias de dos}
+Las sumas $1,3,7,15$ son una unidad menores que $2,4,8,16$.
+Conjeturamos $P(n)\colon \sum_{i=0}^n2^i=2^{n+1}-1$.
+\base Para $n=0$, $2^0=1=2^1-1$.
+\hi Sea $k\geq0$ y supongamos que $\sum_{i=0}^k2^i=2^{k+1}-1$.
+\paso Al agregar la potencia siguiente obtenemos
+\[
+ \sum_{i=0}^{k+1}2^i=\sum_{i=0}^k2^i+2^{k+1}
+ \HI 2^{k+1}-1+2^{k+1}=2^{k+2}-1.
+\]
+Esto es $P(k+1)$. La fórmula vale para todo $n\in\N$.\hfill$\square$
+
+\ej{14}{Colonia de hormigas}
+Sea $H\colon\N\to\N$ la cantidad de hormigas transcurridos $n$ años.
+Formalizamos los datos mediante $H(0)=10$ y $H(n+1)=2H(n)$ para todo $n\geq0$.
+Queremos probar $P(n)\colon H(n)=10\cdot2^n$.
+\base $H(0)=10=10\cdot2^0$.
+\hi Sea $k\geq0$. Supongamos $H(k)=10\cdot2^k$.
+\paso Por la regla de duplicación,
+$H(k+1)=2H(k)\HI 2\cdot10\cdot2^k=10\cdot2^{k+1}$.
+Por inducción, después de $n$ años habrá $10\cdot2^n$ hormigas.\hfill$\square$
+
+\ej{15}{Una exponencial frente a un cuadrado}
+Probamos $P(n)\colon 2^n>n^2$ para todo natural $n\geq5$.
+\base $2^5=32>25=5^2$.
+\hi Sea $k\geq5$ y supongamos $2^k>k^2$.
+\paso Tenemos $2^{k+1}=2\cdot2^k>2k^2$ por HI. Para comparar con la tesis,
+\[
+ 2k^2-(k+1)^2=k(k-2)-1\geq5\cdot3-1=14>0.
+\]
+Luego $2^{k+1}>(k+1)^2$. Por inducción, vale para todo $n\geq5$.\hfill$\square$
+
+\textbf{Para $n<5$} la desigualdad estricta sólo vale en $0$ y $1$.
+\[
+\begin{array}{c|ccccc}
+ n&0&1&2&3&4\\\hline
+ 2^n&1&2&4&8&16\\
+ n^2&0&1&4&9&16
+\end{array}
+\]
+
+\newpage
+\begingroup\setlength{\parskip}{3pt}
+\ej[$\star$]{16}{Triángulo de Pascal}
+Sea $T(f,c)$ el valor escrito en la fila $f$ y la columna $c$, con $(f,c)\in\N^2$.
+La construcción se traduce en
+\[
+ T(f,c)=\begin{cases}
+ 1 &\text{si } f=0 \text{ o } c=0,\\
+ T(f-1,c)+T(f,c-1)&\text{si } f,c>0.
+ \end{cases}
+\]
+Queremos probar $P(f,c)\colon T(f,c)=\binom{f+c}{f}$.
+
+\textbf{Orden de inducción.} Definimos $(u,v)\prec(f,c)$ si $u+v<f+c$.
+Este orden estricto es bien fundado porque en una cadena descendente la suma
+disminuiría indefinidamente en $\N$. Las dos celdas consultadas tienen suma
+$f+c-1$, así que ambas son menores. No hace falta comparar celdas de la misma diagonal.
+
+\base En los bordes, $T(0,c)=1=\binom c0$ y $T(f,0)=1=\binom ff$.
+Esto incluye el origen $(0,0)$.
+
+\hi Fijemos $f,c>0$. Supongamos que para todo $(u,v)\prec(f,c)$
+se cumple $T(u,v)=\binom{u+v}{u}$.
+
+\paso Aplicamos la definición y luego la HI a las dos celdas vecinas.
+\begin{align*}
+ T(f,c)&=T(f-1,c)+T(f,c-1)\\
+ &\HI \binom{f+c-1}{f-1}+\binom{f+c-1}{f}\\
+ &=\frac{(f+c-1)!}{(f-1)!\,c!}+\frac{(f+c-1)!}{f!\,(c-1)!}\\
+ &=\frac{(f+c-1)!(f+c)}{f!\,c!}=\binom{f+c}{f}.
+\end{align*}
+Por inducción bien fundada, la fórmula vale para todo par de índices.\hfill$\square$
+
+\ej[$\star$]{17}{Implementación recursiva y pruebas}
+La función reproduce la recurrencia. Cada llamada reduce $f+c$ y por eso
+termina. Guardar resultados ya calculados evita repetir subproblemas.
+La fórmula cerrada se usa únicamente para verificar las respuestas.
+
+{\footnotesize\verbatiminput{pascal.py}}
+Las pruebas recorren $21^2=441$ pares, incluidos el origen, ambos bordes,
+la diagonal y pares asimétricos como $(2,3)$, cuyo resultado es $\binom52=10$.
+
+\newpage
+\endgroup\tema{Existencia de un índice y de una caja}
+\ej[$\star$]{18}{Cambio de fase}
+Sean $A,B\subseteq C$ con $A\cup B=C$. Para $n\geq2$ definimos $P(n)$
+como la siguiente proposición sobre \emph{todas} las secuencias de longitud $n$:
+\[
+ \forall (s_1,\ldots,s_n)\in C^n,\quad
+ (s_1\in A\land s_n\in B)\Rightarrow
+ \exists i\in\{1,\ldots,n-1\}\colon s_i\in A\land s_{i+1}\in B.
+\]
+No se exige que $A$ y $B$ sean disjuntos, ni que el cambio sea único.
+
+\textbf{a) Demostración por inducción en la longitud.}
+
+\base Para $n=2$, las hipótesis dicen $s_1\in A$ y $s_2\in B$. Sirve $i=1$.
+
+\hi Sea $n\geq2$ arbitrario. Supongamos que toda secuencia de longitud $n$
+que comienza en $A$ y termina en $B$ tiene un par consecutivo como el pedido.
+
+\paso Sea $(s_1,\ldots,s_n,s_{n+1})\in C^{n+1}$ con $s_1\in A$ y
+$s_{n+1}\in B$. Observemos el penúltimo elemento.
+
+\textbf{Caso 1.} Si $s_n\in A$, elegimos $i=n$. El último par satisface
+$s_n\in A$ y $s_{n+1}\in B$. Esto también cubre $s_n\in A\cap B$.
+
+\textbf{Caso 2.} Si $s_n\notin A$, como $s_n\in C=A\cup B$, necesariamente
+$s_n\in B$. El prefijo $(s_1,\ldots,s_n)$ tiene longitud $n$, empieza en $A$
+y termina en $B$. Por HI existe $1\leq i\leq n-1$ que cumple lo pedido en
+ese prefijo. Al agregar $s_{n+1}$, ni $s_i$ ni $s_{i+1}$ cambian.
+
+En ambos casos existe un índice en $\{1,\ldots,n\}$. Probamos $P(n+1)$,
+luego $P(n)$ vale para todo $n\geq2$.\hfill$\square$
+
+\textbf{b) Demostración directa.}
+
+Consideremos $J=\{j\in\{2,\ldots,n\}\mid s_j\in B\}$. Como $n\geq2$ y
+$s_n\in B$, tenemos $n\in J$. Por ser finito y no vacío, $J$ admite un mínimo
+$j_0$. Tomemos $i=j_0-1$. Vale $1\leq i\leq n-1$ y $s_{i+1}=s_{j_0}\in B$.
+
+Falta ver que $s_i\in A$. Si $i=1$, vale por hipótesis. Si $i>1$, entonces
+$s_i\notin B$ por minimalidad de $j_0$, y $s_i\in A$ porque $A\cup B=C$.
+Así queda probado lo pedido incluso si $s_1$ pertenece también a $B$.\hfill$\square$
+
+\ej[$\star$]{19}{Principio del palomar}
+Sean $n>0$ cajas y $m\geq0$ objetos. Si $x_j$ es la cantidad de objetos
+en la caja $j$, entonces $x_j\in\N$ y $\sum_{j=1}^n x_j=m$.
+Sea $q=\left\lfloor (m-1)/n\right\rfloor$.
+
+\begin{proof}[Demostración por contradicción]
+Supongamos que ninguna caja tiene al menos $q+1$ objetos. Como las
+cantidades son enteras, $x_j\leq q$ para toda caja. Por lo tanto,
+\[
+ m=\sum_{j=1}^n x_j\leq nq\leq n\frac{m-1}{n}=m-1,
+\]
+una contradicción. Luego alguna caja contiene al menos
+$\left\lfloor(m-1)/n\right\rfloor+1$ objetos.
+\end{proof}
+
+\newpage
+\tema{Comparación de órdenes de crecimiento}
+\ej{20}{Complejidad asintótica}
+\textbf{a) Cotas superiores.} Para probar $g\in\Ogr(f)$ exhibimos
+$c>0$ y $n_0>0$ tales que $g(n)\leq cf(n)$ para todo $n\geq n_0$.
+Para refutarlo debemos mostrar que, dados \emph{cualesquiera} $c,n_0>0$,
+existe un natural $n\geq n_0$ con $g(n)>cf(n)$.
+
+\textbf{i) $g(n)=f(n)=n$.} Hay igualdad para todo $n$. En ambas direcciones
+sirven $c=1$ y $n_0=1$.
+
+\textbf{ii) $g(n)=5n+2$ y $f(n)=n/2-20$.} Para $n\geq80$ se cumple
+$n/2-20\geq n/4$. Además $5n+2\leq6n$ para $n\geq2$. Así,
+\[
+ g(n)\leq6n=24(n/4)\leq24f(n),\qquad f(n)\leq n/2\leq g(n).
+\]
+Luego $g\in\Ogr(f)$ con $(c,n_0)=(24,80)$ y $f\in\Ogr(g)$ con $(1,80)$.
+
+\textbf{iii) $g(n)=2n^2-50n-4$ y $f(n)=n$.} Para $n\geq51$,
+\[
+ g(n)-n^2=n(n-50)-4\geq51-4>0.
+\]
+Por lo tanto $f(n)=n\leq n^2\leq g(n)$, y $f\in\Ogr(g)$ con $(1,51)$.
+En la otra dirección, dados $c,n_0>0$, elijamos un natural
+$n>\max\{51,n_0,c\}$. Entonces $g(n)\geq n^2>cn=cf(n)$.
+Luego $g\notin\Ogr(f)$.
+
+\textbf{iv) $g(n)=2^n$ y $f(n)=n!$.} Para $n\geq2$ cada factor de $2$ a $n$
+es al menos $2$. Así $n!\geq2^{n-1}$, luego $2^n\leq2n!$ y sirve $(2,2)$.
+
+Para refutar $f\in\Ogr(g)$ necesitamos una cota que crezca con $n$.
+Separamos el último factor. Para $n\geq3$,
+\[
+ n!=n(n-1)!\geq n\,2^{n-2}=\frac n4\,2^n.
+\]
+Dados $c,n_0>0$, tomemos un natural $n>\max\{3,n_0,4c\}$.
+Entonces $n!>c\,2^n$. Ninguna constante sirve en esta dirección.
+
+\textbf{b) Cotas inferiores.} Para $c>0$, $g(n)\leq cf(n)$ equivale a
+$f(n)\geq (1/c)g(n)$. En consecuencia, $g\in\Ogr(f)$ si y sólo si
+$f\in\Omega(g)$. Al invertir la constante conservamos el mismo umbral.
+
+\textbf{c) Cotas ajustadas.} Se cumple $g\in\Theta(f)$ exactamente cuando
+valen las dos cotas superiores recíprocas. La condición es simétrica.
+La tabla indica $(c,n_0)$ para cada cota válida y un guion para cada cota falsa.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{c|cc|cc|cc}
+ & $g\in\Ogr(f)$ & $f\in\Ogr(g)$ & $g\in\Omega(f)$ & $f\in\Omega(g)$
+ & $g\in\Theta(f)$ & $f\in\Theta(g)$\\\hline
+ i & $(1,1)$ & $(1,1)$ & $(1,1)$ & $(1,1)$ & Sí & Sí\\
+ ii & $(24,80)$ & $(1,80)$ & $(1,80)$ & $(1/24,80)$ & Sí & Sí\\
+ iii & --- & $(1,51)$ & $(1,51)$ & --- & No & No\\
+ iv & $(2,2)$ & --- & --- & $(1/2,2)$ & No & No
+\end{tabular}
+\end{center}
+\end{document}
