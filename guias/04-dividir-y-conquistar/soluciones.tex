@@ -1,0 +1,628 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 4 - Dividir y conquistar}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 4}
+\fancyhead[R]{\small\sffamily Dividir y conquistar \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Dividir y conquistar\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 4}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 02/09/2026.
+Usamos intervalos sin copiar arreglos, salvo indicación explícita. Las operaciones aritméticas y los accesos por índice cuestan tiempo constante. Los logaritmos son en base dos.
+\tikzset{p/.style={circle,fill=azul,inner sep=2.4pt},q/.style={p,fill=verde},
+ redgrafo/.style={draw=azul!80,line width=.8pt},every picture/.style={redgrafo,font=\small}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\estrella}[2]{\ej[$\star$]{#1}{#2}}
+\newcommand{\coste}{\par\textbf{Complejidad.} }
+\newcommand{\correcto}{\par\textbf{Correctitud.} }
+\newcommand{\alg}{\par\textbf{Algoritmo.} }
+
+\estrella{1}{MergeSort}
+\textbf{1. Etapas.} Las líneas 2 y 3 resuelven el caso base. En la línea 5
+se calcula el medio. En las líneas 6 y 7 hay dos operaciones distintas:
+los cortes de Python forman las mitades (\emph{dividir}) y las llamadas a
+\texttt{merge\_sort} ordenan cada una (\emph{conquistar}). La línea 9 invoca
+\texttt{merge} para intercalar los resultados (\emph{combinar}).
+
+\textbf{2 y 3. Subproblemas.} Hay dos, de tamaños $\lfloor n/2\rfloor$ y
+$\lceil n/2\rceil$. Sus tamaños suman $n$ aun cuando $n$ es impar.
+
+\textbf{4. Combinación.} Se comparan las dos primeras entradas pendientes y
+se agrega la menor. Cuando se agota una lista se copia el resto de la otra.
+Cada elemento se escribe una vez y hay a lo sumo $n-1$ comparaciones.
+La combinación cuesta $\Theta(n)$. Los cortes de las líneas 6 y 7 también
+copian en total $n$ elementos.
+
+\correcto Por inducción en el tamaño, una lista de hasta un elemento ya
+está ordenada. Suponiendo que ambas llamadas devuelven sus elementos ordenados,
+el menor pendiente siempre está al frente de alguna mitad. Al extraerlo,
+la salida sigue siendo el prefijo ordenado de los elementos originales.
+El resto de la última mitad ya está ordenado. Así se preservan también las
+multiplicidades.
+
+\textbf{5 y 6. Recurrencia y Teorema Maestro.} $T(0),T(1)=\Theta(1)$ y
+\[
+ T(n)=T(\lfloor n/2\rfloor)+T(\lceil n/2\rceil)+\Theta(n).
+\]
+Para potencias de dos, $a=b=2$ y $n^{\log_b a}=n$. Por el caso 2,
+$T(n)=\Theta(n\log n)$. Los redondeos no cambian el orden. La memoria
+simultánea es $O(n)$ porque los tamaños en una rama decrecen geométricamente.
+
+\estrella{2}{Búsqueda binaria}
+\textbf{1. Etapas.} El arreglo debe estar ordenado de menor a mayor. Las
+líneas 2--3 resuelven el intervalo vacío y 6--7 el acierto. Dividir consiste
+en calcular el medio (5) y comparar (6 y 8). Se conquista sólo el intervalo
+elegido (9 u 11) y se devuelve su resultado sin transformarlo.
+
+\textbf{2 a 4.} Quedan dos intervalos candidatos, pero se ejecuta una sola
+llamada. Excluido el medio, sus tamaños son $\lfloor(n-1)/2\rfloor$ y
+$\lfloor n/2\rfloor$. Combinar cuesta $\Theta(1)$.
+
+\correcto Si el medio supera al objetivo, todo lo que está a su derecha
+también lo supera. Si es menor, descartamos análogamente la izquierda.
+Cada paso preserva la existencia de una ocurrencia y achica el intervalo.
+
+\textbf{5 y 6.} En el peor caso $T(0)=\Theta(1)$ y
+$T(n)=T(\lfloor n/2\rfloor)+\Theta(1)$. Con $a=1$, $b=2$ y $n^0=1$,
+el caso 2 da $\Theta(\log n)$ en tiempo y la pila ocupa $O(\log n)$.
+
+\textbf{Nota de Python.} En la firma de la guía, \texttt{len(arr)} se evalúa
+antes de recibir el argumento. Conviene inicializar \texttt{der} dentro de
+la función si vale \texttt{None}, y devolver \texttt{None} al fallar para
+distinguirlo del índice cero.
+
+\newpage
+\tema{Análisis de recurrencias}
+\estrella{3}{Complexity quest}
+Suponemos costos base positivos y constantes. Cuando se resta una cantidad
+fija, desarrollamos hasta llegar a un caso base. Cuando se divide, comparamos
+el trabajo de un nivel con el siguiente. Usamos los múltiplos o potencias
+permitidos en el enunciado.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.45}
+\begin{tabular}{r|l|l|l}
+ & Recurrencia & Desarrollo o costo del nivel $j$ & Orden\\\hline
+1 & $T(n-2)+5$ & $T(n\bmod 2)+5\lfloor n/2\rfloor$ & $\Theta(n)$\\
+2 & $T(n-1)+n$ & $T(0)+n(n+1)/2$ & $\Theta(n^2)$\\
+3 & $T(n-1)+\sqrt n$ & $T(0)+\sum_{k=1}^n\sqrt{k}$ & $\Theta(n^{3/2})$\\
+4 & $T(n-1)+n^2$ & $T(0)+n(n+1)(2n+1)/6$ & $\Theta(n^3)$\\
+5 & $2T(n-1)$ & $2^nT(0)$ & $\Theta(2^n)$\\
+6 & $T(n/2)+n$ & $n/2^j$ & $\Theta(n)$\\
+7 & $T(n/2)+\sqrt n$ & $\sqrt n/2^{j/2}$ & $\Theta(\sqrt n)$\\
+8 & $T(n/2)+n^2$ & $n^2/4^j$ & $\Theta(n^2)$\\
+9 & $2T(n-4)$ & $2^{n/4}T(0)$ si $4\mid n$ & $\Theta(2^{n/4})$\\
+10 & $2T(n/2)+\log n$ & $2^j(\log n-j)$ & $\Theta(n)$\\
+11 & $3T(n/4)$ & $3^{\log_4 n}$ hojas & $\Theta(n^{\log_4 3})$\\
+12 & $3T(n/4)+n$ & $n(3/4)^j$ & $\Theta(n)$
+\end{tabular}
+\end{center}
+
+\textbf{Justificación directa.} En 1 a 4 se suma el costo de cada paso.
+En 3, todos los sumandos son a lo sumo $\sqrt n$ y al menos la mitad son
+mayores o iguales a $\sqrt{n/2}$. En 5 y 9 se duplica el número de llamadas
+en cada nivel, pero la profundidad es $n$ y $n/4$ respectivamente.
+
+En 6, 7, 8 y 12 las series geométricas decrecen con razón constante menor
+que uno, de modo que domina la raíz. En 11 sólo aportan las hojas. En 10,
+escribiendo $h=\log n$ y cambiando el índice a $k=h-j$, el trabajo interno es
+\[
+ \sum_{j=0}^{h-1}2^j(h-j)=n\sum_{k=1}^h\frac{k}{2^k}\leq 2n.
+\]
+Agrupamos las $k$ copias de $2^{-k}$ por posición:
+$\sum_{i\geq1}\sum_{k\geq i}2^{-k}=\sum_{i\geq1}2^{1-i}=2$.
+Hay además $n$ hojas de costo constante.
+
+\textbf{Teorema Maestro.} Para $T(n)=aT(n/b)+f(n)$ sea $p=\log_b a$.
+Los ítems 1--5 y 9 no tienen esta forma. En 6--8, $p=0$ y el caso 3 aplica
+con razones $1/2,1/\sqrt2,1/4$. En 10, $p=1$ y $\log n=O(n^{1/2})$, caso 1.
+En 11, $p=\log_4 3$ y el trabajo interno nulo satisface el caso 1.
+En 12, $1>p=\log_4 3$ y $3f(n/4)=3n/4$, caso 3.
+
+\newpage
+\tema{Qué información devuelve cada llamada}
+\estrella{4}{Izquierda dominante}
+\textbf{Análisis.} Para decidir en la raíz necesitamos dos datos de cada
+mitad: si cumple la condición y cuánto suma. Si devolviéramos sólo el booleano
+tendríamos que volver a recorrer los elementos.
+
+\alg En un intervalo semiabierto $[l,r)$ devolvemos un par $(s,b)$.
+\begin{verbatim}
+resolver(l, r):
+    si r-l == 1: devolver (A[l], verdadero)
+    m = piso((l+r)/2)
+    (x, bi) = resolver(l, m)
+    (y, bd) = resolver(m, r)
+    devolver (x+y, bi and bd and (x > y))
+\end{verbatim}
+La respuesta es la segunda coordenada de \texttt{resolver(0,n)}.
+\correcto Por inducción sobre el exponente de $n=2^k$. Un elemento suma
+su valor y cumple por vacuidad. Si ambos pares son correctos para tamaño
+$2^{k-1}$, la suma total es $x+y$ y la definición exige exactamente que
+ambas mitades cumplan y que $x>y$. El par combinado es correcto.
+
+En el primer ejemplo, las sumas de los pares son $14,11,6,5$. Se cumple
+$14>11$, $6>5$ y $25>11$. En el segundo, la mitad izquierda falla porque
+$8+4<7+6$, aunque la comparación de las dos mitades grandes sigue dando bien.
+
+\coste $T(n)=2T(n/2)+\Theta(1)=\Theta(n)$ por el caso 1.
+La pila requiere $O(\log n)$. Implementación: \texttt{izquierda\_dominante}.
+
+\estrella{5}{Índice espejo}
+La guía numera desde uno. Definimos $f(i)=a_i-i$. Como los valores son
+enteros estrictamente crecientes,
+$f(i+1)-f(i)=a_{i+1}-a_i-1\geq0$. Podemos buscar un cero sin construir $f$.
+
+\alg En $[l,r]$ tomamos $m=\lfloor(l+r)/2\rfloor$. Si $a_m=m$, devolvemos
+$m$. Si $a_m<m$, para todo $i\leq m$ vale $f(i)\leq f(m)<0$, así que
+seguimos en $[m+1,r]$. Si $a_m>m$, análogamente seguimos en $[l,m-1]$.
+Al vaciarse el intervalo no existe solución. Cada descarte conserva todos
+los ceros posibles y el intervalo se reduce, lo que prueba la correctitud.
+
+\coste $T(n)=T(\lfloor n/2\rfloor)+\Theta(1)=\Theta(\log n)$ en el peor
+caso y $O(1)$ espacio iterativo. En Python, \texttt{espejo} compara
+\texttt{a[m-1]} con $m$ y devuelve una posición desde uno o \texttt{None}.
+
+\estrella{6}{Potencia logarítmica}
+Si $b=0$ devolvemos $1$. Si $b>0$ es entero calculamos
+\emph{una sola vez} $p=\texttt{potencia}(a,\lfloor b/2\rfloor)$ y
+devolvemos $p^2$ si $b$ es par o $a\,p^2$ si es impar.
+
+\correcto Por inducción fuerte, para $b=2q+r>0$ con $r\in\{0,1\}$,
+la llamada menor devuelve $a^q$. La combinación da $a^{2q+r}=a^b$.
+\coste $T(b)=T(\lfloor b/2\rfloor)+\Theta(1)$. Hay $O(\log(b+1))$
+multiplicaciones para $b\geq1$ y pila logarítmica. Con enteros grandes,
+el costo en bits de multiplicar depende también del tamaño de los operandos.
+
+\newpage
+\tema{Árboles y consultas sobre matrices}
+\estrella{7}{Distancia máxima}
+Medimos el diámetro $D$ en aristas. Para cada subárbol calculamos en una
+sola visita su altura $h$ y su diámetro. La altura mide la distancia desde
+su raíz hasta la hoja más lejana. Para el vacío usamos $h=-1$ y $D=0$.
+
+\begin{center}
+\begin{tikzpicture}
+\node[p,label=above:$r$] (r) at (0,0) {};
+\node[p] (a) at (-1.4,-.8) {};
+\node[p] (b) at (1.4,-.8) {};
+\node[p] (c) at (-2.2,-1.6) {};
+\node[p] (d) at (-.6,-1.6) {};
+\node[q] (e) at (-2.2,-2.4) {};
+\node[q] (f) at (2.1,-1.6) {};
+\draw (a)--(d);
+\draw[verde,very thick] (e)--(c)--(a)--(r)--(b)--(f);
+\node[draw=none,anchor=west] at (3,-.65) {$h_I=2,\quad h_D=1$};
+\node[draw=none,anchor=west] at (3,-1.35) {$D=2+1+2=5$};
+\end{tikzpicture}
+\end{center}
+\alg Dividimos por los hijos, resolvemos ambos y combinamos sus pares:
+\[
+ h=1+\max(h_I,h_D),\qquad
+ D=\max\{D_I,D_D,h_I+h_D+2\}.
+\]
+\correcto Por inducción estructural, el vacío satisface la convención y
+una hoja devuelve $(0,0)$. Supongamos correctos los datos de ambos hijos.
+La rama más larga determina la altura. Todo camino que evita la raíz está
+contenido en un único hijo. Si la contiene, usa a lo sumo una rama de cada
+lado. La mayor longitud se alcanza tomando las dos ramas más profundas,
+que sólo comparten la raíz. Un hijo vacío aporta $-1+1=0$ aristas.
+Así el máximo cubre todos los casos y es realizable.
+
+\coste Si los hijos tienen $i$ y $n-1-i$ nodos,
+$T(n)=T(i)+T(n-1-i)+\Theta(1)$. Se visita cada nodo una vez y hay $n+1$
+hijos vacíos. Tiempo $\Theta(n)$ y pila $O(h+1)$ para un árbol no vacío,
+incluso si está desbalanceado. No corresponde suponer mitades iguales.
+
+\estrella{8}{Cazador de falsos}
+\textbf{1. Una posición.} Una conjunción falsa certifica que su rectángulo
+contiene algún falso. Partimos el lado más largo en dos partes de tamaños
+lo más parecidos posible. Consultamos la primera. Si da falso, bajamos a
+ella. Si da verdadero, bajamos a la otra, pues el rectángulo original contenía
+un falso. En una celda el invariante garantiza que ésa es la respuesta.
+
+Cada dimensión se reduce a uno en a lo sumo $\lceil\log n\rceil$ cortes.
+Hay a lo sumo $2\lceil\log n\rceil$ decisiones de costo constante, tiempo
+$O(1+\log n)$ y espacio iterativo $O(1)$. La implementación hace una consulta
+inicial para detectar también el caso sin falsos.
+
+\textbf{2. Cantidad.} Consultamos cada rectángulo al entrar. Si da verdadero
+devolvemos cero. Si da falso y es una celda devolvemos uno. En otro caso
+sumamos los resultados de ambas mitades. La partición es disjunta y exhaustiva,
+luego la suma es correcta por inducción en el área.
+
+Con $k$ falsos hay a lo sumo $k$ rectángulos con falsos por nivel y sólo
+éstos generan hijos. Contando también los hijos descartados, el costo es
+$O(1+k\log n)$, logarítmico para $k\leq5$. Pila $O(1+\log n)$.
+
+\newpage
+\tema{Cómo evitar trabajo repetido al combinar}
+\ej{9}{Máxima subsecuencia contigua}
+Buscamos un segmento contiguo no vacío. Si todos los valores son negativos,
+la respuesta es el mayor de ellos. Si se admitiera el segmento vacío, al
+final tomaríamos el máximo entre cero y la respuesta obtenida.
+
+\textbf{Versión pedida en $O(n\log n)$.} Para un elemento devolvemos su
+valor. Para más, dividimos en dos mitades $L,R$ y calculamos la mejor suma
+de cada una. Falta considerar los segmentos que cruzan el corte. Recorremos
+$L$ de derecha a izquierda, acumulando la suma y guardando el mayor sufijo
+no vacío. Hacemos lo mismo de izquierda a derecha en $R$ para el mayor
+prefijo. Inicializamos los máximos en $-\infty$ y devolvemos
+\[
+ \max\{\text{mejor}(L),\text{mejor}(R),\text{sufijo}(L)+\text{prefijo}(R)\}.
+\]
+\correcto Todo segmento está en una mitad o cruza. En los primeros dos
+casos la HI da la mejor suma. En el tercero el segmento es exactamente
+un sufijo de $L$ seguido de un prefijo de $R$. Como se eligen de forma
+independiente, sumar ambos máximos es alcanzable y ningún cruce lo supera.
+Los barridos cuestan $\Theta(n)$ y $T(n)=2T(n/2)+\Theta(n)=\Theta(n\log n)$.
+
+\textbf{Mejora lineal de la práctica.} Devolvemos total $t$, mejor prefijo
+$p$, mejor sufijo $s$ y mejor segmento $b$. Una hoja de valor $x$ devuelve
+$(x,x,x,x)$. Para $X=LR$ combinamos mediante
+\begin{align*}
+ t_X&=t_L+t_R, & p_X&=\max(p_L,t_L+p_R),\\
+ s_X&=\max(s_R,t_R+s_L), & b_X&=\max(b_L,b_R,s_L+p_R).
+\end{align*}
+Un prefijo termina en $L$ o incluye todo $L$ y un prefijo de $R$. El caso
+del sufijo es simétrico. Junto con la prueba anterior, esto demuestra por
+inducción las cuatro fórmulas. En el ejemplo, $[3,-1,4,8]$ suma $14$ y el
+mejor prefijo de la otra mitad suma cero. El resultado es $14$.
+
+La combinación ahora cuesta $\Theta(1)$, luego $T(n)=2T(n/2)+\Theta(1)$
+da $\Theta(n)$ y la pila ocupa $O(\log n)$. Es la versión de
+\texttt{maxima\_subsecuencia}.
+
+\ej{10}{Suma de potencias de una matriz}
+Sea $S(n)=\sum_{j=1}^n A^j$. Para $n=1$ devolvemos $A$. Para $n=2k$,
+calculamos una vez $S(k)$ y pedimos $P=\texttt{potencia}(A,k)$. Devolvemos
+\[
+ S(k)+P\,S(k)=\sum_{j=1}^k A^j+\sum_{j=1}^k A^{k+j}=S(2k).
+\]
+La igualdad prueba el paso inductivo. Hay $\log n$ llamadas al método,
+$\log n$ productos adicionales y $\log n$ sumas. Si cada potencia cuesta
+$O(\log k)$ productos, en total son $O(\log^2 n)$.
+
+\textbf{Reutilización.} En \texttt{suma\_potencias} devolvemos $(A^n,S(n))$.
+Desde $(P,S)$ para $k$ devolvemos $(P^2,S+PS)$ y la base es $(A,A)$.
+Ahora hay dos productos y una suma por nivel. Para matrices de orden fijo,
+tiempo y pila $O(1+\log n)$.
+
+\newpage
+\tema{Intercalar sin perder información}
+\ej{11}{Contar inversiones}
+\textbf{a) Algoritmo.} Cada llamada devuelve una copia ordenada del intervalo
+y la cantidad de inversiones originales en él. Un intervalo de longitud cero
+o uno ya está ordenado y no tiene inversiones. Para los demás partimos por
+el medio, obtenemos $(L,x)$ y $(R,y)$ y ejecutamos el siguiente merge.
+\begin{verbatim}
+i = j = 0
+total = x + y
+salida = []
+mientras i < longitud(L) y j < longitud(R):
+    si L[i] <= R[j]:
+        agregar L[i] a salida
+        i = i + 1
+    sino:
+        agregar R[j] a salida
+        total = total + longitud(L) - i
+        j = j + 1
+agregar a salida los elementos pendientes de L y R
+devolver (salida, total)
+\end{verbatim}
+La función pública \texttt{contarInversiones} devuelve sólo el contador.
+
+\correcto Por inducción, $x+y$ cuenta exactamente las inversiones internas.
+En una inversión cruzada el índice de $L$ precedía al de $R$ antes de ordenar.
+Cuando $R[j]<L[i]$, todos los elementos pendientes de $L$ son mayores
+que $R[j]$. Los ya extraídos son menores o iguales, pues salieron antes en
+orden. Por eso contamos exactamente $|L|-i$ pares al extraer $R[j]$.
+
+Si $L[i]\leq R[j]$, ese elemento izquierdo no supera a ningún derecho
+pendiente. En particular, \textbf{en un empate sale el izquierdo} para no
+contar iguales. Cada par cruzado se cuenta una sola vez, al salir su elemento
+derecho. El merge conserva todos los elementos ordenados, completando la HI.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{cc|cl}
+ $L$ pendiente & $R$ pendiente & Sale & Inversiones nuevas\\\hline
+ $[2,4,5]$ & $[1,4]$ & $1$ & $3$ con $2,4,5$\\
+ $[2,4,5]$ & $[4]$ & $2$ & $0$\\
+ $[4,5]$ & $[4]$ & $4$ izquierdo & $0$\\
+ $[5]$ & $[4]$ & $4$ derecho & $1$ con $5$\\
+ $[5]$ & $[\,]$ & $5$ & $0$
+\end{tabular}
+\end{center}
+En el ejemplo las mitades ya estaban ordenadas, así que las cuatro inversiones
+cruzadas son también el total del arreglo $[2,4,5,1,4]$.
+
+\textbf{b) Complejidad.} Se escriben los $n$ elementos, aun si no hay
+inversiones. Por eso el costo local es $\Theta(n)$ en todos los casos:
+\[
+ T(n)=T(\lfloor n/2\rfloor)+T(\lceil n/2\rceil)+\Theta(n)
+      =\Theta(n\log n).
+\]
+Sólo se mantienen las listas activas. El espacio auxiliar máximo es $O(n)$
+más la pila $O(\log n)$, absorbida en el término lineal.
+
+\newpage
+\tema{Selección en dos arreglos ordenados}
+\ej{12}{Merge selectivo}
+Usamos índices desde cero y un rango $i$ desde uno. El menor elemento tiene
+rango uno y el mayor, $2n$. No hay valores repetidos.
+
+\textbf{a) Buscar por rango.} Para $A[j]$ conocemos la cantidad de elementos
+menores en $A$, que es $j$. Una búsqueda binaria en $B$ da la primera posición
+con valor mayor o igual a $A[j]$, o $n$ si no existe. Esa posición coincide
+con la cantidad de menores en $B$. Por lo tanto
+\[
+ \operatorname{rango}(A[j])=j+1+\operatorname{lowerBound}(B,A[j]).
+\]
+Buscamos el rango $i$ por búsqueda binaria en $A$. Si el rango del medio es
+menor, descartamos hasta el medio inclusive. Si es mayor, descartamos desde
+el medio en adelante. Si no aparece, intercambiamos los papeles de $A$ y $B$.
+
+\textbf{b) Correctitud y complejidad.} Al aumentar $j$ crece estrictamente
+$j+1$ y la cantidad de menores en $B$ no decrece. Por tanto los rangos crecen
+estrictamente y los descartes son válidos. El elemento está en exactamente
+uno de los dos arreglos. Hay a lo sumo dos búsquedas de $O(\log n)$ pasos,
+cada uno con otra búsqueda de $O(\log n)$. Tiempo $O(\log^2 n)$ y memoria
+auxiliar $O(1)$. Implementación: \texttt{merge\_por\_rango}.
+
+\textbf{c) Desafío en $O(\log n)$.} En lugar de buscar un valor, buscamos
+cuántos de los primeros $i$ elementos vienen de $A$. Si tomamos $x$ de $A$
+deben venir $y=i-x$ de $B$. Para no exceder los tamaños, buscamos $x$ en
+$[\max(0,i-n),\min(i,n)]$.
+
+\begin{center}
+\begin{tikzpicture}[x=.85cm,y=.78cm]
+\foreach \k/\t in {0/A,1/B}{
+ \node[draw=none] at (-.6,-\k) {$\t$};
+}
+\foreach \k/\v in {0/1,1/4,2/8,3/12,4/17,5/20}
+ \node[draw=azul,minimum width=.82cm,minimum height=.6cm] at (\k,0) {\v};
+\foreach \k/\v in {0/2,1/3,2/7,3/9,4/11,5/19}
+ \node[draw=azul,minimum width=.82cm,minimum height=.6cm] at (\k,-1) {\v};
+\draw[verde,very thick] (1.5,.49)--(1.5,-.49)--(2.5,-.49)--(2.5,-1.48);
+\node[draw=none] at (7,0) {$x=2$};
+\node[draw=none] at (7,-1) {$y=3$};
+\end{tikzpicture}
+
+{\small Para $i=5$, a la izquierda del corte quedan $1,4$ y $2,3,7$. La respuesta es $7$.}
+\end{center}
+
+Tomamos el medio $x$ y calculamos $y$. En cada comparación ignoramos
+una condición si alguno de sus dos elementos no existe.
+
+\textbf{Sobran de $A$.} Si $A[x-1]>B[y]$, dejamos afuera un valor menor
+que uno elegido. Aumentar $x$ sólo aumenta el último elegido de $A$ y
+disminuye el primero excluido de $B$. Debemos buscar $x'<x$.
+
+\textbf{Faltan de $A$.} Si $B[y-1]>A[x]$, por simetría debemos buscar $x'>x$.
+
+\textbf{Corte válido.} Si ninguna falla ocurre, por el orden interno y las
+comparaciones cruzadas, todos los elegidos preceden a todos los excluidos.
+Son exactamente $i$. Devolvemos el máximo de los últimos elegidos en los
+prefijos no vacíos. Existe un corte válido, el del merge real, y ningún
+descarte lo elimina. Hay a lo sumo $n+1$ cortes, cada paso descarta la mitad
+en tiempo constante. Tiempo $O(\log(n+1))$ y espacio $O(1)$ en \texttt{iesimoMerge}.
+
+\newpage
+\begingroup\small\setlength{\parskip}{4pt}\tema{Búsqueda por descarte}
+\ej{13}{Diferencia mínima}
+\textbf{a) Análisis.} Aunque el valor absoluto puede bajar y luego subir,
+la diferencia con signo $D(i)=A[i]-B[i]$ es estrictamente creciente, porque
+\[
+ D(i+1)-D(i)=(A[i+1]-A[i])+(B[i]-B[i+1])>0.
+\]
+Esto permite reemplazar la búsqueda ternaria de la clase por una binaria
+sobre el primer índice donde $D(i)\geq0$. No construimos $D$.
+
+\begin{verbatim}
+l = 0, r = n
+mientras l < r:
+    m = piso((l+r)/2)
+    si A[m] < B[m]: l = m+1
+    sino: r = m
+devolver el menor |A[j]-B[j]| entre j = l-1 y j = l
+         considerando solo indices en [0,n)
+\end{verbatim}
+\correcto Antes de $l$ todas las diferencias son negativas y desde $r$
+todas son no negativas. Inicialmente ambas regiones son vacías. La monotonía
+justifica cada actualización, y al terminar $l=r$ es el punto de cambio.
+En la región negativa $|D|=-D$ decrece, y en la no negativa $|D|=D$ crece.
+Por eso basta comparar el último negativo y el primer no negativo.
+
+Si $l=0$ sólo se consulta el primer elemento. Si $l=n$ sólo el último.
+Si se alcanza cero, ése es el mínimo posible. En el ejemplo de la guía,
+$D=(-5,-2,1,3)$, el corte queda en $2$ y la respuesta es $\min(2,1)=1$.
+
+\textbf{b)} Cada paso cuesta $O(1)$ y reduce el intervalo a la mitad.
+Tiempo $O(\log n)$ y espacio auxiliar $O(1)$ en \texttt{minDif}.
+
+\textbf{Alternativa de clase.} La búsqueda ternaria también sirve. Tomamos
+dos cortes $p<q$ en los tercios del intervalo. Si $|D(p)|\leq|D(q)|$, no
+puede ser $D(q)<0$, pues en esa zona el valor absoluto decrece estrictamente.
+Luego desde $q$ sólo puede crecer y descartamos lo que está a su derecha.
+Si $|D(p)|>|D(q)|$, simétricamente descartamos lo anterior a $p$.
+Con tres o menos candidatos comparamos todos. La recurrencia
+$T(n)=T(2n/3+O(1))+O(1)$ también da tiempo logarítmico.
+
+\ej{14}{SubBúsqueda}
+\textbf{a)} El arreglo no está necesariamente ordenado. La información
+para descartar una mitad proviene del oráculo \texttt{aparece}, que recibe
+extremos inclusivos. La función \texttt{ubicar} lo recibe como argumento.
+
+\alg Comenzamos con $[l,r]=[0,n-1]$. Mientras $l<r$, sea
+$m=\lfloor(l+r)/2\rfloor$. Preguntamos una vez si $e$ aparece en $[l,m]$.
+Si aparece hacemos $r=m$ y, si no, $l=m+1$. Al terminar devolvemos $l$.
+
+\correcto El intervalo contiene al menos una ocurrencia. Inicialmente
+lo garantiza el enunciado. Si la consulta es verdadera, la mitad elegida
+contiene una. Si es falsa, todas las ocurrencias del intervalo están en la
+otra mitad. La longitud disminuye y la única posición final contiene $e$,
+aunque hubiera repeticiones.
+
+\textbf{b)} La consulta cuesta a lo sumo $O(\sqrt n)$ en el primer nivel
+y el tamaño consultado decrece geométricamente. Para potencias de dos,
+\[
+ T(n)\leq T(n/2)+c\sqrt n,\qquad
+ T(n)\leq T(1)+c\sqrt n\sum_{j\geq0}(1/\sqrt2)^j=O(\sqrt n).
+\]
+Redondear hacia arriba queda acotado por empezar en la siguiente potencia
+de dos, menor que $2n$. El tiempo es sublineal y el espacio propio es $O(1)$.
+La búsqueda lineal usada para simular el oráculo en las pruebas sólo verifica
+respuestas y no satisface la cota temporal supuesta por el ejercicio.
+
+\newpage
+\endgroup\tema{Búsqueda binaria sobre la respuesta}
+\ej{15}{Encuentro mínimo}
+\textbf{a) Análisis.} En lugar de adivinar el lugar del encuentro,
+fijemos un tiempo entero $t\geq0$. Como cada amigo puede caminar a cualquier
+velocidad hasta $v_i$ o esperar, los puntos a los que puede llegar son
+exactamente los del intervalo
+\[
+ I_i(t)=[x_i-v_it,\ x_i+v_it].
+\]
+Para que todos puedan encontrarse, el punto elegido tiene que pertenecer
+a todos los intervalos. Definimos
+\[
+ L(t)=\max_i(x_i-v_it),\qquad R(t)=\min_i(x_i+v_it).
+\]
+La intersección es no vacía si y sólo si $L(t)\leq R(t)$. En ese caso,
+$L(t)$ es un punto de encuentro posible. Al crecer $t$ ningún intervalo se
+achica, luego el predicado \texttt{posible} pasa de falso a verdadero a lo sumo una vez.
+
+\begin{center}
+\begin{tikzpicture}[x=.54cm,y=.62cm]
+\foreach \i/\l/\r/\x in {1/0/6/3,2/2/14/8,3/6/12/9}{
+ \node[draw=none,anchor=east] at (-.45,-\i) {Amigo \i};
+ \draw[azul,thick] (\l,-\i)--(\r,-\i);
+ \draw (\l,-\i-.13)--(\l,-\i+.13) (\r,-\i-.13)--(\r,-\i+.13);
+ \node[p] at (\x,-\i) {};
+}
+\draw[verde,dashed,very thick] (6,-.35)--(6,-3.6);
+\node[draw=none,above,text=verde] at (6,-.4) {$L(3)=R(3)=6$};
+\foreach \i in {0,2,4,6,8,10,12,14} \node[draw=none] at (\i,-3.95) {\i};
+\end{tikzpicture}
+
+{\small Con $x=(3,8,9)$ y $v=(1,2,1)$, a los tres minutos todos llegan al punto 6.}
+\end{center}
+A tiempo dos, el primero llega como máximo a $5$ y el tercero como mínimo a
+$7$. En consecuencia, el primer tiempo factible del ejemplo es tres.
+
+\textbf{Cota superior.} Sea $\Delta=\max_i x_i-\min_i x_i$. Si todas las
+velocidades son enteras positivas, en $\Delta$ unidades todos pueden llegar
+al extremo izquierdo. Si permitimos velocidad cero, el encuentro debe ser
+en la posición de cada amigo inmóvil. Si coinciden, los móviles llegan allí
+en tiempo $\Delta$ a lo sumo. Si no coinciden, no hay solución. Por eso
+basta probar \texttt{posible} en $\Delta$ antes de buscar.
+
+\alg En \texttt{encuentroMinimo}, si falla esa prueba devolvemos \texttt{None}.
+En otro caso empezamos con $l=0$, $r=\Delta$. Mientras $l<r$, tomamos
+$m=\lfloor(l+r)/2\rfloor$. Si es factible hacemos $r=m$. Si no, $l=m+1$.
+
+\correcto El óptimo pertenece a $[l,r]$. Si $m$ es factible, el mínimo
+es a lo sumo $m$ y debemos conservarlo. Si no, por monotonía ningún tiempo
+menor sirve. El intervalo disminuye y acaba en un único valor, el óptimo.
+Tomamos $0$ como tiempo posible para quienes ya están reunidos.
+
+\textbf{b) Complejidad.} Para $q$ tiempos candidatos, el costo es
+$T(q)=T(\lceil q/2\rceil)+O(n)$ con $q=\Delta+1$ inicialmente.
+Incluyendo el control inicial, el tiempo es $O(n\log(\Delta+2))$ y la
+memoria auxiliar $O(1)$. No se necesita aritmética de punto flotante.
+
+\newpage
+\tema{Dividir un tablero en cuatro instancias del mismo problema}
+\ej{16}{L-Tetris}
+\textbf{Invariante.} Cada llamada recibe un cuadrado de lado potencia de dos
+y una única celda reservada que debe dejar intacta. En la primera llamada
+esa celda contiene el cero original. En las demás puede contener parte de una
+pieza colocada por un antecesor. Nunca buscamos el hueco recorriendo la matriz.
+
+\alg Si $n=1$ no queda nada por llenar. En otro caso dividimos el tablero
+en cuatro cuadrantes de lado $h=n/2$. Las cuatro celdas junto al centro
+forman un cuadrado de $2\times2$, una por cuadrante. Identificamos el
+cuadrante que contiene la reserva y colocamos una L con un identificador
+nuevo en las tres celdas centrales de los demás cuadrantes.
+
+\begin{center}
+\begin{tikzpicture}[x=.67cm,y=.67cm]
+\foreach \x in {0,6,12}{
+ \begin{scope}[xshift=\x*0.67cm]
+ \fill[gray!20] (0,3) rectangle (1,4);
+ \ifnum\x>0
+ \fill[verde!20] (2,2) rectangle (3,3);
+ \fill[verde!20] (1,1) rectangle (3,2);
+ \fi
+ \draw[thin,gray] (0,0) grid[step=.67cm] (4,4);
+ \draw[azul,thick] (0,0) rectangle (4,4) (2,0)--(2,4) (0,2)--(4,2);
+ \end{scope}
+}
+\foreach \x in {0,6} \node[draw=none] at (\x+.5,3.5) {0};
+\foreach \i/\j in {8/2,7/1,8/1} \node[draw=none,text=verde] at (\i+.5,\j+.5) {1};
+\foreach \fila [count=\i from 0] in {{0,2,3,3},{2,2,1,3},{4,1,1,5},{4,4,5,5}}{
+ \foreach \valor [count=\j from 0] in \fila
+ \node[draw=none] at (12.5+\j,3.5-\i) {\valor};
+}
+\foreach \x/\t in {2/Reserva inicial,8/Pieza central,14/Resultado}
+ \node[draw=none] at (\x,-.6) {\t};
+\draw[->] (4.4,2)--(5.6,2) (10.4,2)--(11.6,2);
+\end{tikzpicture}
+\end{center}
+Resolvemos cada cuadrante con su propia reserva. El primero conserva
+la original y los demás usan la que acaba de cubrir la pieza central.
+La función \texttt{tablero} recibe las coordenadas desde uno y utiliza un
+contador compartido que empieza en uno.
+
+\textbf{Correctitud por inducción en $k=\log n$.} Probamos que la llamada
+preserva su reserva y cubre cada una de las demás celdas exactamente una vez
+con piezas válidas e identificadores frescos.
+
+\base Si $k=0$ la única celda está reservada. Para $n=2$ el paso central
+coloca una sola L en las tres posiciones libres y las llamadas de lado uno
+no escriben nada.
+
+\hi Supongamos el invariante para todo cuadrado de lado $2^{k-1}$ con
+cualquier reserva.
+
+\paso La pieza central ocupa tres esquinas distintas de un mismo cuadrado
+de $2\times2$, por lo que forma una L. No toca la reserva original. Cada
+cuadrante tiene ahora una única reserva. Por HI sus otras celdas se cubren
+sin sobrescribirla. Los cuadrantes son disjuntos y los identificadores
+no se reutilizan. Así cada pieza aparece en tres celdas mutuamente vecinas
+y a lo sumo dos veces por fila o columna. El cero original se conserva.
+
+Como hay $n^2-1$ celdas cubiertas y cada pieza ocupa tres, el contador asigna
+exactamente los números de $1$ a $(n^2-1)/3$ sin saltos.\fin
+
+\coste Sobre una sola matriz, cada paso local cuesta $O(1)$.
+$T(n)=4T(n/2)+\Theta(1)=\Theta(n^2)$ por el caso 1 del Teorema Maestro.
+Es óptimo por el tamaño de la salida. La pila ocupa $O(1+\log n)$.
+\end{document}
