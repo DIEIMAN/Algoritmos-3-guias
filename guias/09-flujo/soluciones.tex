@@ -1,0 +1,629 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+
+\usepackage[spanish,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{amsmath,amssymb,amsthm,verbatim,xcolor}
+\usepackage[margin=2.35cm,headheight=15pt]{geometry}
+\usepackage{fancyhdr,tikz}
+\definecolor{azul}{RGB}{22,65,108}
+\definecolor{verde}{RGB}{0,104,98}
+\usepackage[colorlinks,linkcolor=azul,urlcolor=verde,pdfauthor={Diego Aleman},
+ pdftitle={Práctica 9 - Flujo en redes}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{azul}\sffamily TDA \enspace / \enspace Práctica 9}
+\fancyhead[R]{\small\sffamily Flujo en redes \enspace / \enspace 2C 2026}
+\fancyfoot[L]{\small\sffamily Diego Aleman \enspace / \enspace Exactas UBA}
+\fancyfoot[R]{\small\sffamily\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\raggedbottom
+\newcommand{\ej}[3][]{\par\addvspace{12pt}\pdfbookmark[1]{#2. #3}{ej#2}%
+ {\large\sffamily\bfseries\color{azul}Ejercicio #2\enspace #3\enspace\textcolor{verde}{#1}}\par\nobreak}
+\newcommand{\tema}[1]{{\color{verde}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\base}{\par\textbf{Caso base.} }
+\newcommand{\hi}{\par\textbf{Hipótesis inductiva.} }
+\newcommand{\paso}{\par\textbf{Paso inductivo.} }
+\newcommand{\HI}{\overset{\text{HI}}{=}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N_0}
+\newcommand{\Ogr}{\mathcal O}
+\begin{document}
+{\Huge\sffamily\bfseries\color{azul} Flujo en redes\par}
+\tema{Técnicas de Diseño de Algoritmos \enspace / \enspace Resoluciones de la práctica 9}
+La estrella $\star$ señala los ejercicios mínimos de la guía del 28/10/2026.
+En una red con $N$ vértices y $L$ arcos, Edmonds--Karp usa BFS en la red residual. Con capacidades enteras, partiendo de cero, todos los aumentos son enteros.
+\tikzset{p/.style={circle,fill=azul,inner sep=2.4pt},q/.style={p,fill=verde},
+ redgrafo/.style={draw=azul!80,line width=.8pt},every picture/.style={redgrafo,font=\small}}
+\newcommand{\fin}{\hfill$\square$}
+\newcommand{\estrella}[2]{\ej[$\star$]{#1}{#2}}
+\newcommand{\coste}{\par\textbf{Complejidad.} }
+\newcommand{\correcto}{\par\textbf{Correctitud.} }
+\newcommand{\alg}{\par\textbf{Algoritmo.} }
+\newcommand{\sol}{\mathrm{Sols}}
+
+\newcommand{\red}{\tema{Modelo e interpretación}}
+\newcommand{\prueba}{\tema{Demostración de correctitud}}
+\newcommand{\ida}{\par\textbf{De la solución al flujo.} }
+\newcommand{\vuelta}{\par\textbf{Del flujo a la solución.} }
+\newcommand{\ek}{Edmonds--Karp}
+\newcommand{\capacidad}{\operatorname{cap}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\opt}{\operatorname{OPT}}
+\newcommand{\corte}{\operatorname{MinCut}}
+\estrella{1}{Capacidades y flujos}
+\tema{a) Verdadera}
+Por el teorema de flujo máximo y corte mínimo, si $(S,T)$ es un corte mínimo, el valor de cualquier flujo máximo es
+\[
+ F=\capacidad(S,T)=\sum_{u\in S,\,v\in T:\,u\to v\in E}c(u,v).
+\]
+Si todas las capacidades son pares, la suma también lo es. Esto incluye el caso de un corte sin aristas salientes, que tiene capacidad cero.\fin
+
+\tema{b) Verdadera}
+Dividimos cada capacidad por dos. La red resultante tiene capacidades enteras, así que por integralidad admite un flujo máximo entero $g$. En la red original definimos $f(e)=2g(e)$. Se preserva la conservación porque multiplicamos entradas y salidas por el mismo factor, y $0\le f(e)\le c(e)$.
+
+Si existiera un flujo original de valor mayor que $\val(f)$, dividirlo por dos daría un flujo de valor mayor que $\val(g)$ en la red reducida. Esto contradice la maximalidad de $g$. Luego $f$ es máximo y es par en cada arco.\fin
+
+\tema{c) Falsa}
+Tomemos dos ramas disjuntas de capacidad uno.
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small}]
+\node[draw,circle] (s) at (0,0) {$s$};
+\node[draw,circle] (a) at (2, .85) {$a$};
+\node[draw,circle] (b) at (2,-.85) {$b$};
+\node[draw,circle] (t) at (4,0) {$t$};
+\draw[->] (s)--node[above]{1}(a);
+\draw[->] (a)--node[above]{1}(t);
+\draw[->] (s)--node[below]{1}(b);
+\draw[->] (b)--node[below]{1}(t);
+\end{tikzpicture}
+\end{center}
+Podemos enviar una unidad por cada rama. El corte que deja sólo a $s$ de su lado tiene capacidad dos. Ambas cotas coinciden y el máximo es dos, aunque todas las capacidades sean impares.
+
+\tema{d) Falsa}
+En la red $s\to u$, $u\to t$, $u\to v$, $v\to t$ todas las capacidades valen uno. El máximo es uno por el único arco que sale de $s$ y el camino $s,u,t$. Para que todos los flujos fueran impares deberían valer uno. En $u$ entraría una unidad y saldrían dos, contradiciendo conservación.
+
+\tema{e) Verdadera para el valor}
+Todo corte tiene capacidad racional por ser una suma finita de racionales. En particular el mínimo lo es. También existe un flujo máximo racional arco a arco, pues podemos multiplicar por un denominador común, obtener un máximo entero y deshacer la escala como en b). Esto no exige que todos los máximos sean racionales en cada arco. En la red de d) podemos repartir la unidad entre las dos ramas en proporciones $\sqrt{2}/2$ y $1-\sqrt{2}/2$.
+
+\newpage
+\estrella{2}{Corte mínimo}
+\tema{Qué información deja un flujo máximo}
+Recibimos una red con fuente $s$, sumidero $t$ y un flujo máximo $f$. Queremos recuperar una partición $(S,T)$ de capacidad mínima sin volver a calcular el flujo. Para cada arco original $u\to v$ de capacidad $c$ construimos las siguientes posibilidades en la red residual.
+\[
+\begin{array}{c|c|l}
+\text{Arco residual}&\text{Capacidad}&\text{Interpretación}\\\hline
+u\to v&c-f(u,v)&\text{aumentar el flujo enviado}\\
+v\to u&f(u,v)&\text{deshacer parte de lo enviado}
+\end{array}
+\]
+Sólo recorremos arcos de capacidad residual positiva. Si hay arcos antiparalelos, conservamos la identidad de cada uno y su propia inversa.
+
+\alg Hacemos BFS o DFS desde $s$ en la residual. Llamamos $S$ al conjunto de alcanzados y $T=V\setminus S$. Si además queremos las aristas del corte, recorremos los arcos originales y devolvemos aquellos con cola en $S$ y cabeza en $T$.
+
+\prueba
+Tenemos $s\in S$. Si $t$ también estuviera en $S$ existiría un camino aumentante. Aumentar por el mínimo residual positivo de sus arcos daría un flujo de mayor valor. Como $f$ es máximo, $t\in T$ y la partición es un corte válido.
+
+Consideremos un arco original $u\to v$ con $u\in S,v\in T$. Si $f(u,v)<c(u,v)$ podríamos alcanzar $v$ desde $u$. Por lo tanto todos los arcos originales de $S$ hacia $T$ están saturados.
+
+Ahora consideremos un arco original $v\to u$ con $v\in T,u\in S$. Si $f(v,u)>0$, su inversa residual $u\to v$ permitiría alcanzar $v$. Luego todos los arcos originales de $T$ hacia $S$ llevan flujo cero.
+
+Al sumar la conservación sobre los vértices de $S$, los arcos internos se cancelan y queda
+\[
+ \val(f)=f(S,T)-f(T,S)=c(S,T)-0=\capacidad(S,T).
+\]
+Como todo corte tiene capacidad al menos $\val(f)$, el corte devuelto es mínimo.\fin
+
+\tema{Complejidad y uso en el resto de la guía}
+Hay a lo sumo $2m$ arcos residuales. Construirlos, buscar y listar el corte lleva $\Ogr(n+m)$ tiempo y espacio. Si la residual ya está disponible, como en \texttt{Red.corte}, alcanza con $\Ogr(n)$ espacio adicional.
+
+En adelante $N,L$ denotan vértices y arcos de la red construida. Usamos la cota general $\Ogr(NL^2)$ de \ek{} para la fase de flujo. Si el máximo entero es $F$, también podemos acotar por $\Ogr((F+1)(N+L))$ contando a lo sumo $F$ aumentos y una búsqueda final. Las listas residuales ocupan $\Ogr(N+L)$ espacio.
+
+\newpage
+\estrella{3}{Caminos disjuntos}
+\tema{a--b) Modelo}
+Dados un digrafo $G=(V,E)$ y dos vértices distintos $s,t$, usamos el mismo digrafo como red con fuente $s$ y sumidero $t$. Asignamos
+\[
+ c(e)=1\qquad\text{para toda }e\in E.
+\]
+Una unidad de flujo de $s$ a $t$ representa un camino. La capacidad uno impide que dos unidades utilicen la misma arista. No limitamos cuántas unidades pueden atravesar un vértice, porque los caminos pueden compartir vértices internos.
+
+\tema{c) Correctitud}
+\ida Sean $P_1,\ldots,P_k$ caminos de $s$ a $t$ disjuntos en aristas. Enviamos una unidad por cada uno. Ninguna arista recibe más de una. En cada vértice interno cada camino aporta tantas entradas como salidas y por suma se conserva el flujo. Desde $s$ salen $k$ unidades netas, luego el máximo es al menos $k$.
+
+\vuelta Por integralidad existe un flujo máximo entero de valor $F$. Cada arco lleva cero o uno. Si queda flujo de valor positivo, buscamos un camino de $s$ a $t$ usando sólo arcos de flujo uno.
+
+¿Por qué siempre existe? Sea $U$ el conjunto alcanzable desde $s$ por esos arcos. Si $t\notin U$, no sale flujo positivo de $U$ y tendríamos
+\[
+ \val(f)=f(U,V\setminus U)-f(V\setminus U,U)\le0,
+\]
+contradicción. Una búsqueda con padres permite recuperar un camino simple.
+
+Restamos una unidad en cada arco del camino encontrado. En cada vértice interno restamos una entrada y una salida. Las capacidades siguen respetándose y el valor disminuye en uno. Ningún arco extraído vuelve a estar disponible. Por inducción en el valor restante obtenemos $F$ caminos disjuntos. Pueden quedar ciclos de circulación de valor neto cero, que ignoramos.
+
+Ambas construcciones muestran que el máximo flujo coincide con la máxima cantidad de caminos disjuntos en aristas.\fin
+
+\tema{d) Complejidad}
+La red tiene $N=n$ vértices y $L=m$ arcos. Construirla lleva $\Ogr(n+m)$ y la cota general de \ek{} es $\Ogr(nm^2)$. Podemos ajustar la cuenta. El corte de la fuente y el del sumidero dan
+\[
+ F\le\min\{d^+(s),d^-(t)\}.
+\]
+Cada aumento vale uno, así que el costo total es $\Ogr((F+1)(n+m))$, incluyendo extraer los caminos por búsquedas sucesivas si se piden. El espacio es $\Ogr(n+m)$, ya que los caminos usan a lo sumo $m$ aristas en total. La función \texttt{disjuntos} devuelve la cantidad.
+
+\newpage
+\estrella{4}{Popular}
+\tema{a) Viajes sin repetir calles}
+Representamos intersecciones y casas por vértices. Sean $a$ la casa de Ariana y $c$ la de Cynthia. Para cada calle de doble mano $\{u,v\}$ agregamos dos arcos $u\to v$ y $v\to u$ de capacidad uno. La fuente es $a$ y el sumidero $c$.
+
+Cada colección de $k$ viajes que no repite calles da un flujo de valor $k$ orientando cada calle como se usó. Recíprocamente, tomemos un flujo máximo entero. Hay un detalle respecto del ejercicio 3. Una calle física podría aparecer usada una vez en cada sentido.
+
+Si $f(u,v)=f(v,u)=1$, restamos uno en ambos arcos. En cada extremo disminuyen en uno tanto la entrada como la salida. La conservación y el valor neto no cambian, incluso si un extremo es la fuente o el sumidero. Repetimos para todas las calles. Ahora cada calle transporta a lo sumo una unidad en total.
+
+Descomponiendo como en el ejercicio 3 obtenemos un viaje por unidad de flujo y descartamos las circulaciones. Podemos asignar cada viaje a un sábado distinto. Luego el máximo flujo es la máxima cantidad de sábados.\fin
+
+\tema{b) Interceptar todos los recorridos}
+Ahora la fuente es $c$ y el sumidero $a$. Queremos un conjunto mínimo de intersecciones internas que toque todo camino entre las casas. Para cada intersección $v$ distinta de las casas creamos $v_{\rm in},v_{\rm out}$ y el arco
+\[
+ v_{\rm in}\xrightarrow{\ 1\ }v_{\rm out}.
+\]
+Cada calle permite pasar de la salida de un extremo a la entrada del otro en ambos sentidos con capacidad $B=n+1$. Las casas se dejan sin dividir. Elegimos $B$ mayor que el costo de bloquear todas las intersecciones internas, que alcanza porque las casas no son vecinas.
+
+\textbf{De un bloqueo a un corte.} Eliminemos los arcos internos correspondientes a un bloqueo válido $X$. Ya no hay camino entre las casas. El conjunto alcanzable desde $c$ en esa red define en la original un corte cuyos únicos arcos salientes posibles son de los eliminados. Su capacidad es a lo sumo $|X|$.
+
+\textbf{De un corte a un bloqueo.} Un corte mínimo cuesta menos que $B$, por lo que sólo corta arcos internos. Elegimos las intersecciones cuya entrada está en $S$ y salida en $T$. Todo recorrido entre casas debe cruzar de $S$ a $T$ y por eso pasa por alguna elegida. Se necesita una persona por arco cortado. Ambas cotas prueban optimalidad.\fin
+
+\coste Las dos redes tienen $\Ogr(n)$ vértices y $\Ogr(n+m)$ arcos. Con \ek{} la cota general conjunta es $\Ogr(n(n+m)^2)$. En b) a lo sumo $n-2$ aumentos dan $\Ogr(n(n+m))$. En \texttt{popular} devolvemos la cantidad de viajes y las intersecciones elegidas. Para las casas usamos únicamente la salida de la fuente y la entrada del sumidero.
+
+\newpage
+\estrella{5}{Matching máximo}
+\tema{a) Modelo}
+Sean $P$ el conjunto de personas, $T$ el de tareas y $R\subseteq P\times T$ los pares aceptables. Construimos una red con cuatro capas. Todos los arcos tienen capacidad uno.
+\begin{center}
+\begin{tikzpicture}[every node/.style={circle,draw=azul,minimum size=8mm}]
+\node (s) at (0,0) {$s$}; \node (t) at (8,0) {$t$};
+\node (a) at (2,1) {$p_1$}; \node (b) at (2,-1) {$p_2$};
+\node (x) at (6,1) {$t_1$}; \node (y) at (6,-1) {$t_2$};
+\draw[->] (s)--(a);\draw[->] (s)--(b);
+\draw[->] (a)--(x);\draw[->] (a)--(y);\draw[->] (b)--(x);
+\draw[->] (x)--(t);\draw[->] (y)--(t);
+\end{tikzpicture}
+\end{center}
+Agregamos $s\to p$ por persona, $p\to j$ por cada $(p,j)\in R$ y $j\to t$ por tarea. Una unidad enviada por $s,p,j,t$ significa asignarle $j$ a $p$. Los arcos extremos limitan a una tarea por persona y una persona por tarea.
+
+\tema{b) Equivalencia}
+\vuelta Tomemos un máximo entero de valor $F$ y definamos
+\[
+ M=\{(p,j)\in R:f(p,j)=1\}.
+\]
+Por conservación en $p$ y capacidad de su arco de entrada,
+$\sum_j f(p,j)=f(s,p)\le1$. Análogamente en cada tarea $\sum_p f(p,j)=f(j,t)\le1$. Como los flujos son enteros no negativos, ningún extremo aparece dos veces. Además, sumando por personas obtenemos $|M|=\sum_p f(s,p)=F$.
+
+\ida Dadas $k$ asignaciones compatibles sin extremos repetidos, enviamos una unidad por los tres arcos de cada asignación. Las capacidades se respetan porque no se repiten personas ni tareas. En los nodos internos entra y sale la misma cantidad. El flujo tiene valor $k$.
+
+Por la primera dirección el máximo matching tiene al menos $F$ pares y por la segunda no puede tener más de $F$.\fin
+
+\tema{Por qué sirve la red residual}
+En la figura, si primero elegimos $(p_1,t_1)$, la segunda persona se queda sin tarea libre aceptable. El camino residual $s,p_2,t_1,p_1,t_2,t$ deshace la primera asignación y deja $(p_2,t_1)$ y $(p_1,t_2)$. El flujo aumenta de uno a dos.
+
+\tema{c) Complejidad}
+Con $p=|P|$, $q=|T|$ y $r=|R|$, tenemos $N=p+q+2$ y $L=p+q+r$. Como $F\le\min(p,q)$, \ek{} lleva $\Ogr((1+\min(p,q))(p+q+r+1))$ tiempo y espacio lineal en la red. En \texttt{matching} leemos los pares usados recorriendo los arcos centrales.
+
+
+\newpage
+\estrella{6}{Casamiento}
+\tema{a--b) Modelo e interpretación}
+Sean $p$ la cantidad de familias, $q$ la cantidad de mesas y $A=\sum_{i=1}^p f_i$ la cantidad de personas a ubicar. Creamos un nodo $F_i$ por familia y uno $M_j$ por mesa. Además de la fuente $s$ y el sumidero $t$, usamos los siguientes arcos.
+\[
+\begin{array}{c|c|l}
+\text{Arco}&\text{Capacidad}&\text{Restricción}\\\hline
+s\to F_i&f_i&\text{personas disponibles de la familia}\\
+F_i\to M_j&c_{ij}&\text{cupo de la familia en esa mesa}\\
+M_j\to t&m_j&\text{asientos disponibles}
+\end{array}
+\]
+Cada unidad que atraviesa $F_i\to M_j$ representa una persona de la familia $i$ ubicada en la mesa $j$. Calculamos un flujo máximo y aceptamos si y sólo si su valor es $A$.
+
+\prueba
+\ida Sea $x_{ij}$ la cantidad de personas de $i$ sentadas en $j$. Enviamos $f_i$ unidades de la fuente a $F_i$, $x_{ij}$ de $F_i$ a $M_j$ y $\sum_i x_{ij}$ de $M_j$ al sumidero. Como se sentó a toda la familia, $\sum_j x_{ij}=f_i$. Las cotas $x_{ij}\le c_{ij}$ y $\sum_i x_{ij}\le m_j$ garantizan las demás capacidades. Hay conservación y el valor es $A$.
+
+\vuelta La suma de capacidades salientes de $s$ es $A$. Si alcanzamos ese valor, todos esos arcos están saturados. Elegimos un máximo entero y leemos $x_{ij}=f(F_i,M_j)$. Por conservación, de cada familia salen exactamente $f_i$ unidades. Ninguna mesa recibe más que su capacidad y cada par respeta su límite. Así obtenemos una asignación completa.\fin
+
+\tema{Recuperar personas concretas}
+Recorremos las mesas de cada familia y asignamos a la mesa $j$ las próximas $x_{ij}$ personas de su lista. Cada persona aparece exactamente una vez. Si sólo se piden cantidades, alcanza con devolver la matriz de flujos centrales, como hace \texttt{casamiento} omitiendo los ceros.
+
+Que haya suficientes lugares totales no garantiza factibilidad. Una familia de tres personas con dos mesas de tres lugares y cupos familiares $(1,1)$ sólo puede ubicar a dos. El corte que deja a la fuente y a la familia juntas cuesta dos.
+
+\tema{c) Complejidad}
+Hay $N=p+q+2$ vértices y $L=pq+p+q$ arcos. Construir y leer la red lleva $\Ogr(N+L)$ tiempo y espacio. \ek{} tarda $\Ogr((p+q+2)(pq+p+q)^2)$. Listar nombres individualmente agrega $\Ogr(A)$ tiempo de salida.
+
+\newpage
+\ej{7}{Sumas en matriz}
+\tema{a--b) De las sumas a la red}
+Sean $R=\sum_i r_i$ y $C=\sum_j c_j$. Ambas cantidades cuentan la suma de todas las celdas, por lo que si $R\ne C$ rechazamos. Tomamos inicialmente valores naturales incluyendo el cero.
+
+Creamos un vértice $F_i$ por fila y uno $B_j$ por columna, más $s,t$. Para cada celda permitimos el paso
+\[
+ s\xrightarrow{r_i}F_i\xrightarrow{\min(r_i,c_j)}B_j\xrightarrow{c_j}t.
+\]
+Los arcos de los extremos son compartidos por todas las celdas de su fila o columna. Una unidad de flujo central agrega uno al valor de la celda. Ninguna celda puede superar la suma de su fila ni la de su columna, de modo que la cota central es suficiente.
+
+\tema{c) Correctitud}
+\ida Para una matriz válida $X$ enviamos $X_{ij}$ unidades por el arco $F_i\to B_j$. Alimentamos cada fila con $r_i$ y sacamos de cada columna $c_j$. Las ecuaciones de las sumas son exactamente las de conservación. Las capacidades se cumplen y el valor es $R$.
+
+\vuelta Si el flujo máximo vale $R=C$, se saturan todos los arcos salientes de la fuente y entrantes al sumidero. Tomando un máximo entero, definimos $X_{ij}=f(F_i,B_j)$. Entonces
+\[
+ \sum_j X_{ij}=f(s,F_i)=r_i,\qquad
+ \sum_i X_{ij}=f(B_j,t)=c_j.
+\]
+La matriz es no negativa y entera. Si el máximo fuera menor, la primera dirección descarta toda solución.\fin
+
+\tema{¿Es suficiente que coincidan los totales?}
+Sí, porque todas las celdas están permitidas. Mientras haya suma pendiente elegimos una fila y una columna con saldos positivos, escribimos el menor de los dos saldos y lo descontamos de ambos. Cada paso agota al menos una fila o columna y conserva la igualdad de totales pendientes. Al finalizar completamos con ceros. Esto también justifica que \texttt{matriz} pueda construir la salida cuando los totales coinciden.
+
+Por ejemplo, para $r=(3,2)$ y $c=(1,2,2)$ una posibilidad es
+\[
+ X=\begin{pmatrix}1&2&0\\0&0&2\end{pmatrix}.
+\]
+Si se exige que cada entrada sea positiva, reservamos uno por celda. Rechazamos saldos negativos y resolvemos el caso no negativo con $r_i-n$ y $c_j-m$. Finalmente sumamos uno a cada entrada.
+
+\tema{d) Complejidad}
+La red tiene $N=m+n+2$ y $L=mn+m+n$. \ek{} cuesta $\Ogr((m+n+2)(mn+m+n)^2)$ tiempo. Construir las listas y recuperar la matriz lleva $\Ogr(mn+m+n)$ tiempo y espacio.
+
+\newpage
+\estrella{8}{Hospital}
+\tema{a) Cómo separar el cupo total del cupo por período}
+Sea $D=\sum_k|D_k|$ la cantidad de días de los períodos disjuntos. Si conectáramos médicos directamente a días, podríamos limitar el total de guardias pero una misma persona podría cubrir dos días del mismo período.
+
+Agregamos un nodo $P_{ik}$ por cada par médico y período. Usamos una fuente $s$, un nodo $M_i$ por médico, uno por día $d$ y un sumidero $t$. Los arcos son
+\[
+ s\xrightarrow{C}M_i\xrightarrow{1}P_{ik}
+ \xrightarrow{1}d\xrightarrow{1}t,\qquad d\in D_k\cap S_i.
+\]
+El primer arco limita la carga total de $i$. El segundo es compartido por todos sus días disponibles en $D_k$. El tercero sólo existe cuando el médico está disponible y el último impide duplicar la cobertura de un día. Una unidad que llega a $t$ representa una guardia.
+
+\prueba
+\ida Por cada día $d\in D_k$ asignado al médico $i$, enviamos una unidad por $s,M_i,P_{ik},d,t$. El arco a $d$ existe por disponibilidad. Ningún médico supera $C$ guardias ni se repite en un período. Cada día aporta exactamente una unidad al sumidero. La suma de estos caminos conserva flujo y tiene valor $D$.
+
+\vuelta El corte que separa al sumidero del resto tiene capacidad $D$. Si el máximo vale $D$, elegimos uno entero. Todos los arcos $d\to t$ están saturados. Por conservación e integralidad entra al día exactamente una unidad por un único arco $P_{ik}\to d$. Asignamos $d$ al médico $i$ correspondiente.
+
+Por construcción $d\in S_i$. Como entra a lo sumo una unidad a $P_{ik}$, ese médico no puede tomar otro día del mismo período. El arco $s\to M_i$ garantiza el límite total. Así la asignación es válida. Por ambas direcciones, si el máximo es menor que $D$ resulta imposible cubrir todos los días.\fin
+
+\tema{Ejemplo}
+Con períodos $\{J,V\}$ y $\{L\}$, $C=2$, disponibilidades $S_A=\{J,V,L\}$ y $S_B=\{V\}$, asignamos $J,L$ a $A$ y $V$ a $B$. Si $B$ no pudiera trabajar, aumentar el cupo total de $A$ no resolvería el problema del primer período.
+
+\tema{b) Complejidad}
+Sea $Q=\sum_{i,k}|S_i\cap D_k|$. Tenemos $N=2+M+MK+D$ y $L=M+MK+Q+D$. En \texttt{hospital} usamos \ek{}. Como cada camino termina en un arco unitario, hay a lo sumo $D$ aumentos. El tiempo es $\Ogr((D+1)(N+L))$ y el espacio $\Ogr(N+L)$. Para períodos no vacíos $K\le D$ y $Q\le MD$, lo que da $\Ogr(MD^2)$ tiempo para $M,D>0$.
+
+\newpage
+\ej{9}{Realización de digrafos}
+\tema{a--b) Dos copias de cada vértice}
+Escribimos el par pedido para $v_i$ como $(a_i,b_i)$, grado de entrada y salida respectivamente. Buscamos un digrafo simple sin lazos, donde pueden coexistir $i\to j$ y $j\to i$. Verificamos que cada grado esté entre cero y $n-1$ y que
+\[
+ B=\sum_i b_i=\sum_i a_i.
+\]
+Cada arco aporta una salida y una entrada, así que estas condiciones son necesarias.
+
+Por cada vértice creamos una copia emisora $U_i$ y una receptora $V_i$. Agregamos
+\[
+ s\xrightarrow{b_i} U_i,\qquad
+ U_i\xrightarrow{1} V_j\ \ (i\ne j),\qquad
+ V_j\xrightarrow{a_j}t.
+\]
+Una unidad sobre $U_i\to V_j$ representa el arco $v_i\to v_j$. La ausencia de la diagonal prohíbe lazos y la capacidad uno evita arcos repetidos en la misma dirección. Aceptamos si el máximo alcanza $B$.
+
+\tema{c) Correctitud}
+\ida Dada una realización, por cada arco $v_i\to v_j$ enviamos una unidad por $s,U_i,V_j,t$. El digrafo es simple, luego no se supera ninguna capacidad central. De cada $U_i$ salen $b_i$ unidades y a cada $V_j$ entran $a_j$. Así los arcos extremos quedan saturados y el flujo tiene valor $B$.
+
+\vuelta Si el máximo es $B$, tomamos un máximo entero. Dado que la suma de capacidades en cada extremo es $B$, todos los arcos de ambos extremos se saturan. Incluimos $v_i\to v_j$ exactamente cuando $f(U_i,V_j)=1$. Por conservación,
+\[
+ d^+(v_i)=\sum_{j\ne i} f(U_i,V_j)=b_i,\qquad
+ d^-(v_j)=\sum_{i\ne j} f(U_i,V_j)=a_j.
+\]
+La secuencia coincide en el orden solicitado. Por la primera dirección, si no se alcanza $B$ no hay realización.\fin
+
+Por ejemplo, $(1,1),(0,0)$ satisface la igualdad de sumas pero requeriría un lazo en el primer vértice. La red lo detecta porque el único receptor habilitado desde $U_1$ tiene cupo cero.
+
+\tema{d) Ajuste de la cota}
+Hay $N=2n+2$ vértices y $L=n(n-1)+2n$ arcos. La cota general $\Ogr(NL^2)$ daría $\Ogr(n^5)$. En cambio, el flujo máximo está acotado por $B\le n(n-1)$ y cada aumento entero incrementa el valor al menos en uno. Cada BFS y actualización cuesta $\Ogr(n^2)$. El tiempo total de \texttt{realizar} es $\Ogr((B+1)n^2)\subseteq\Ogr(n^4)$ y el espacio $\Ogr(n^2)$.
+
+\newpage
+\ej{10}{Eulerizando}
+\tema{a--b) Cuántas aristas deben entrar}
+Sea $E$ el conjunto de aristas libres y $A$ el de arcos ya orientados. Verificamos la conexión del grafo subyacente con DFS según el criterio del enunciado. Orientar aristas no puede conectar componentes. Para cada vértice calculamos
+\[
+ d(v)=d_E(v)+d_A^-(v)+d_A^+(v).
+\]
+Para que entrada y salida coincidan, ambas deben valer $d(v)/2$. Si algún grado total es impar rechazamos. Como ya entran $d_A^-(v)$ arcos fijos, necesitamos orientar hacia $v$ exactamente
+\[
+ r(v)=d(v)/2-d_A^-(v)
+\]
+aristas libres. Si $r(v)<0$ o $r(v)>d_E(v)$ es imposible.
+
+Creamos un nodo $X_e$ por cada arista libre $e=\{u,v\}$ y un nodo por vértice. Agregamos $s\to X_e$ de capacidad uno, $X_e\to u$ y $X_e\to v$ de capacidad uno y $v\to t$ de capacidad $r(v)$ para cada $v$. La unidad que sale de $X_e$ elige la cabeza del futuro arco.
+
+\tema{c) Correctitud}
+Primero observemos que la demanda total es exactamente la cantidad de aristas libres,
+\[
+ \sum_v r(v)=\frac12\sum_v d(v)-\sum_v d_A^-(v)
+ =|E|+|A|-|A|=|E|.
+\]
+\ida Toda orientación euleriana elige una cabeza para cada arista libre. Enviamos una unidad por su nodo hacia la cabeza elegida y de allí al sumidero. A cada vértice llegan exactamente $r(v)$ unidades por balance. Obtenemos un flujo válido de valor $|E|$.
+
+\vuelta Si el máximo alcanza $|E|$, tomamos uno entero. Todos los arcos de la fuente están saturados. Por conservación cada $X_e$ envía su unidad a exactamente un extremo. Orientamos $e$ hacia él. La igualdad anterior obliga a saturar también todos los arcos al sumidero. Por lo tanto el grado de entrada final de $v$ es $d_A^-(v)+r(v)=d(v)/2$ y coincide con el de salida. Junto con la conexión comprobada al inicio, esto garantiza un circuito euleriano.\fin
+
+\tema{d) Complejidad}
+Sean $n=|V|$, $m=|E|$ y $a=|A|$. Los chequeos iniciales cuestan $\Ogr(n+m+a)$. La red tiene $N=n+m+2$ vértices y $L=3m+n$ arcos. Con \ek{} cada aumento vale uno y hay a lo sumo $m$. El tiempo total es $\Ogr(n+m+a+(m+1)(n+m))$ y el espacio $\Ogr(n+m+a)$. En \texttt{eulerizar} devolvemos las orientaciones nuevas en el orden de las aristas libres.
+
+
+\newpage
+\ej{11}{Cena de zorros}
+\tema{a--b) Del orden circular a las parejas de vecinos}
+Cada edad es al menos dos. La suma de dos edades es al menos cuatro, de modo que si es prima debe ser impar. Toda pareja de vecinos tiene edades de distinta paridad. En cada mesa deben alternarse edades impares y pares, por lo que rechazamos si las cantidades de ambos grupos difieren.
+
+Sean $I$ los zorros de edad impar y $P$ los de edad par. Construimos la red
+\[
+ s\xrightarrow{2} i \quad(i\in I),\qquad
+ i\xrightarrow{1}j \quad(i\in I,\ j\in P,\ a_i+a_j\text{ primo}),\qquad
+ j\xrightarrow{2}t\quad(j\in P).
+\]
+Cada unidad central elige una relación de vecindad. Las capacidades dos permiten un vecino a cada lado y la capacidad uno entre zorros obliga a que sean distintos. Buscamos valor $2|I|=2|P|=n$.
+
+\tema{c) Correctitud y recuperación de las mesas}
+\ida Dada una distribución válida, por cada par de vecinos enviamos una unidad desde la fuente al impar, luego al par y finalmente al sumidero. Cada zorro tiene dos vecinos distintos y cada pareja se cuenta una vez. Todos los arcos extremos quedan saturados y el valor es $n$.
+
+\vuelta Tomemos un máximo entero de valor $n$. Construimos un grafo no dirigido sobre los zorros, incluyendo $\{i,j\}$ si $f(i,j)=1$. Como los arcos extremos están saturados y hay conservación, cada zorro tiene grado exactamente dos. No hay lazos ni aristas paralelas.
+
+Cada componente conexa finita de grado dos es un ciclo. En efecto, al empezar en cualquier vértice y seguir siempre por la arista distinta de aquella por la que llegamos, eventualmente se repite un vértice. El ciclo obtenido ya usa las dos aristas de cada uno de sus vértices, por lo que no puede tener vecinos fuera del ciclo en la misma componente.
+
+Recorremos cada componente en orden cíclico y sentamos a sus integrantes en una mesa. Por bipartición cada ciclo tiene longitud par y, al ser simple, tiene al menos cuatro vértices. Se cumple el mínimo de tres y todas las sumas vecinas son primas por construcción.\fin
+
+\tema{d) Complejidad}
+Sea $A=\max_i a_i$. Una criba de Eratóstenes hasta $2A$ permite consultar primalidad en tiempo constante. Con la cota por suma armónica cuesta $\Ogr(A\log A)$ tiempo y $\Ogr(A)$ espacio. Probamos $\Ogr(n^2)$ parejas.
+
+En \texttt{zorros} la red tiene $n+2$ vértices y $\Ogr(n^2)$ arcos. El valor es a lo sumo $n$, así que \ek{} cuesta $\Ogr(n^3)$ tiempo. Leer las aristas usadas lleva $\Ogr(n^2)$ y recorrer las mesas $\Ogr(n)$. El tiempo total es $\Ogr(A\log A+n^3)$ y el espacio $\Ogr(A+n^2)$.
+
+\newpage
+\ej{12}{Arreglo y operaciones}
+\tema{a) Alcanza con dividir por primos}
+Si una operación divide ambos números por $v=p_1\cdots p_r$ con los factores primos repetidos según su multiplicidad, podemos ejecutar $r$ operaciones sobre el mismo par, una por factor. Cada paso es válido porque el producto restante todavía divide ambos números. Llegamos al mismo arreglo y no hacemos menos operaciones. Luego existe un óptimo que sólo divide por primos.
+
+\tema{b) Modelo}
+Sea $e_{ip}$ el exponente de $p$ en $a_i$. Creamos un vértice $(i,p)$ cuando $e_{ip}>0$. Como los índices de un par bueno suman impar, orientamos cada par desde su índice impar $i$ hasta el par $j$, numerando desde uno.
+
+Agregamos $s\to(i,p)$ de capacidad $e_{ip}$ para índices impares y $(j,p)\to t$ de capacidad $e_{jp}$ para índices pares. Para cada par bueno y cada primo compartido agregamos
+\[
+ (i,p)\xrightarrow{\min(e_{ip},e_{jp})}(j,p).
+\]
+Una unidad central significa dividir ambos elementos por $p$ una vez. El mismo par puede transportar varias unidades. Las capacidades extremas impiden gastar más copias de un factor que las disponibles, incluso al usar distintos pares.
+
+\tema{c) Correctitud}
+\ida Tomemos una secuencia de operaciones por primos. Por cada división por $p$ del par $(i,j)$ enviamos una unidad por $s,(i,p),(j,p),t$. Las divisiones consumen copias existentes, de modo que se respetan los exponentes y también la capacidad central. El flujo tiene valor igual al número de operaciones.
+
+\vuelta Tomemos un flujo entero. Por cada arco central de flujo $x$ anotamos $x$ divisiones del par por el primo correspondiente. Para todo $(i,p)$, conservación y capacidad garantizan que la cantidad total anotada es a lo sumo $e_{ip}$. En cualquier orden, antes de una división pendiente queda al menos una copia del primo en cada extremo. Las operaciones con otros primos no alteran esa cantidad. Así podemos ejecutar todas las divisiones anotadas y su cantidad coincide con el valor del flujo.\fin
+
+Por ejemplo, $12=2^2\cdot3$ y $18=2\cdot3^2$ permiten dos divisiones sucesivas, por dos y por tres. Dividir directamente por seis consumiría los mismos factores en un solo paso.
+
+\tema{d) Complejidad}
+Sea $A=\max_i a_i$ y $b=\lceil\log_2(A+1)\rceil$. Cada elemento tiene a lo sumo $b$ factores con multiplicidad. Factorizar por divisiones sucesivas cuesta $\Ogr(n\sqrt A+nb)$. Intersectar las listas ordenadas de factores cuesta $\Ogr(mb)$ en total. En \texttt{operaciones} usamos diccionarios con acceso esperado constante.
+
+Hay $\Ogr(nb+2)$ vértices y $\Ogr((n+m)b)$ arcos. El máximo es a lo sumo $nb/2$ porque cada división consume dos factores. Con \ek{} el tiempo total es $\Ogr(n\sqrt A+n(n+m)b^2)$ y el espacio $\Ogr((n+m)b)$ para $n\ge1$.
+
+\newpage
+\ej{13}{Máquinas y tareas}
+\tema{a) Transformar beneficio perdido en capacidad de corte}
+En los ejercicios de corte escribimos $(S,T)$ con $s\in S$ y $t\in T$. Sólo cobran los arcos de $S$ a $T$. Para imponer que elegir $u$ obliga a elegir $v$, agregamos $u\to v$ de capacidad mayor que la de un corte factible conocido. Así ningún corte mínimo puede dejar a $u$ en $S$ y a $v$ en $T$.
+
+Sea $B=\sum_j b_j$. Creamos un nodo $P_j$ por proyecto y uno $M_i$ por máquina. Estar en $S$ significa realizar el proyecto o comprar la máquina. Usamos los arcos
+\[
+ s\xrightarrow{b_j}P_j,\qquad
+ P_j\xrightarrow{B+1}M_i\quad\text{si }j\text{ requiere }i,\qquad
+ M_i\xrightarrow{c_i}t.
+\]
+El corte $S=\{s\}$ cuesta $B$ y corresponde a no elegir nada. Por eso una dependencia de capacidad $B+1$ nunca se corta en un óptimo.
+
+\tema{b--c) Valor y recuperación}
+Si $\lambda$ es la capacidad mínima, devolvemos $B-\lambda$. Tomamos $P'=\{j:P_j\in S\}$ y $M'=\{i:M_i\in S\}$. Si sólo tenemos el flujo máximo, recuperamos $S$ con la búsqueda residual del ejercicio 2. Sumar beneficios y recuperar los conjuntos lleva $\Ogr(m+p+r)$ tiempo.
+
+\tema{d) Correctitud}
+Toda elección factible define un corte poniendo junto a $s$ exactamente los proyectos elegidos y las máquinas compradas. Ninguna dependencia cruza hacia $T$. El costo es
+\[
+ \sum_{j\notin P'} b_j+\sum_{i\in M'}c_i
+ =B-\left(\sum_{j\in P'}b_j-\sum_{i\in M'}c_i\right).
+\]
+Recíprocamente, en un corte mínimo todas las máquinas requeridas por un proyecto de $S$ pertenecen a $S$. La elección recuperada es factible y satisface la misma igualdad. Minimizar capacidad maximiza entonces el beneficio neto.\fin
+
+Una máquina compartida se paga una sola vez porque tiene un único arco al sumidero. Si cuesta siete y habilita dos proyectos de beneficios cinco y cuatro, conviene hacer ambos. El beneficio neto es dos aunque por separado ninguno cubra la compra.
+
+\tema{e--f) Complejidad y nuevas dependencias}
+Hay $N=m+p+2$ y $L=m+p+r$. Construir la red ocupa tiempo y espacio lineales en su tamaño. \ek{} lleva $\Ogr((m+p+2)(m+p+r)^2)$ tiempo.
+
+Con capacidad $B+1$ agregamos $P_j\to P_k$ si hacer $j$ exige hacer $k$, $M_i\to M_h$ si comprar $i$ exige comprar $h$, y $M_i\to P_k$ si comprar $i$ exige realizar $k$. Siempre apuntamos al requisito. Los ciclos de dependencias obligan a elegir todos sus nodos juntos o ninguno.
+
+\newpage
+\estrella{14}{Sufijo de suma máxima}
+\tema{a) Modelo de clausura}
+Elegir un vértice obliga a elegir todos sus sucesores. Por transitividad también obliga a elegir todos los vértices alcanzables desde él. Basta imponer las implicaciones de las aristas originales.
+
+Sea $B=\sum_{v\in V}\max(w(v),0)$, la suma que obtendríamos al tomar todos los positivos sin pagar ningún costo. Agregamos una fuente $s$ y un sumidero $t$. Para cada vértice de peso positivo agregamos $s\to v$ de capacidad $w(v)$. Para cada peso negativo agregamos $v\to t$ de capacidad $-w(v)$. Si el peso es cero no hace falta un arco de costo.
+
+Finalmente, por cada $u\to v\in E$ agregamos $u\to v$ de capacidad $B+1$. El sufijo vacío es válido y su corte cuesta $B$, de modo que un corte mínimo nunca corta una implicación.
+
+\tema{b--c) Valor y solución}
+Calculamos el corte mínimo $(S,T)$ de capacidad $\lambda$. Devolvemos el conjunto $X=S\cap V$ y el valor $B-\lambda$. Si guardamos $B$ al construir la red, calcular el valor es constante. Recuperar los vértices desde la residual cuesta $\Ogr(|V|+|E|)$.
+
+\tema{d) Correctitud}
+Sea $X$ un sufijo cualquiera y consideremos $S=\{s\}\cup X$. Por definición de sufijo no sale de $X$ ningún arco original hacia su complemento. Sólo pagamos por positivos omitidos y por negativos elegidos. Luego
+\[
+ \begin{aligned}
+ \capacidad(S,T)
+ &=\sum_{v\notin X,\,w(v)>0}w(v)
+   +\sum_{v\in X,\,w(v)<0}(-w(v))\\
+ &=B-\sum_{v\in X}w(v).
+ \end{aligned}
+\]
+En particular, la capacidad mínima es a lo sumo $B-\opt$. Para la vuelta, tomemos un corte mínimo. Si algún $u\in X$ tuviera un arco a $v\notin X$, el corte costaría al menos $B+1$, imposible. Luego $X$ es sufijo y la misma cuenta muestra que su valor es $B-\lambda$. Así se alcanza el óptimo.\fin
+
+\tema{Ejemplo}
+Sean $w(a)=8$, $w(b)=-3$, $w(c)=-2$ y arcos $a\to b$, $b\to c$, $c\to b$. Elegir $a$ obliga a elegir los tres, con suma tres. El corte correspondiente paga cinco frente a los ocho del sufijo vacío. Elegir sólo $a$ cortaría una implicación y no es válido. En \texttt{clausura} los vértices de peso cero también pueden quedar forzados.
+
+\tema{e) Complejidad}
+Para $n=|V|$ y $m=|E|$ la red tiene $N=n+2$ vértices y $L\le m+n$ arcos. La construcción es lineal, el espacio $\Ogr(n+m)$ y \ek{} cuesta $\Ogr((n+2)(n+m)^2)$ tiempo.
+
+\newpage
+\ej{15}{Edificios y restricciones}
+\tema{a) Una cadena de decisiones por lote}
+Denotemos por $H_i$ la altura máxima del lote $i$ y por $b_j$ el límite de la normativa $j$, para distinguir ambos usos de $H$ en la guía. Creamos un nodo $v_{i,h}$ por cada piso $1\le h\le H_i$. Ponerlo en $S$ significa construir al menos $h$ pisos.
+
+El beneficio adicional del piso $h$ es $h^2-(h-1)^2=2h-1$. Sea $B=\sum_i H_i^2$. Agregamos
+\[
+ s\xrightarrow{2h-1}v_{i,h},\qquad
+ v_{i,h}\xrightarrow{B+1}v_{i,h-1}\quad(h\ge2).
+\]
+La segunda familia obliga a construir todos los pisos inferiores. Para cada normativa creamos un único nodo $R_j$ y un arco $R_j\to t$ de capacidad $c_j$. Para cada lote $i\in[l_j,r_j]$ con $H_i>b_j$ agregamos
+\[
+ v_{i,b_j+1}\xrightarrow{B+1}R_j.
+\]
+El primer piso prohibido activa la multa. Si varios lotes incumplen la misma norma, todos fuerzan el mismo nodo y la multa se cobra una sola vez.
+
+\tema{b--c) Recuperación}
+Con $\lambda=\corte(G)$, el beneficio máximo es $B-\lambda$. Desde la partición del corte recuperamos $h_i$ contando los nodos de la cadena $i$ que quedaron en $S$. El conjunto vacío cuesta $B$, luego ningún óptimo corta un arco de capacidad $B+1$. Los pisos elegidos son siempre un prefijo. Con el lado de cada nodo ya informado, leer las alturas y las normas lleva $\Ogr(NH+M)$ tiempo para $H\ge1$.
+
+\tema{d) Correctitud}
+Dadas alturas válidas, ponemos en $S$ los pisos construidos y exactamente las normas incumplidas, además de $s$. No se corta ninguna implicación. Por suma telescópica, la capacidad es
+\[
+ \sum_i\sum_{h=h_i+1}^{H_i}(2h-1)+\sum_{j\text{ incumplida}}c_j
+ =B-\left(\sum_i h_i^2-\sum_{j\text{ incumplida}}c_j\right).
+\]
+Recíprocamente, los prefijos de un corte mínimo definen alturas permitidas. Cada norma incumplida está forzada en $S$. Si alguna norma no incumplida quedó en $S$, moverla a $T$ no corta implicaciones y no aumenta el costo. Esto también resuelve empates por multas nulas. El corte normalizado satisface la igualdad anterior, que prueba la optimalidad.\fin
+
+\tema{e) Complejidad}
+Sea $P=\sum_i H_i\le NH$ y sea $Q\le NM$ la cantidad de implicaciones de pisos a normas. Hay $P+M+2$ vértices y a lo sumo $2P+M+Q$ arcos. En \texttt{edificios} construir la red cuesta $\Ogr(N+NH+M+NM)$, lineal en la cota pedida para $H\ge1$. \ek{} tarda $\Ogr((P+M+2)(2P+M+Q)^2)$ y el espacio es lineal en la red. Si $H=0$ todas las alturas son cero.
+
+
+\newpage
+\ej{16}{Juego de cartas}
+\tema{a--b) Obtener un grafo bipartito}
+Si $c_i,c_j$ tienen igual paridad, su suma es par. El único primo par es dos y, como ambos números son positivos, sólo se obtiene con $c_i=c_j=1$. Todas las cartas de número uno son incompatibles entre sí y tienen exactamente los mismos conflictos fuera de ese grupo. Si una solución usa una de ellas, podemos reemplazarla por la de mayor poder sin perder factibilidad ni poder. Conservamos sólo una de poder máximo entre los unos disponibles.
+
+Luego todo conflicto une un número mágico impar con uno par. Sean $I$ y $P$ estas dos partes y $B$ la suma de poderes de las cartas conservadas.
+
+\tema{c--e) Modelo y recuperación}
+Una criba hasta $2C$ permite consultar en tiempo constante si una suma es prima. Construimos
+\[
+ s\xrightarrow{p_i}i\quad(i\in I),\qquad
+ i\xrightarrow{B+1}j\quad(i\in I,\ j\in P,\ c_i+c_j\text{ primo}),\qquad
+ j\xrightarrow{p_j}t\quad(j\in P).
+\]
+Para un corte mínimo $(S,T)$ de capacidad $\lambda$, devolvemos
+\[
+ \text{mazo}=(I\cap S)\cup(P\cap T),\qquad
+ \text{poder}=B-\lambda.
+\]
+La convención de selección cambia según la parte. Así, elegir simultáneamente los dos extremos de un conflicto cortaría un arco de capacidad $B+1$. Leer la partición y sumar los poderes requiere $\Ogr(n)$ tiempo.
+
+\tema{f) Correctitud}
+Dado un mazo válido, colocamos en $S$ las impares elegidas y las pares descartadas, además de $s$. Las demás cartas van a $T$. Ningún arco de conflicto cruza de $S$ a $T$. Pagamos los arcos de la fuente hacia las impares descartadas y los arcos al sumidero de las pares descartadas. El costo es $B$ menos el poder elegido.
+
+Recíprocamente, el mazo vacío da un corte de costo $B$. Un mínimo no puede cortar un conflicto. Luego el mazo recuperado es válido y la misma identidad muestra que maximiza su poder.\fin
+
+\tema{g--h) Complejidad y nivel mínimo}
+Construir los conflictos toma $\Ogr(C\log(C+1)+n^2)$ tiempo. Hay $\Ogr(n)$ vértices y $\Ogr(n^2)$ arcos, por lo que \ek{} da tiempo total $\Ogr(C\log(C+1)+n^5)$ y espacio $\Ogr(C+n^2)$.
+
+Para un nivel $l$ filtramos primero las cartas con $l_i\le l$ y recién después elegimos el mejor uno disponible. El predicado de poder máximo al menos $k$ es monótono porque al subir de nivel seguimos pudiendo usar cualquier mazo previo. En \texttt{nivel} buscamos el primer éxito por búsqueda binaria sobre los niveles distintos ordenados, incluyendo cero como nivel inicial. Si no hay éxito, informamos imposible. Reutilizando la criba, el costo es $\Ogr(C\log(C+1)+n^5\log(n+1))$.
+
+\newpage
+\ej{17}{Alumnos en el examen}
+\tema{a) Grafo de conflictos}
+Usamos un vértice por asiento sano. Dos asientos están en conflicto si desde alguno se ve al otro. Aunque la visibilidad es dirigida, la prohibición de ocuparlos juntos es simétrica. Por eso los vecinos de $(i,j)$ en el grafo de conflictos son las posiciones sanas
+\[
+ (i+\delta,j+\varepsilon),\qquad
+ \delta\in\{-1,0,1\},\quad \varepsilon\in\{-1,1\}.
+\]
+Las diagonales hacia atrás corresponden a estudiantes que podrían ver a quien está en $(i,j)$. Todo conflicto cambia la paridad de la columna. Así las columnas impares $I$ y las pares $P$ forman una bipartición.
+
+\tema{b--d) Red y lectura del corte}
+Sea $A$ la cantidad de asientos sanos. Usamos capacidad uno desde $s$ hacia cada asiento de $I$ y desde cada asiento de $P$ hacia $t$. Por cada conflicto agregamos un arco de su extremo en $I$ al de $P$ con capacidad $A+1$. Para el corte mínimo $(S,T)$ devolvemos
+\[
+ X=(I\cap S)\cup(P\cap T),\qquad |X|=A-\capacidad(S,T).
+\]
+Leer el lado de cada asiento y recuperar $X$ lleva $\Ogr(mn)$ tiempo.
+
+\tema{e) Correctitud}
+Dada una distribución válida, ubicamos junto a $s$ los asientos impares ocupados y los pares vacíos. El resto va junto a $t$. No sale de $S$ ningún arco de conflicto porque sus dos extremos tendrían que estar ocupados. Se corta un arco unitario por cada asiento sano vacío, de modo que el costo es $A-|X|$.
+
+En sentido inverso, dejar todos los asientos vacíos da capacidad $A$. Un corte mínimo nunca corta un arco de capacidad $A+1$. Por lo tanto el conjunto recuperado no contiene dos asientos en conflicto. El mismo conteo prueba que minimizar la cantidad de asientos vacíos maximiza la cantidad de estudiantes.\fin
+
+\tema{f) Complejidad}
+Cada asiento tiene a lo sumo seis vecinos en el grafo de conflictos. La red se construye en $\Ogr(mn)$ y tiene $\Ogr(mn)$ vértices y arcos. La cota general de \ek{} es $\Ogr((mn)^3)$. Como el flujo es entero y a lo sumo $A$, en \texttt{examen} alcanza con $\Ogr((mn)^2)$ tiempo total y $\Ogr(mn)$ espacio.
+
+\tema{g) Si también se ve directamente hacia adelante}
+El modelo deja de funcionar en general. Con tres asientos sanos $(1,1),(1,2),(2,1)$ aparecen un conflicto horizontal, uno diagonal y el nuevo conflicto vertical. Los tres forman un triángulo y por lo tanto el grafo ya no es necesariamente bipartito. Cambiar la bipartición tampoco arregla ese ejemplo.
+
+\newpage
+\ej{18}{Destruyendo el grafo}
+\tema{a) Una restricción por arco original}
+Para eliminar un arco $u\to v$ debemos realizar al menos una de las operaciones $u^+$ o $v^-$. Las elecciones son independientes por tipo, incluso cuando pertenecen al mismo vértice. Creamos una copia $L_v$ para eliminar salientes y otra $R_v$ para eliminar entrantes.
+
+Sea $B=\sum_v W_v^+$. Eliminar todas las salientes es una solución válida de costo $B$. Con fuente $s$ y sumidero $t$ agregamos
+\[
+ s\xrightarrow{W_v^+} L_v,\qquad R_v\xrightarrow{W_v^-}t,\qquad
+ L_u\xrightarrow{B+1}R_v\quad\text{por cada }u\to v\in E.
+\]
+Interpretamos $L_u\in S$ como omitir $u^+$ y $R_v\in S$ como ejecutar $v^-$. La implicación $L_u\in S\Rightarrow R_v\in S$ dice que si no eliminamos el arco por su origen debemos eliminarlo por su destino.
+
+\tema{b--c) Valor y operaciones}
+El costo óptimo es directamente el valor de corte mínimo $\lambda$, disponible en $\Ogr(1)$ una vez calculado. Para recuperar las operaciones recorremos ambas copias de cada vértice y devolvemos
+\[
+ \{v^+:L_v\in T\}\ \cup\ \{v^-:R_v\in S\}.
+\]
+La lectura lleva $\Ogr(n)$ si ya tenemos la partición.
+
+\tema{d) Correctitud}
+Dada una familia de operaciones que destruye todos los arcos, armamos el corte según las reglas anteriores. Si $L_u\in S$ y $u\to v$ es un arco, debimos ejecutar $v^-$ porque omitimos $u^+$. Por lo tanto $R_v\in S$ y ninguna arista de capacidad $B+1$ cruza el corte. Los únicos costos son
+\[
+ \capacidad(S,T)=\sum_{L_v\in T}W_v^+
+                 +\sum_{R_v\in S}W_v^-.
+\]
+Esto coincide con el costo de las operaciones elegidas, aunque alguna arista haya sido eliminada por ambos extremos.
+
+Recíprocamente, todo corte mínimo tiene costo a lo sumo $B$. Luego para cada arco $u\to v$ vale $L_u\in T$ o $R_v\in S$. Las operaciones recuperadas cubren todos los arcos y su costo es la capacidad del corte. La correspondencia en ambas direcciones demuestra optimalidad.\fin
+
+\tema{e) Complejidad}
+La red tiene $N=2n+2$ y $L=2n+m$. La construcción lleva $\Ogr(n+m)$ tiempo y espacio. \ek{} cuesta $\Ogr((n+1)(n+m)^2)$ tiempo. En \texttt{destruir} usamos la misma red de cubrimiento bipartito que en los ejercicios anteriores. Aquí se devuelven las operaciones pagadas, mientras que en los ejercicios 16 y 17 interesaba el complemento del cubrimiento.
+
+\newpage
+\ej{19}{Cartas en la grilla (difícil)}
+\tema{a) Cobrar por lo que se pierde}
+Sea $B=\sum_{i,j}\max(A_{ij},0)$. Es el puntaje ideal de cobrar todos los positivos y evitar todos los negativos. Para una elección válida, la pérdida respecto de $B$ es la suma de los positivos sin cubrir y los valores absolutos de los negativos cubiertos.
+
+Creamos un nodo $F_i$ por fila y uno $C_j$ por columna. Elegimos la fila si $F_i\in S$ y la columna si $C_j\in T$. Esta convención hace que un arco de $C_j$ a $F_i$ cruce el corte exactamente cuando la celda queda descubierta.
+\[
+\begin{array}{cc|cc|l}
+\text{Fila}&\text{Columna}&F_i&C_j&\text{Situación}\\\hline
+0&0&T&S&\text{descubierta}\\
+1&0&S&S&\text{sólo fila}\\
+0&1&T&T&\text{sólo columna}\\
+1&1&S&T&\text{ambas}
+\end{array}
+\]
+Para cada $A_{ij}>0$ agregamos $C_j\to F_i$ de capacidad $A_{ij}$. Si $A_{ij}<0$, agregamos $F_i\to C_j$ de capacidad $B+1$ para prohibir elegir ambos extremos. Para cargar la pérdida negativa cuando se elige exactamente uno, agregamos
+\[
+ F_i\xrightarrow{\ \sum_j\max(-A_{ij},0)\ }t,\qquad
+ s\xrightarrow{\ \sum_i\max(-A_{ij},0)\ }C_j.
+\]
+Las celdas nulas no requieren arcos. Las sumas se acumulan durante la lectura de la grilla.
+
+\tema{b--c) Recuperación}
+Si $\lambda$ es el costo mínimo, el puntaje máximo es $B-\lambda$. Devolvemos $R=\{i:F_i\in S\}$ y $C=\{j:C_j\in T\}$. Con $B$ guardado y la partición disponible, obtener el valor y listar ambos conjuntos lleva $\Ogr(H+W)$.
+
+\tema{d) Correctitud}
+Toda elección válida define una partición por la tabla. Para una celda positiva pagamos su valor sólo si nadie la cubre. Si ambos extremos están elegidos, sigue sin aportar pérdida y por eso se cobra el positivo una sola vez. Para una celda negativa, la elección válida permite a lo sumo un extremo. Su valor absoluto aparece en el costo del arco de la fila o en el de la columna si está cubierta, y en ninguno si está descubierta. Por suma,
+\[
+ \capacidad(S,T)=B-\sum_{(i,j):\,i\in R\ \lor\ j\in C} A_{ij}.
+\]
+Recíprocamente, elegir ambos conjuntos vacíos cuesta $B$, luego un mínimo no puede cortar una prohibición de capacidad $B+1$. Los conjuntos recuperados son válidos y satisfacen la igualdad. Minimizar la capacidad maximiza el puntaje.\fin
+
+\tema{e) Complejidad}
+Hay $H+W+2$ vértices y hasta $HW+H+W$ arcos. En \texttt{grilla} construir la red cuesta $\Ogr(HW)$ tiempo y espacio para dimensiones positivas. \ek{} tarda $\Ogr((H+W)H^2W^2)$ tiempo.
+\end{document}

@@ -4,6 +4,20 @@
 
 Definí fuente, sumidero y capacidades. Probá cómo pasar de una solución a un flujo y viceversa. Justificá conservación, integralidad cuando corresponda y el vínculo entre valor del flujo y objetivo.
 
+## Resoluciones
+
+[PDF de los 19 ejercicios](soluciones.pdf) · [Fuente LaTeX](soluciones.tex) · [Modelos en Python](flujo.py) · [Pruebas](pruebas.py)
+
+Cada ejercicio ocupa la página de su número. La clase `Red` implementa Edmonds–Karp y recupera el lado de la fuente en el corte mínimo. Las funciones usan índices desde cero.
+
+Para correr las pruebas con Python 3.8 o posterior y recompilar el PDF con sus marcadores, ejecutá desde esta carpeta
+
+```sh
+python pruebas.py
+pdflatex soluciones.tex
+pdflatex soluciones.tex
+```
+
 ## Material de clase
 
 - [ejercicios](../../clases/09-flujo/ejercicios.pdf)
@@ -34,4 +48,4 @@ La estrella identifica el mínimo sugerido en el enunciado.
 | 16 | Juego de cartas |  |
 | 17 | Alumnos en el examen |  |
 | 18 | Destruyendo el grafo |  |
-| 19 | Cartas en la grilla (difícil |  |
+| 19 | Cartas en la grilla (difícil) |  |
